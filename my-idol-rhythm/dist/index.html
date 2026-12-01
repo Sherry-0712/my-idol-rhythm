@@ -1,0 +1,3621 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffe6f2">
+<title>MY IDOL RHYTHM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+TC:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: sweet, sparkly idol-game polish — confident, never childish.
+IDEA: a live-concert program booklet + stage: pastel stage lights, candy buttons, rarity-style frames.
+PICTURE: original SVG concert stage (curtains, spotlights, star microphone, floating notes) on HOME.
+COLOUR and TYPE: pink #ff6fae dominant, lavender #8f7bea support, sunshine #ffd75e accent on cloud-white; M PLUS Rounded 1c + Noto Sans TC.
+LAYOUT: desktop side rail + status bar; phone status bar + thumb tab bar + mini player; one pastel palette in both themes.
+*/
+:root{color-scheme:light;--pink:#ff6fae;--pink2:#ffd1e6;--pink3:#fff0f7;--lav:#8f7bea;--lav2:#e6dfff;--sky:#5cbcf2;--sky2:#d9f1ff;--sun:#ffd75e;--sun2:#fff6cf;--ink:#3f2f5c;--ink2:#7a6a96;--line:#efe3f6;--card:#ffffffee;--ok:#2fb98a;--bad:#e5486f;
+  --r:22px;--sh:0 10px 30px -12px #b27ad055,0 2px 6px #c79ee01f;--font:"M PLUS Rounded 1c","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;color:var(--ink);font:500 16px/1.55 var(--font);background:linear-gradient(160deg,#fff0f7 0%,#f1ecff 45%,#e5f5ff 100%) fixed;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+.ic{width:22px;height:22px;flex:none}
+.bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.bg i{position:absolute;width:10px;height:10px;background:radial-gradient(circle,#fff 0 35%,#fff0 70%);border-radius:50%;opacity:.0;animation:twinkle 6s ease-in-out infinite}
+.bg i:nth-child(3n){background:radial-gradient(circle,#ffd1e6 0 35%,#fff0 70%);width:16px;height:16px}
+.bg i:nth-child(4n){background:radial-gradient(circle,#d9f1ff 0 35%,#fff0 70%);width:22px;height:22px}
+.bg b{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55}
+@keyframes twinkle{0%,100%{opacity:0;transform:translateY(0) scale(.6)}50%{opacity:1;transform:translateY(-24px) scale(1)}}
+
+/* ---------- shell ---------- */
+#app{position:relative;z-index:1;display:grid;grid-template-columns:1fr;min-height:100vh}
+#side{display:none}
+#topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-left));background:#ffffffcc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.me{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.avatar{display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,var(--pink2),var(--lav2));color:var(--pink);overflow:hidden;flex:none;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--pink2)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.sm{width:42px;height:42px}
+.me-t{display:grid;min-width:0}
+.me-t .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.lv{display:flex;align-items:center;gap:6px;font-size:13px}
+.lv i{font-style:normal;font-weight:800;color:var(--lav)}
+.lv small{color:var(--ink2);white-space:nowrap}
+.bar{display:block;height:8px;border-radius:9px;background:var(--lav2);overflow:hidden;width:72px}
+.bar span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--sky),var(--lav),var(--pink))}
+.pills{display:flex;align-items:center;gap:6px}
+.pill{display:flex;align-items:center;gap:4px;padding:5px 10px 5px 6px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:14px;white-space:nowrap}
+.pill .ic{width:20px;height:20px;padding:3px;border-radius:50%;color:#fff}
+.pill.gem .ic{background:linear-gradient(135deg,var(--sky),var(--lav))}
+.pill.lp .ic{background:linear-gradient(135deg,var(--sun),#ff9f5e)}
+.pill small{color:var(--ink2);font-size:13px}
+.sync{display:flex;align-items:center;gap:5px;border:0;border-radius:99px;padding:6px 11px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px;letter-spacing:.02em}
+.sync .ic{width:18px;height:18px}
+.s-synced{background:#dff7ee;color:#1d8f69}.s-syncing{background:var(--sky2);color:#1b7fb8}.s-syncing .ic{animation:pulse 1s ease-in-out infinite}
+.s-offline{background:#f1ecf6;color:var(--ink2)}.s-failed{background:#ffe1ea;color:var(--bad)}.s-local{background:var(--sun2);color:#9a6a00}
+@keyframes pulse{50%{opacity:.35}}
+main#view{padding:18px max(14px,4vw) 120px;max-width:1180px;width:100%;margin:0 auto}
+body.has-mini main#view{padding-bottom:190px}
+#view.enter{animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#ffffffee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tab{display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:56px;border:0;background:none;border-radius:16px;color:var(--ink2);font-size:11px;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.tab .ic{width:26px;height:26px}
+.tab.on{color:var(--pink);background:linear-gradient(180deg,#ffe6f2,#fff0)}
+.tab.on .ic{filter:drop-shadow(0 3px 6px #ff6fae66)}
+
+#mini{position:fixed;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:29;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:20px;background:linear-gradient(120deg,#ffffff,#fff4fa);box-shadow:var(--sh),inset 0 0 0 1.5px var(--pink2)}
+#mini[hidden]{display:none}
+.mini-m{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px}
+.mini-m .t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-m input{grid-column:1/-1;width:100%;accent-color:var(--pink);height:20px}
+.mini-m .tm{grid-row:1;grid-column:2;font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.pp{background:linear-gradient(135deg,var(--pink),#ff8fc4)!important;color:#fff!important}
+
+@media(min-width:900px){
+  #app{grid-template-columns:248px minmax(0,1fr)}
+  #side{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;height:100vh;padding:20px 14px;background:#ffffffb3;backdrop-filter:blur(14px);border-right:1px solid var(--line);grid-row:1/span 2;overflow-y:auto}
+  #topbar{grid-column:2;padding:12px 28px}
+  main#view{grid-column:2;padding:26px 32px 60px}
+  body.has-mini main#view{padding-bottom:120px}
+  #tabbar{display:none}
+  #mini{left:auto;right:24px;bottom:20px;width:min(440px,calc(100vw - 300px))}
+  .bar{width:110px}
+}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 8px 12px;font-weight:800;font-size:19px;line-height:1.05;letter-spacing:.02em;background:linear-gradient(90deg,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-star{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff;box-shadow:0 8px 18px -6px #ff6fae99}
+.logo-star .ic{fill:#fff}
+#side nav{display:grid;gap:4px}
+.nav-i{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:16px;color:var(--ink2);min-height:50px;transition:background .2s}
+.nav-i span{display:grid;line-height:1.2}
+.nav-i b{font-size:14px;letter-spacing:.03em;color:var(--ink)}
+.nav-i small{font-size:13px}
+.nav-i em{margin-left:auto;font-style:normal;font-size:11px;font-weight:800;color:var(--lav);background:var(--lav2);padding:2px 7px;border-radius:99px}
+.nav-i:hover{background:#fff}
+.nav-i.on{background:linear-gradient(120deg,#ffe3f0,#efe9ff);color:var(--pink);box-shadow:inset 0 0 0 1.5px #ffd1e6}
+.nav-i.on b{color:var(--pink)}
+@media(max-width:560px){.pill.lp small,.lv small{display:none}.sync b{display:none}.sync{padding:6px 9px}.pill{padding-right:8px}.bar{width:56px}}
+
+/* ---------- common ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:99px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .12s,box-shadow .2s,filter .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,#ff5fa6,#ff8fc4 55%,#c79bff);color:#fff;box-shadow:0 8px 20px -8px #ff4f9c,inset 0 -3px 0 #0000001a,inset 0 2px 0 #ffffff59}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--pink2)}
+.btn.ghost.on{color:var(--pink);box-shadow:inset 0 0 0 2px var(--pink)}
+.btn.danger{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 2px #ffc9d6}
+.btn.big{min-height:54px;font-size:17px;padding:0 26px}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.btn.block{width:100%}
+.icon-btn{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#fff;cursor:pointer;color:var(--ink2);flex:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+:focus-visible{outline:3px solid #8f7bea;outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.end{justify-content:flex-end}
+.grow{flex:1}
+.kicker{display:flex;align-items:center;gap:6px;margin:0 0 4px;font-size:13px;font-weight:800;color:var(--pink);letter-spacing:.06em}
+.kicker .ic{width:18px;height:18px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:0;font-weight:800;text-wrap:balance}
+h2{font-size:19px;margin:0;font-weight:800}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 18px;flex-wrap:wrap}
+.panel{background:var(--card);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:16px}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.panel-h.top{margin-top:22px}
+.link{color:var(--pink);font-weight:800;font-size:14px;padding:8px}
+.tag{font-size:12px;font-weight:800;color:var(--lav);background:var(--lav2);padding:3px 10px;border-radius:99px}
+.grid2{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.grid2>.panel{margin:0}
+@media(min-width:760px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hint{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.lead{margin:0 0 12px}
+.empty{display:grid;justify-items:center;gap:10px;padding:26px 10px;color:var(--ink2);text-align:center}
+.empty>.ic{width:44px;height:44px;padding:10px;border-radius:50%;background:var(--pink3);color:var(--pink);box-sizing:content-box}
+.empty p{margin:0}
+.empty.big{padding:48px 16px;background:var(--card);border-radius:var(--r);box-shadow:var(--sh)}
+.kv{list-style:none;margin:0 0 14px;padding:0;display:grid}
+.kv li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.kv li span{color:var(--ink2);flex:none}
+.kv li b{text-align:right;font-weight:700}
+.okc{color:var(--ok)}.bad{color:var(--bad)}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:14px}
+
+/* ---------- home ---------- */
+.hero{display:grid;gap:0;border-radius:28px;overflow:hidden;background:#fff;box-shadow:var(--sh);margin-bottom:16px}
+.hero-art{position:relative;background:#7d6bd6;aspect-ratio:520/300;max-height:420px;width:100%}
+.stage{display:block;width:100%;height:100%}
+.hero-c{padding:20px 20px 22px}
+.hero-c p{color:var(--ink2);margin:10px 0 16px;max-width:52ch}
+@media(min-width:1000px){.hero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}.hero-art{max-height:none;height:100%}.hero-c{padding:30px}}
+.beams{animation:sweep 5s ease-in-out infinite alternate;transform-origin:260px 0}
+@keyframes sweep{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.notes .n1,.notes .n3{animation:floaty 3.4s ease-in-out infinite}
+.notes .n2,.notes .n4{animation:floaty 4s ease-in-out -1.2s infinite}
+@keyframes floaty{50%{transform:translateY(-12px)}}
+.mic path{animation:shine 2.4s ease-in-out infinite;transform-origin:260px 125px}
+@keyframes shine{50%{transform:scale(1.07)}}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{display:grid;justify-items:center;gap:2px;padding:14px 6px;background:var(--card);border-radius:20px;box-shadow:var(--sh);text-align:center}
+.stat b{font-size:clamp(20px,3vw,28px);line-height:1.1}
+.stat small{color:var(--ink2);font-size:13px}
+.st-i{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;color:#fff;margin-bottom:4px}
+.st-i.pink{background:linear-gradient(135deg,var(--pink),#ffa3cf)}.st-i.sky{background:linear-gradient(135deg,var(--sky),#9fdcff)}.st-i.lav{background:linear-gradient(135deg,var(--lav),#c3b5ff)}
+.mini-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.row-btn{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:16px;background:none;text-align:left;cursor:pointer}
+.row-btn:hover{background:var(--pink3)}
+.row-btn>span:not(.cover){display:grid;flex:1;min-width:0}
+.row-btn b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-btn small{color:var(--ink2);font-size:13px}
+.row-btn .go{color:var(--pink)}
+.phases{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.phases li{display:flex;align-items:center;gap:10px;padding:7px 4px;font-size:15px;color:var(--ink2)}
+.phases li.done,.phases li.next{color:var(--ink);font-weight:700}
+.ph{flex:none;width:36px;height:26px;display:grid;place-items:center;border-radius:9px;font-size:12px;font-weight:800;background:#f3eef9;color:var(--ink2)}
+.done .ph{background:linear-gradient(135deg,var(--pink),var(--lav));color:#fff}
+.next .ph{background:var(--sun);color:#7a5200}
+.phases em{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;color:var(--ok)}
+.phases em.nx{color:#b07a00}
+
+/* ---------- covers & song list ---------- */
+.cover{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;overflow:hidden;flex:none;box-shadow:inset 0 0 0 2px #ffffff80}
+.cover .ic{width:42%;height:42%;opacity:.95}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover.sm{width:48px;height:48px;border-radius:13px}
+.cover.lg{width:100%;height:auto;aspect-ratio:1;border-radius:22px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line)}
+.seg button{border:0;background:none;padding:0 14px;min-height:40px;border-radius:99px;font-weight:800;font-size:13px;letter-spacing:.04em;color:var(--ink2);cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--pink),#ff9fd0);color:#fff;box-shadow:0 4px 12px -4px #ff6fae}
+.seg.wide{display:flex;width:100%}.seg.wide button{flex:1;padding:0 6px}
+.search{flex:1 1 200px;display:flex;align-items:center;gap:8px;padding:0 14px;min-height:48px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink2)}
+.search input{flex:1;border:0;background:none;outline:0;font-size:16px;color:var(--ink);min-height:44px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border:0;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700;cursor:pointer;color:var(--ink2)}
+.chip .ic{width:18px;height:18px}
+.chip.on{color:var(--pink);box-shadow:inset 0 0 0 2px var(--pink)}
+.chip.on .ic{fill:var(--pink)}
+.sel{min-height:46px;padding:0 14px;border-radius:99px;border:0;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-size:15px;cursor:pointer}
+.songs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+@media(min-width:1100px){.songs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.song{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;background:var(--card);border-radius:22px;box-shadow:var(--sh);transition:box-shadow .2s}
+.song.playing{box-shadow:var(--sh),inset 0 0 0 2.5px var(--pink)}
+.song-play{position:relative;border:0;padding:0;background:none;cursor:pointer;border-radius:16px}
+.song-play .pp{position:absolute;right:-6px;bottom:-6px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;box-shadow:0 0 0 3px #fff}
+.song-play .pp .ic{width:14px;height:14px}
+.song-m{flex:1;display:grid;text-align:left;border:0;background:none;padding:4px 0;cursor:pointer;min-height:64px;align-content:center}
+.song-m b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-m small{color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.meta i{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#f5f0fb;color:var(--ink2);white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.meta i .ic{width:13px;height:13px}
+.meta .src{background:var(--sky2);color:#1b7fb8}
+.meta .cb.ok{background:#dff7ee;color:#1d8f69}.meta .cb.warn{background:#fff1d6;color:#9a6a00}.meta .cb.local{background:var(--sun2);color:#9a6a00}
+.fav.on{color:var(--pink)}.fav.on .ic{fill:var(--pink)}
+.notice{display:flex;gap:14px;padding:18px;border-radius:var(--r);background:#fff;box-shadow:var(--sh)}
+.notice>.ic{width:40px;height:40px;color:#ff4f6e;flex:none}
+.notice p{margin:6px 0 0;color:var(--ink2);font-size:15px}
+
+/* ---------- sheets ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:#3f2f5c55;opacity:0;transition:opacity .2s}
+.sheet{position:relative;width:100%;max-height:92vh;display:flex;flex-direction:column;background:#fff;border-radius:28px 28px 0 0;transform:translateY(40px);opacity:0;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;padding-bottom:env(safe-area-inset-bottom)}
+.sheet-wrap.in .scrim{opacity:1}.sheet-wrap.in .sheet{transform:none;opacity:1}
+@media(min-width:700px){.sheet-wrap{align-items:center}.sheet{width:min(620px,92vw);border-radius:28px}.sheet.wide{width:min(860px,94vw)}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 8px;border-bottom:1px solid var(--line)}
+.sheet-b{padding:16px 18px 22px;overflow-y:auto}
+.dlg{position:relative;align-self:center;width:min(400px,90vw);background:#fff;border-radius:24px;padding:22px;box-shadow:var(--sh)}
+.dlg h3{margin:0 0 8px;font-size:20px}.dlg p{margin:0 0 18px;color:var(--ink2)}
+.sheet-wrap.dialog{align-items:center}
+.more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.more-i{display:grid;justify-items:start;gap:2px;padding:14px;border-radius:20px;background:var(--pink3);min-height:96px;position:relative}
+.more-i .ic{width:28px;height:28px;color:var(--pink);margin-bottom:4px}
+.more-i small{color:var(--ink2);font-size:13px}
+.more-i em{position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:800;color:var(--lav);background:#fff;padding:2px 7px;border-radius:99px}
+.drop{display:grid;justify-items:center;gap:6px;padding:28px 16px;border-radius:22px;border:2.5px dashed #ffb8da;background:var(--pink3);text-align:center;cursor:pointer;transition:background .2s}
+.drop .ic{width:40px;height:40px;color:var(--pink)}
+.drop small{color:var(--ink2);font-size:13px}
+.drop.over{background:#ffe1ef;border-color:var(--pink)}
+.finfo{margin-top:14px}
+.file-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:var(--lav2);margin-bottom:6px}
+.file-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.form{display:grid;gap:12px}
+.fld{display:grid;gap:6px}
+.fld>span:first-child{font-size:14px;font-weight:700;color:var(--ink2)}
+.fld input{min-height:48px;padding:0 14px;border-radius:14px;border:0;background:#faf7fd;box-shadow:inset 0 0 0 1.5px var(--line);font-size:16px;width:100%}
+.fld input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--pink)}
+.inl{display:flex;gap:8px;align-items:center}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--sun2);font-size:14px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--pink);flex:none;margin:1px 0 0}
+.err{padding:12px;border-radius:14px;background:#ffe1ea;color:var(--bad);font-weight:700;font-size:14px}
+.stages{display:grid;gap:8px;padding:12px;border-radius:16px;background:#faf7fd}
+.stg{display:grid;grid-template-columns:26px 1fr;align-items:center;gap:4px 10px;color:var(--ink2);font-size:15px}
+.stg.cur,.stg.done{color:var(--ink);font-weight:700}
+.dot{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ece4f6}
+.done .dot{background:var(--ok);color:#fff}.done .dot .ic{width:14px;height:14px}
+.cur .dot{background:var(--pink);box-shadow:0 0 0 4px var(--pink2)}
+.pbar{grid-column:2;height:8px;border-radius:9px;background:var(--lav2);overflow:hidden;display:block}
+.pbar span{display:block;height:100%;background:linear-gradient(90deg,var(--sky),var(--pink));border-radius:9px;transition:width .2s}
+.pbar.ind span{width:35%;animation:ind 1.1s ease-in-out infinite}
+@keyframes ind{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.detail{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin-bottom:14px}
+@media(min-width:560px){.detail{grid-template-columns:180px minmax(0,1fr)}}
+.det-cover{display:grid;gap:10px;justify-items:center;align-content:start}
+.det-cover .cover.lg{max-width:200px}
+.det-f{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tapbtn{display:grid;justify-items:center;gap:2px;padding:12px;border:0;border-radius:18px;cursor:pointer;background:linear-gradient(135deg,var(--sky2),var(--lav2));min-height:72px;transition:transform .08s}
+.tapbtn:active{transform:scale(.96);background:linear-gradient(135deg,#bfe7ff,#d6ccff)}
+.tapbtn b{font-size:22px;color:var(--lav);font-variant-numeric:tabular-nums}
+.tapbtn small{color:var(--ink2);font-size:13px}
+.save-row{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.spin{width:18px;height:18px;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* ---------- profile / settings ---------- */
+.prof-top{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.avatar.xl{width:112px;height:112px;position:relative;cursor:pointer}
+.av-in{display:grid;place-items:center;width:100%;height:100%}
+.av-in .ic{width:48px;height:48px}
+.av-in img{width:100%;height:100%;object-fit:cover}
+.av-cam{position:absolute;right:4px;bottom:4px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pink);color:#fff;box-shadow:0 0 0 3px #fff}
+.av-cam .ic{width:18px;height:18px}
+.prof-m{flex:1 1 240px;display:grid;gap:12px}
+.lvbig{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px}
+.lvbig b{font-size:24px;color:var(--lav)}
+.lvbig .bar{width:100%;height:12px}
+.lvbig small{grid-column:2;color:var(--ink2);font-size:13px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stats-grid div{display:grid;padding:12px;border-radius:16px;background:linear-gradient(135deg,#fff6fb,#f5f1ff)}
+.stats-grid small{color:var(--ink2);font-size:13px}.stats-grid b{font-size:22px}
+.rng{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;margin:0 0 14px}
+.rng span{font-size:15px;font-weight:700}
+.rng output{font-weight:800;color:var(--pink);font-variant-numeric:tabular-nums;min-width:60px;text-align:right}
+.rng input{grid-column:1/-1;width:100%;accent-color:var(--pink);height:28px}
+.panel .fld{margin-bottom:14px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;cursor:pointer;font-weight:700}
+.sw input{position:absolute;opacity:0}
+.sw i{width:52px;height:30px;border-radius:99px;background:#e6dcef;position:relative;transition:background .2s;flex:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 4px #0002;transition:transform .2s}
+.sw input:checked+i{background:linear-gradient(135deg,var(--pink),var(--lav))}
+.sw input:checked+i::after{transform:translateX(22px)}
+.sw input:focus-visible+i{outline:3px solid var(--lav);outline-offset:2px}
+.sw input:disabled+i{opacity:.4}
+
+/* ---------- soon ---------- */
+.soon{display:grid;gap:20px;padding:24px;border-radius:28px;background:var(--card);box-shadow:var(--sh)}
+@media(min-width:700px){.soon{grid-template-columns:220px minmax(0,1fr);align-items:center}}
+.soon-badge{display:grid;justify-items:center;gap:4px;padding:26px 14px;border-radius:24px;background:linear-gradient(150deg,#ffe0ef,#e7e0ff 60%,#d9f1ff);text-align:center}
+.soon-badge .ic{width:56px;height:56px;color:var(--pink)}
+.soon-badge b{font-size:24px;color:var(--lav)}
+.soon-badge small{color:var(--ink2)}
+.ticks{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.ticks li{display:flex;gap:8px;align-items:flex-start}
+.ticks .ic{width:18px;height:18px;color:var(--sun);fill:var(--sun);margin-top:3px}
+
+/* ---------- toasts ---------- */
+#toasts{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;display:grid;gap:8px;width:min(420px,92vw);pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:18px;background:#fff;box-shadow:var(--sh);font-weight:700;font-size:15px;animation:rise .25s;transition:opacity .4s,transform .4s}
+.toast .ic{flex:none;width:22px;height:22px;padding:3px;border-radius:50%;color:#fff;background:var(--lav)}
+.toast.ok .ic{background:var(--ok)}.toast.err .ic{background:var(--bad)}
+.toast.out{opacity:0;transform:translateY(-8px)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- LIVE ---------- */
+body.in-live{overflow:hidden}
+body.in-live #tabbar,body.in-live #mini{display:none}
+.live{position:fixed;inset:0;z-index:70;background:#251a45;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.live canvas{display:block;width:100%;height:100%;touch-action:none}
+.live-pause{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:48px;height:48px;border-radius:50%;border:0;background:#ffffff26;color:#fff;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+.live-ov{position:absolute;inset:0;display:grid;place-items:center;background:#1b1233b3;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:16px;overflow-y:auto}
+.live-ov[hidden]{display:none}
+.live-card{width:min(440px,100%);display:grid;gap:12px;justify-items:center;padding:24px 20px;border-radius:28px;background:linear-gradient(160deg,#3b2a6b,#2a1d4d);color:#fff;box-shadow:0 20px 60px -20px #000a,inset 0 0 0 1.5px #ffffff22;text-align:center}
+.live-card h2{font-size:28px;letter-spacing:.08em}
+.live-card .sub,.live-card p{margin:0;color:#e5dcff}
+.live-card .btn.ghost{background:#ffffff14;color:#fff;box-shadow:inset 0 0 0 2px #ffffff40}
+.live-card .btn.danger{background:#ffffff0d;color:#ffb3c6;box-shadow:inset 0 0 0 2px #ff8fab66}
+.spin.big{width:44px;height:44px;border-width:5px}
+.count{font:800 120px/1 var(--font);color:#fff;text-shadow:0 6px 30px #ff6fae;animation:pop .7s ease-out}
+@keyframes pop{from{transform:scale(1.6);opacity:0}}
+.result{width:min(520px,100%);justify-items:stretch;text-align:left}
+.res-song{text-align:center;font-weight:700;color:#e5dcff!important}
+.res-banner{justify-self:center;padding:6px 18px;border-radius:99px;font-weight:800;letter-spacing:.08em;background:#ffffff1f}
+.res-banner.fc{background:linear-gradient(90deg,#ff8cc6,#c3a6ff);color:#fff}
+.res-banner.pfc{background:linear-gradient(90deg,#ffd75e,#ff8cc6,#7fd6ff);color:#2a1d4d}
+.res-banner.fail{background:#ff4f6e;color:#fff}
+.res-main{display:flex;align-items:center;gap:18px;justify-content:center}
+.res-main>div:last-child{display:grid}
+.res-main small{color:#cfc3ff;font-size:13px}
+.res-score{font-size:clamp(34px,8vw,46px);line-height:1.05;font-variant-numeric:tabular-nums}
+.newrec{font-style:normal;font-weight:800;font-size:13px;color:#ffd75e;animation:pulse 1s infinite}
+.rank{display:grid;place-items:center;width:92px;height:92px;border-radius:26px;font:800 58px/1 var(--font);background:#ffffff1a;color:#fff;box-shadow:inset 0 0 0 3px #ffffff40}
+.r-S{background:linear-gradient(135deg,#ffd75e,#ff8cc6);color:#fff;text-shadow:0 2px 0 #c2507f}
+.r-A{background:linear-gradient(135deg,#ff8cc6,#b9a3ff)}.r-B{background:linear-gradient(135deg,#7fd6ff,#b9a3ff)}
+.res-j{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.res-j li{display:grid;justify-items:center;padding:8px 2px;border-radius:14px;background:#ffffff12}
+.res-j span{font-size:11px;font-weight:800}.res-j b{font-size:20px;font-variant-numeric:tabular-nums}
+.kv.dark li{border-color:#ffffff22}.kv.dark li span{color:#cfc3ff}
+.sugg{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#ffd75e22;font-size:14px;color:#fff3c4}
+.sugg .btn{flex:none}
+.res-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.speed{display:grid;gap:4px;justify-items:end}.speed small{color:var(--ink2);font-size:13px;font-weight:700}
+.live-songs .song{padding:6px 8px}
+.row-sel{display:flex!important;align-items:center;gap:12px;width:100%}
+.row-sel .sm-t{display:grid;flex:1;min-width:0}
+.row-sel .sm-t b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sel .go{color:var(--pink);flex:none}
+.song.dim{opacity:.6}
+.dmarks{display:flex;gap:4px;margin-top:6px}
+.dm{font-style:normal;display:grid;place-items:center;width:28px;height:22px;border-radius:7px;font-size:12px;font-weight:800;background:#f3eef9;color:#c7bcd8}
+.dm.has{color:#fff}
+.dm.d-easy.has{background:#5cc9a7}.dm.d-normal.has{background:#5cbcf2}.dm.d-hard.has{background:#ff9f5e}.dm.d-expert.has{background:#e5486f}
+.setup-top{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.setup-top>div{display:grid;min-width:0}.setup-top small{color:var(--ink2);font-size:13px}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.dcard{display:grid;gap:3px;justify-items:start;text-align:left;padding:12px 14px;border:0;border-radius:18px;cursor:pointer;background:#faf7fd;box-shadow:inset 0 0 0 2px var(--line);min-height:110px}
+.dcard b{font-size:17px;letter-spacing:.05em}
+.dcard .stars{font-size:13px;letter-spacing:1px;line-height:1.2;word-break:break-all}
+.dcard small{font-size:13px;color:var(--ink2)}
+.dcard .best{color:var(--ink);font-weight:700}
+.d-easy b,.d-easy .stars{color:#2fa884}.d-normal b,.d-normal .stars{color:#2b9be0}.d-hard b,.d-hard .stars{color:#f07a2a}.d-expert b,.d-expert .stars{color:#e5486f}
+.dcard.on{background:#fff;box-shadow:inset 0 0 0 3px currentColor,0 8px 18px -10px #b27ad0}
+.dcard.d-easy.on{color:#2fa884}.dcard.d-normal.on{color:#2b9be0}.dcard.d-hard.on{color:#f07a2a}.dcard.d-expert.on{color:#e5486f}
+.chart-note{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--sun2);font-size:13px;margin-bottom:8px}
+.chart-note .ic{width:18px;height:18px;color:#c99400;flex:none;margin-top:2px}
+.chk{font-size:13px;margin-bottom:12px;color:var(--ink2)}
+.chk .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+
+/* ---------- YouTube ---------- */
+.yt-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;border-radius:18px;overflow:hidden;background:#140d26;margin-bottom:14px}
+.yt-frame iframe,.live-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt-ph{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;padding:16px;color:#e5dcff;text-align:center;font-size:14px}
+.yt-ph .ic{width:40px;height:40px;color:#ff4f6e}
+.spin.dark{border-color:#ffffff33;border-top-color:#fff}
+.live-yt{position:absolute;z-index:3;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px -10px #000}
+.warnbox{padding:10px 12px;border-radius:14px;background:#fff1d6;color:#8a5d00;font-size:14px;margin-top:8px}
+.meta .src.yt{background:#ffe1e6;color:#d0284d}
+.live-card .why{color:#ffd1e6;font-size:14px}
+.ytstep{margin-top:12px}
+
+#topbar{padding-top:max(10px,env(safe-area-inset-top))}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><b style="width:340px;height:340px;left:-80px;top:10%;background:#ffc2e0"></b><b style="width:300px;height:300px;right:-60px;top:45%;background:#cfc3ff"></b><b style="width:260px;height:260px;left:30%;bottom:-80px;background:#bfe7ff"></b>
+<i style="left:8%;top:20%;animation-delay:0s"></i><i style="left:22%;top:70%;animation-delay:1.2s"></i><i style="left:40%;top:30%;animation-delay:2.4s"></i><i style="left:58%;top:80%;animation-delay:.6s"></i><i style="left:72%;top:18%;animation-delay:3s"></i><i style="left:86%;top:60%;animation-delay:1.8s"></i><i style="left:94%;top:35%;animation-delay:4s"></i><i style="left:14%;top:48%;animation-delay:3.6s"></i><i style="left:66%;top:50%;animation-delay:4.6s"></i></div>
+<div id="app">
+  <aside id="side"></aside>
+  <header id="topbar"><span class="me"><span class="avatar sm"></span><span class="me-t"><b class="nm">MY IDOL RHYTHM</b><span class="lv">載入中…</span></span></span></header>
+  <main id="view"></main>
+</div>
+<div id="mini" hidden></div>
+<nav id="tabbar" aria-label="主要導航"></nav>
+<div id="sheets"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script>
+{
+const STAMINA_MAX = 25;
+const STAMINA_MS = 6 * 60 * 1000;
+const CLOUD_AUDIO_MAX = 15 * 1024 * 1024;
+const LOCAL_AUDIO_MAX = 80 * 1024 * 1024;
+const AUDIO_TYPES = { mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', webm: 'audio/webm' };
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+function defaultProfile() {
+    const t = Date.now();
+    return { name: '新人偶像P', avatarLocal: false, avatarAsset: null, metaAt: 0, level: 1, exp: 0, gems: 50, gemsAt: 0, stamina: STAMINA_MAX, staminaAt: t, createdAt: t };
+}
+function defaultSettings() {
+    return { noteSpeed: 1.5, judgeOffset: 0, musicVol: 0.8, seVol: 0.7, bgDim: 0.4, keySize: 1, noteStyle: 'candy', judgeFx: true, vibrate: true, keyLayout: 'row', updatedAt: 0 };
+}
+function expToNext(level) { return 100 + (level - 1) * 40; }
+function liveStamina(p, now = Date.now()) {
+    if (p.stamina >= STAMINA_MAX)
+        return { value: p.stamina, nextIn: 0 };
+    const gained = Math.floor((now - p.staminaAt) / STAMINA_MS);
+    const value = Math.min(STAMINA_MAX, p.stamina + gained);
+    const nextIn = value >= STAMINA_MAX ? 0 : STAMINA_MS - ((now - p.staminaAt) % STAMINA_MS);
+    return { value, nextIn };
+}
+function uid() {
+    const a = new Uint8Array(10);
+    crypto.getRandomValues(a);
+    return Array.from(a, b => b.toString(36).padStart(2, '0')).join('').slice(0, 16);
+}
+function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtTime(sec) {
+    if (!isFinite(sec) || sec < 0)
+        sec = 0;
+    const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+}
+function fmtBytes(n) {
+    if (n < 1024)
+        return n + ' B';
+    if (n < 1024 * 1024)
+        return (n / 1024).toFixed(1) + ' KB';
+    if (n < 1024 * 1024 * 1024)
+        return (n / 1024 / 1024).toFixed(1) + ' MB';
+    return (n / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+}
+function fmtDate(t) {
+    const d = new Date(t);
+    return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+}
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function extOf(name) { const m = /\.([a-z0-9]+)$/i.exec(name); return m ? m[1].toLowerCase() : ''; }
+function blobToBase64(blob) {
+    return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => { const s = String(r.result); res(s.slice(s.indexOf(',') + 1)); };
+        r.onerror = () => rej(r.error);
+        r.readAsDataURL(blob);
+    });
+}
+function base64ToBlob(b64, type) {
+    const bin = atob(b64.trim());
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++)
+        out[i] = bin.charCodeAt(i);
+    return new Blob([out], { type });
+}
+function readFileWithProgress(file, onProg) {
+    return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onprogress = e => { if (e.lengthComputable)
+            onProg(e.loaded / e.total); };
+        r.onload = () => { onProg(1); res(r.result); };
+        r.onerror = () => rej(r.error || new Error('讀取失敗'));
+        r.readAsArrayBuffer(file);
+    });
+}
+async function squareImage(file, size) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(bmp.width, bmp.height);
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, size, size);
+    bmp.close?.();
+    return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('圖片轉換失敗')), 'image/jpeg', 0.86));
+}
+
+const Local = (() => {
+    let dbp = null;
+    let memory = null;
+    function open() {
+        if (!dbp) {
+            dbp = new Promise((res, rej) => {
+                try {
+                    const r = indexedDB.open('my-idol-rhythm', 2);
+                    r.onupgradeneeded = () => {
+                        const d = r.result;
+                        if (!d.objectStoreNames.contains('kv'))
+                            d.createObjectStore('kv');
+                        if (!d.objectStoreNames.contains('songs'))
+                            d.createObjectStore('songs', { keyPath: 'id' });
+                        if (!d.objectStoreNames.contains('blobs'))
+                            d.createObjectStore('blobs');
+                        if (!d.objectStoreNames.contains('plays'))
+                            d.createObjectStore('plays', { keyPath: 'id' });
+                    };
+                    r.onsuccess = () => res(r.result);
+                    r.onerror = () => rej(r.error);
+                    r.onblocked = () => rej(new Error('blocked'));
+                }
+                catch (e) {
+                    rej(e);
+                }
+            });
+        }
+        return dbp;
+    }
+    async function run(store, mode, fn) {
+        if (memory)
+            throw new Error('mem');
+        const d = await open();
+        return new Promise((res, rej) => {
+            const t = d.transaction(store, mode);
+            const rq = fn(t.objectStore(store));
+            t.oncomplete = () => res(rq.result);
+            t.onerror = () => rej(t.error);
+            t.onabort = () => rej(t.error || new Error('儲存空間不足或交易中止'));
+        });
+    }
+    function mem() {
+        if (!memory)
+            memory = { kv: new Map(), songs: new Map(), blobs: new Map(), plays: new Map() };
+        return memory;
+    }
+    return {
+        persistent: true,
+        async init() {
+            try {
+                await open();
+            }
+            catch {
+                this.persistent = false;
+                mem();
+            }
+            try {
+                await navigator.storage?.persist?.();
+            }
+            catch { }
+        },
+        async get(s, k) {
+            if (memory)
+                return memory[s].get(k);
+            return run(s, 'readonly', o => o.get(k));
+        },
+        async put(s, v, k) {
+            if (memory) {
+                memory[s].set(k ?? v.id, v);
+                return;
+            }
+            await run(s, 'readwrite', o => (s === 'songs' || s === 'plays') ? o.put(v) : o.put(v, k));
+        },
+        async del(s, k) {
+            if (memory) {
+                memory[s].delete(k);
+                return;
+            }
+            await run(s, 'readwrite', o => o.delete(k));
+        },
+        async all(s) {
+            if (memory)
+                return [...memory[s].values()];
+            return run(s, 'readonly', o => o.getAll());
+        },
+        async clearAll() {
+            if (memory) {
+                memory = null;
+                mem();
+                return;
+            }
+            for (const s of ['kv', 'songs', 'blobs', 'plays'])
+                await run(s, 'readwrite', o => o.clear());
+        },
+    };
+})();
+const State = {
+    profile: defaultProfile(),
+    settings: defaultSettings(),
+    songs: new Map(),
+    plays: new Map(),
+    sync: 'local',
+    syncError: '',
+    account: null,
+    listeners: new Set(),
+    on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); },
+    emit() { this.listeners.forEach(f => { try {
+        f();
+    }
+    catch (e) {
+        console.error(e);
+    } }); },
+    visibleSongs() { return [...this.songs.values()].filter(s => !s.deleted); },
+};
+const blobUrls = new Map();
+async function blobUrl(key) {
+    if (blobUrls.has(key))
+        return blobUrls.get(key);
+    const b = await Local.get('blobs', key);
+    if (!b)
+        return null;
+    const u = URL.createObjectURL(b);
+    blobUrls.set(key, u);
+    return u;
+}
+function dropBlobUrl(key) {
+    const u = blobUrls.get(key);
+    if (u) {
+        URL.revokeObjectURL(u);
+        blobUrls.delete(key);
+    }
+}
+async function coverSrc(s) {
+    if (s.coverLocal) {
+        const u = await blobUrl('cover:' + s.id);
+        if (u)
+            return u;
+    }
+    if (s.coverAsset)
+        return '/_blob/' + s.coverAsset;
+    if (s.source === 'youtube' && s.ytId && !isArtifact())
+        return `https://i.ytimg.com/vi/${s.ytId}/hqdefault.jpg`;
+    return null;
+}
+async function avatarSrc() {
+    const p = State.profile;
+    if (p.avatarLocal) {
+        const u = await blobUrl('avatar');
+        if (u)
+            return u;
+    }
+    if (p.avatarAsset)
+        return '/_blob/' + p.avatarAsset;
+    return null;
+}
+async function loadLocalState() {
+    const p = await Local.get('kv', 'profile');
+    if (p)
+        State.profile = { ...defaultProfile(), ...p };
+    const s = await Local.get('kv', 'settings');
+    if (s)
+        State.settings = { ...defaultSettings(), ...s };
+    const songs = await Local.all('songs');
+    State.songs = new Map(songs.map(x => [x.id, x]));
+    const plays = await Local.all('plays');
+    State.plays = new Map(plays.map(x => [x.id, x]));
+}
+function progress() {
+    let total = 0;
+    State.plays.forEach(r => total += r.exp || 0);
+    let level = 1, exp = total;
+    while (exp >= expToNext(level)) {
+        exp -= expToNext(level);
+        level++;
+    }
+    return { level, exp, need: expToNext(level), total };
+}
+function bestFor(songId, diff) {
+    let b = null;
+    State.plays.forEach(r => { if (r.songId === songId && r.difficulty === diff && !r.failed && (!b || r.score > b.score))
+        b = r; });
+    return b;
+}
+function playStats() {
+    const songs = new Set();
+    let plays = 0, fc = 0, pfc = 0, scoreSum = 0;
+    State.plays.forEach(r => { plays++; songs.add(r.songId); if (r.fc)
+        fc++; if (r.pfc)
+        pfc++; scoreSum += r.score; });
+    return { plays, songsPlayed: songs.size, fc, pfc, scoreSum };
+}
+function songPlays(songId) { let n = 0; State.plays.forEach(r => { if (r.songId === songId)
+    n++; }); return n; }
+
+const Cloud = {
+    db: null,
+    assets: null,
+    user: null,
+    uid: null,
+    ready: false,
+    async init() {
+        const c = window.claude;
+        if (!c || typeof c.use !== 'function')
+            return false;
+        try {
+            const [db, user, assets] = await Promise.all([c.use('db'), c.use('user'), c.use('assets')]);
+            if (!db || !user)
+                return false;
+            const id = await user.id();
+            if (!id)
+                return false;
+            this.db = db;
+            this.user = user;
+            this.assets = assets;
+            this.uid = id;
+            this.ready = true;
+            try {
+                const me = await user.me();
+                State.account = { id, name: (me && me.name) || '' };
+            }
+            catch {
+                State.account = { id, name: '' };
+            }
+            return true;
+        }
+        catch (e) {
+            console.warn('cloud init', e);
+            return false;
+        }
+    },
+    doc(key) { return this.db.collection('data/users/' + this.uid).doc(key); },
+    async list() {
+        const snap = await this.db.collection('data/users/' + this.uid).get();
+        return snap.docs.map((d) => ({ id: d.id, data: d.data() }));
+    },
+};
+function errText(e) {
+    const code = e && e.code;
+    const map = {
+        quota_exceeded: '雲端資料空間已滿', quota_or_state: '雲端檔案空間已滿或目前無法上傳', too_large: '檔案超過雲端單檔上限',
+        unsupported_type: '雲端不接受此檔案格式', rate_limited: '操作太頻繁，稍後會自動重試', resource_exhausted: '操作太頻繁，稍後會自動重試',
+        unavailable: '雲端暫時無法連線', store_unavailable: '雲端暫時無法連線', revoked: '雲端存取權已被撤銷', upstream_auth: '登入狀態失效，請重新整理',
+        not_granted: '此檢視沒有雲端權限', invalid_argument: '資料格式錯誤或沒有寫入權限',
+    };
+    return map[code] || (e && e.message) || String(e);
+}
+const Sync = {
+    outbox: [],
+    busy: false,
+    async loadOutbox() { this.outbox = (await Local.get('kv', 'outbox')) || []; },
+    async saveOutbox() { await Local.put('kv', this.outbox, 'outbox'); },
+    async enqueue(key) {
+        if (!this.outbox.includes(key)) {
+            this.outbox.push(key);
+            await this.saveOutbox();
+        }
+        this.flushSoon();
+    },
+    timer: 0,
+    flushSoon() { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 600); },
+    setStatus(s, err = '') { State.sync = s; State.syncError = err; State.emit(); },
+    async start() {
+        await this.loadOutbox();
+        const ok = await Cloud.init();
+        if (!ok) {
+            this.setStatus('local');
+            return;
+        }
+        window.addEventListener('online', () => this.full());
+        window.addEventListener('offline', () => this.setStatus('offline'));
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible')
+            this.full(); });
+        setInterval(() => { if (this.outbox.length)
+            this.flush(); }, 60000);
+        await this.full();
+    },
+    async full() {
+        if (!Cloud.ready)
+            return;
+        if (!navigator.onLine) {
+            this.setStatus('offline');
+            return;
+        }
+        this.setStatus('syncing');
+        try {
+            await this.pull();
+        }
+        catch (e) {
+            this.setStatus('failed', errText(e));
+            return;
+        }
+        await this.flush();
+    },
+    async pull() {
+        const docs = await Cloud.list();
+        const seen = new Set(), seenPlays = new Set();
+        for (const { id, data } of docs) {
+            if (!data)
+                continue;
+            if (id === 'profile')
+                await mergeProfile(data);
+            else if (id === 'settings')
+                await mergeSettings(data);
+            else if (id.startsWith('song-')) {
+                seen.add(id.slice(5));
+                await mergeSong(id.slice(5), data);
+            }
+            else if (id.startsWith('play-')) {
+                seenPlays.add(id.slice(5));
+                if (!State.plays.has(id.slice(5))) {
+                    State.plays.set(id.slice(5), data);
+                    await Local.put('plays', data);
+                }
+            }
+        }
+        for (const s of State.songs.values())
+            if (!seen.has(s.id))
+                await this.enqueue('song:' + s.id);
+        for (const id of State.plays.keys())
+            if (!seenPlays.has(id))
+                await this.enqueue('play:' + id);
+        if (!docs.some(d => d.id === 'profile'))
+            await this.enqueue('profile');
+        if (!docs.some(d => d.id === 'settings'))
+            await this.enqueue('settings');
+        State.emit();
+    },
+    async flush() {
+        if (!Cloud.ready || this.busy)
+            return;
+        if (!navigator.onLine) {
+            this.setStatus('offline');
+            return;
+        }
+        if (!this.outbox.length) {
+            this.setStatus('synced');
+            return;
+        }
+        this.busy = true;
+        this.setStatus('syncing');
+        let failed = '';
+        for (const key of [...this.outbox]) {
+            try {
+                await pushOne(key);
+                this.outbox = this.outbox.filter(k => k !== key);
+                await this.saveOutbox();
+            }
+            catch (e) {
+                failed = errText(e);
+                console.warn('sync', key, e);
+            }
+        }
+        this.busy = false;
+        this.setStatus(failed ? 'failed' : (this.outbox.length ? 'syncing' : 'synced'), failed);
+        if (!failed && this.outbox.length)
+            this.flushSoon();
+    },
+};
+function cleanSong(s) {
+    const { audioLocal, coverLocal, ...rest } = s;
+    return rest;
+}
+async function pushOne(key) {
+    if (key === 'profile') {
+        const p = State.profile;
+        if (p.avatarLocal && !p.avatarAsset && Cloud.assets) {
+            const b = await Local.get('blobs', 'avatar');
+            if (b) {
+                const r = await Cloud.assets.upload(b, { type: 'image/jpeg' });
+                p.avatarAsset = r.id;
+                await Local.put('kv', p, 'profile');
+            }
+        }
+        const { avatarLocal, ...rest } = p;
+        await Cloud.doc('profile').set(rest);
+        return;
+    }
+    if (key.startsWith('play:')) {
+        const r = State.plays.get(key.slice(5));
+        if (r)
+            await Cloud.doc('play-' + r.id).set(r);
+        return;
+    }
+    if (key === 'settings') {
+        await Cloud.doc('settings').set({ ...State.settings });
+        return;
+    }
+    if (key.startsWith('song:')) {
+        const id = key.slice(5);
+        const s = State.songs.get(id);
+        if (!s)
+            return;
+        if (s.deleted) {
+            await Cloud.doc('song-' + id).set({ id, deleted: true, updatedAt: s.updatedAt });
+            return;
+        }
+        if (s.audioLocal && !s.audioAsset && s.cloudAudio !== 'too_large' && s.source === 'upload') {
+            if (!Cloud.assets)
+                s.cloudAudio = 'no_permission';
+            else if (s.fileSize > CLOUD_AUDIO_MAX)
+                s.cloudAudio = 'too_large';
+            else {
+                const b = await Local.get('blobs', 'audio:' + id);
+                if (b) {
+                    const text = await blobToBase64(b);
+                    const r = await Cloud.assets.upload(new Blob([text], { type: 'text/plain' }), { type: 'text/plain' });
+                    s.audioAsset = r.id;
+                    s.cloudAudio = 'ok';
+                }
+            }
+            await Local.put('songs', s);
+        }
+        if (s.coverLocal && !s.coverAsset && Cloud.assets) {
+            const b = await Local.get('blobs', 'cover:' + id);
+            if (b) {
+                const r = await Cloud.assets.upload(b, { type: 'image/jpeg' });
+                s.coverAsset = r.id;
+                await Local.put('songs', s);
+            }
+        }
+        await Cloud.doc('song-' + id).set(cleanSong(s));
+        State.emit();
+    }
+}
+async function mergeProfile(r) {
+    const l = State.profile;
+    const m = { ...l };
+    let changedLocal = false, needPush = false;
+    if ((r.metaAt || 0) > l.metaAt) {
+        m.name = r.name;
+        m.metaAt = r.metaAt;
+        if (r.avatarAsset !== l.avatarAsset) {
+            m.avatarAsset = r.avatarAsset || null;
+            m.avatarLocal = false;
+            dropBlobUrl('avatar');
+        }
+        changedLocal = true;
+    }
+    else if (l.metaAt > (r.metaAt || 0))
+        needPush = true;
+    if (r.level > l.level || (r.level === l.level && r.exp > l.exp)) {
+        m.level = r.level;
+        m.exp = r.exp;
+        changedLocal = true;
+    }
+    else if (r.level !== l.level || r.exp !== l.exp)
+        needPush = true;
+    if ((r.gemsAt || 0) > l.gemsAt) {
+        m.gems = r.gems;
+        m.gemsAt = r.gemsAt;
+        changedLocal = true;
+    }
+    else if (l.gemsAt > (r.gemsAt || 0))
+        needPush = true;
+    if ((r.staminaAt || 0) > l.staminaAt) {
+        m.stamina = r.stamina;
+        m.staminaAt = r.staminaAt;
+        changedLocal = true;
+    }
+    else if (l.staminaAt > (r.staminaAt || 0))
+        needPush = true;
+    m.createdAt = Math.min(l.createdAt, r.createdAt || l.createdAt);
+    if (changedLocal) {
+        State.profile = m;
+        await Local.put('kv', m, 'profile');
+    }
+    if (needPush)
+        await Sync.enqueue('profile');
+}
+async function mergeSettings(r) {
+    if ((r.updatedAt || 0) > State.settings.updatedAt) {
+        State.settings = { ...defaultSettings(), ...r };
+        await Local.put('kv', State.settings, 'settings');
+        Player.applyVolume();
+    }
+    else if (State.settings.updatedAt > (r.updatedAt || 0))
+        await Sync.enqueue('settings');
+}
+async function mergeSong(id, r) {
+    const l = State.songs.get(id);
+    if (!l) {
+        if (r.deleted)
+            return;
+        const s = { ...r, id, audioLocal: false, coverLocal: false };
+        State.songs.set(id, s);
+        await Local.put('songs', s);
+        return;
+    }
+    if ((r.updatedAt || 0) > l.updatedAt) {
+        if (r.deleted) {
+            await purgeSongLocal(id);
+            return;
+        }
+        const s = { ...l, ...r, id, audioLocal: l.audioLocal, coverLocal: l.coverLocal && r.coverAsset === l.coverAsset };
+        if (!s.coverLocal)
+            dropBlobUrl('cover:' + id);
+        State.songs.set(id, s);
+        await Local.put('songs', s);
+    }
+    else if (l.updatedAt > (r.updatedAt || 0))
+        await Sync.enqueue('song:' + id);
+}
+async function saveProfile(patch, kind = 'meta') {
+    const t = Date.now();
+    State.profile = { ...State.profile, ...patch };
+    if (kind === 'meta')
+        State.profile.metaAt = t;
+    if (kind === 'gems')
+        State.profile.gemsAt = t;
+    await Local.put('kv', State.profile, 'profile');
+    State.emit();
+    await Sync.enqueue('profile');
+}
+async function saveSettings(patch) {
+    State.settings = { ...State.settings, ...patch, updatedAt: Date.now() };
+    await Local.put('kv', State.settings, 'settings');
+    Player.applyVolume();
+    await Sync.enqueue('settings');
+}
+async function saveSong(s, bump = true) {
+    if (bump)
+        s.updatedAt = Date.now();
+    State.songs.set(s.id, s);
+    await Local.put('songs', s);
+    State.emit();
+    if (bump)
+        await Sync.enqueue('song:' + s.id);
+}
+async function purgeSongLocal(id) {
+    await Local.del('blobs', 'audio:' + id);
+    await Local.del('blobs', 'cover:' + id);
+    dropBlobUrl('cover:' + id);
+    State.songs.delete(id);
+    await Local.del('songs', id);
+}
+async function deleteSong(id) {
+    const s = State.songs.get(id);
+    if (!s)
+        return;
+    if (Player.songId === id)
+        Player.stop();
+    if (Cloud.ready && Cloud.assets) {
+        for (const a of [s.audioAsset, s.coverAsset])
+            if (a) {
+                try {
+                    await Cloud.assets.delete(a);
+                }
+                catch (e) {
+                    console.warn(e);
+                }
+            }
+    }
+    await Local.del('blobs', 'audio:' + id);
+    await Local.del('blobs', 'cover:' + id);
+    dropBlobUrl('cover:' + id);
+    const tomb = { ...s, deleted: true, audioLocal: false, coverLocal: false, audioAsset: null, coverAsset: null, updatedAt: Date.now() };
+    if (Cloud.ready) {
+        State.songs.set(id, tomb);
+        await Local.put('songs', tomb);
+        await Sync.enqueue('song:' + id);
+    }
+    else {
+        State.songs.delete(id);
+        await Local.del('songs', id);
+    }
+    State.emit();
+}
+async function savePlay(rec) {
+    State.plays.set(rec.id, rec);
+    await Local.put('plays', rec);
+    State.emit();
+    await Sync.enqueue('play:' + rec.id);
+}
+
+let audioCtx = null;
+function getCtx() {
+    if (!audioCtx)
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return audioCtx;
+}
+async function getAudioBlob(s, onStatus) {
+    const local = await Local.get('blobs', 'audio:' + s.id);
+    if (local)
+        return local;
+    if (!s.audioAsset)
+        throw new Error('這台裝置沒有此歌曲的音訊檔，且雲端沒有副本（檔案過大或未上傳）。');
+    onStatus?.('從雲端下載音樂中…');
+    const res = await fetch('/_blob/' + s.audioAsset);
+    if (!res.ok)
+        throw new Error('雲端音訊下載失敗（HTTP ' + res.status + '）');
+    const blob = base64ToBlob(await res.text(), s.mime);
+    await Local.put('blobs', blob, 'audio:' + s.id);
+    s.audioLocal = true;
+    await saveSong(s, false);
+    return blob;
+}
+const Player = {
+    el: new Audio(),
+    songId: null,
+    url: '',
+    loading: false,
+    listeners: new Set(),
+    init() {
+        this.el.preload = 'auto';
+        for (const ev of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata', 'error'])
+            this.el.addEventListener(ev, () => this.emit());
+        this.applyVolume();
+    },
+    emit() { this.listeners.forEach(f => f()); },
+    applyVolume() { this.el.volume = clamp(State.settings.musicVol, 0, 1); },
+    async play(s) {
+        if (this.songId === s.id && this.url) {
+            await this.resume();
+            return;
+        }
+        this.stop();
+        this.songId = s.id;
+        this.loading = true;
+        this.emit();
+        try {
+            const blob = await getAudioBlob(s, t => toast(t));
+            if (this.songId !== s.id)
+                return;
+            this.url = URL.createObjectURL(blob);
+            this.el.src = this.url;
+            this.applyVolume();
+            await this.el.play();
+        }
+        catch (e) {
+            this.songId = null;
+            toast(e && e.name === 'NotAllowedError' ? '瀏覽器阻擋自動播放，請再按一次播放' : (e.message || '播放失敗'), 'err');
+        }
+        finally {
+            this.loading = false;
+            this.emit();
+        }
+    },
+    async resume() { try {
+        await this.el.play();
+    }
+    catch (e) {
+        toast('播放失敗：' + (e.message || e), 'err');
+    } },
+    toggle() { if (this.el.paused)
+        this.resume();
+    else
+        this.el.pause(); },
+    seek(t) { if (isFinite(this.el.duration))
+        this.el.currentTime = clamp(t, 0, this.el.duration); },
+    stop() {
+        this.el.pause();
+        this.el.removeAttribute('src');
+        this.el.load();
+        if (this.url)
+            URL.revokeObjectURL(this.url);
+        this.url = '';
+        this.songId = null;
+        this.emit();
+    },
+};
+async function inspectAudio(file, onStage) {
+    const ext = extOf(file.name);
+    const mime = (file.type && file.type.startsWith('audio/')) ? file.type : (AUDIO_TYPES[ext] || file.type);
+    if (!AUDIO_TYPES[ext] && !/^audio\/(mpeg|mp3|wav|x-wav|wave|ogg|webm)$/.test(file.type))
+        throw new Error('不支援的格式：請使用 MP3、WAV、OGG 或 WebM。');
+    if (file.size > LOCAL_AUDIO_MAX)
+        throw new Error(`檔案太大（${fmtBytes(file.size)}），本機上限為 ${fmtBytes(LOCAL_AUDIO_MAX)}。`);
+    if (file.size === 0)
+        throw new Error('檔案是空的。');
+    onStage('read', 0);
+    const buf = await readFileWithProgress(file, p => onStage('read', p));
+    onStage('decode');
+    let decoded;
+    try {
+        decoded = await getCtx().decodeAudioData(buf.slice(0));
+    }
+    catch {
+        throw new Error('瀏覽器無法解碼這個音訊檔（檔案可能損毀，或此瀏覽器不支援該編碼）。');
+    }
+    if (decoded.duration < 5)
+        throw new Error('音樂長度少於 5 秒，無法作為遊戲歌曲。');
+    return { duration: decoded.duration, sampleRate: decoded.sampleRate, channels: decoded.numberOfChannels, mime, ext };
+}
+async function importSong(file, title, artist, onStage) {
+    const info = await inspectAudio(file, onStage);
+    onStage('save');
+    const id = uid();
+    const t = Date.now();
+    const blob = new Blob([file], { type: info.mime });
+    try {
+        await Local.put('blobs', blob, 'audio:' + id);
+    }
+    catch {
+        throw new Error('本機儲存空間不足，無法保存音樂檔。');
+    }
+    const song = {
+        id, title: title.trim() || file.name.replace(/\.[^.]+$/, ''), artist: artist.trim(), source: 'upload',
+        mime: info.mime, ext: info.ext, fileSize: file.size, duration: info.duration, sampleRate: info.sampleRate, channels: info.channels,
+        bpm: null, offsetMs: 0, favorite: false, plays: 0, bestScore: 0,
+        audioLocal: true, audioAsset: null,
+        cloudAudio: !Cloud.ready ? 'none' : (file.size > CLOUD_AUDIO_MAX ? 'too_large' : (Cloud.assets ? 'pending' : 'no_permission')),
+        coverLocal: false, coverAsset: null, createdAt: t, updatedAt: t,
+    };
+    await saveSong(song);
+    return song;
+}
+function makeTapTempo() {
+    let taps = [];
+    return {
+        tap() {
+            const now = performance.now();
+            if (taps.length && now - taps[taps.length - 1] > 2000)
+                taps = [];
+            taps.push(now);
+            if (taps.length > 12)
+                taps.shift();
+            if (taps.length < 4)
+                return null;
+            const iv = taps.slice(1).map((x, i) => x - taps[i]).sort((a, b) => a - b);
+            const med = iv[Math.floor(iv.length / 2)];
+            return Math.round(60000 / med * 10) / 10;
+        },
+        count() { return taps.length; },
+        reset() { taps = []; },
+    };
+}
+
+const DIFFS = ['easy', 'normal', 'hard', 'expert'];
+const DIFF_LABEL = { easy: 'EASY', normal: 'NORMAL', hard: 'HARD', expert: 'EXPERT' };
+const BPM_CHART_VERSION = 1;
+const DIFF_PARAMS = {
+    easy: { p: [1.0, 0.15, 0.8, 0.15], eighth: 0, dbl: 0, hold: 0.07, holdBeats: [2], minGap: 0.42 },
+    normal: { p: [1.0, 0.6, 1.0, 0.6], eighth: 0, dbl: 0.14, hold: 0.09, holdBeats: [1, 2], minGap: 0.28 },
+    hard: { p: [1.0, 0.92, 1.0, 0.92], eighth: 0.32, dbl: 0.22, hold: 0.11, holdBeats: [1, 2], minGap: 0.17 },
+    expert: { p: [1.0, 1.0, 1.0, 1.0], eighth: 0.66, dbl: 0.3, hold: 0.13, holdBeats: [1, 2], minGap: 0.11 },
+};
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+} return h >>> 0; }
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function generateBpmChart(s, diff) {
+    const bpm = s.bpm, beat = 60 / bpm, off = s.offsetMs / 1000;
+    const P = DIFF_PARAMS[diff];
+    const rng = mulberry32(hashStr(`${s.id}|${diff}|${bpm}|${s.offsetMs}|${BPM_CHART_VERSION}`));
+    const startT = Math.max(2.0, (s.ytStart || 0) + 2), endT = s.duration - 1.5;
+    let k0 = Math.ceil((startT - off) / beat);
+    k0 = Math.ceil(k0 / 4) * 4;
+    const kEnd = Math.floor((endT - off) / beat);
+    const busy = new Array(9).fill(-1);
+    const lastHit = new Array(9).fill(-99);
+    let holdEnd = -1, holdSide = -1;
+    let side = rng() < 0.5 ? 0 : 1;
+    let lastT = -99, lastLane = 4;
+    const raw = [];
+    const free = (l, t) => busy[l] < t - 0.05 && t - lastHit[l] >= Math.max(P.minGap * 1.6, 0.2);
+    const pickSideLane = (sd, t) => {
+        const lanes = sd === 0 ? [0, 1, 2, 3] : [5, 6, 7, 8];
+        if (t - lastT > beat * 1.5 && rng() < 0.18)
+            lanes.push(4);
+        const cand = lanes.filter(l => free(l, t) && l !== lastLane);
+        if (!cand.length)
+            return -1;
+        cand.sort((a, b) => Math.abs(a - lastLane) - Math.abs(b - lastLane));
+        return cand[Math.floor(Math.pow(rng(), 1.6) * cand.length)];
+    };
+    const totalBars = Math.max(1, Math.floor((kEnd - k0) / 4));
+    for (let k = k0; k <= kEnd; k++) {
+        const bar = Math.floor((k - k0) / 4), pos = (k - k0) % 4;
+        const edge = bar < 2 || bar >= totalBars - 2;
+        const phrase = Math.floor(bar / 4);
+        const hype = !edge && (phrase % 4 === 2 || phrase % 4 === 3);
+        const subs = [0, 0.5];
+        for (const sub of subs) {
+            const t = off + (k + sub) * beat;
+            if (t < startT || t > endT)
+                continue;
+            let pr = sub === 0 ? P.p[pos] : P.eighth;
+            if (sub === 0 && pos === 0)
+                pr = 1;
+            else
+                pr *= edge ? 0.45 : hype ? 1.2 : 1;
+            if (sub === 0.5 && edge)
+                pr *= 0.3;
+            if (rng() >= pr)
+                continue;
+            if (t - lastT < P.minGap - 1e-6)
+                continue;
+            const holdActive = holdEnd > t + 0.01;
+            const holdNear = holdEnd > t - 0.06;
+            if (!holdNear && sub === 0 && (pos === 0 || pos === 2) && rng() < P.dbl * (hype ? 1.4 : 1) && !edge) {
+                const l = Math.floor(rng() * 4), r = 8 - l;
+                if (free(l, t) && free(r, t)) {
+                    raw.push({ t, lane: l, dur: 0 }, { t, lane: r, dur: 0 });
+                    lastHit[l] = lastHit[r] = t;
+                    lastT = t;
+                    lastLane = rng() < 0.5 ? l : r;
+                    continue;
+                }
+            }
+            if (holdActive)
+                side = 1 - holdSide;
+            else if (t - lastT < beat * 0.99 || rng() < 0.55)
+                side = 1 - side;
+            const lane = pickSideLane(side, t);
+            if (lane < 0)
+                continue;
+            let dur = 0;
+            if (!holdActive && sub === 0 && !edge && rng() < P.hold) {
+                dur = P.holdBeats[Math.floor(rng() * P.holdBeats.length)] * beat;
+                if (t + dur > endT)
+                    dur = 0;
+            }
+            raw.push({ t, lane, dur });
+            lastHit[lane] = t;
+            lastT = t;
+            lastLane = lane;
+            if (dur) {
+                busy[lane] = t + dur;
+                holdEnd = t + dur;
+                holdSide = lane < 4 ? 0 : lane > 4 ? 1 : side;
+            }
+        }
+    }
+    raw.sort((a, b) => a.t - b.t || a.lane - b.lane);
+    const notes = raw.map((n, i) => ({ noteId: i + 1, time: +n.t.toFixed(4), lane: n.lane, type: n.dur ? 'hold' : 'tap', duration: +n.dur.toFixed(4), endTime: +(n.t + n.dur).toFixed(4), difficulty: diff }));
+    markSimultaneous(notes);
+    return { songId: s.id, difficulty: diff, bpm, offset: s.offsetMs, totalNotes: notes.length, chartVersion: BPM_CHART_VERSION, origin: 'bpm', notes };
+}
+function markSimultaneous(notes) {
+    for (let i = 0; i < notes.length;) {
+        let j = i;
+        while (j + 1 < notes.length && Math.abs(notes[j + 1].time - notes[i].time) < 0.002)
+            j++;
+        const n = j - i + 1;
+        if (n >= 2)
+            for (let k = i; k <= j; k++)
+                if (notes[k].type !== 'hold')
+                    notes[k].type = n === 2 ? 'double' : 'multi';
+        i = j + 1;
+    }
+}
+function checkChart(c, duration) {
+    const issues = [];
+    const ns = c.notes;
+    let holds = 0, doubles = 0;
+    const laneEnd = new Array(9).fill(-1);
+    for (let i = 0; i < ns.length; i++) {
+        const n = ns[i];
+        if (n.lane < 0 || n.lane > 8)
+            issues.push(`#${n.noteId} 軌道超出範圍`);
+        if (n.time < 0 || n.endTime > duration)
+            issues.push(`#${n.noteId} 超出歌曲時間`);
+        if (n.type === 'hold') {
+            holds++;
+            if (n.duration < 0.2 || n.duration > 8)
+                issues.push(`#${n.noteId} 長按時間不合理`);
+        }
+        if (n.type === 'double')
+            doubles++;
+        if (n.time < laneEnd[n.lane] + 0.05)
+            issues.push(`#${n.noteId} 與同軌音符重疊`);
+        laneEnd[n.lane] = Math.max(laneEnd[n.lane], n.endTime);
+        let simul = 0;
+        for (const m of ns)
+            if (m.time <= n.time + 0.002 && m.endTime >= n.time - 0.002 && m !== n)
+                simul++;
+        if (simul >= 2)
+            issues.push(`#${n.noteId} 同時需要 3 隻手指以上`);
+    }
+    const span = ns.length ? Math.max(1, ns[ns.length - 1].time - ns[0].time) : 1;
+    const nps = ns.length / span;
+    let peak = 0;
+    for (let i = 0, j = 0; i < ns.length; i++) {
+        while (ns[i].time - ns[j].time > 2)
+            j++;
+        peak = Math.max(peak, (i - j + 1) / 2);
+    }
+    if (peak > 14)
+        issues.push(`局部密度過高（${peak.toFixed(1)} 音符/秒）`);
+    const stars = clamp(Math.round(nps * 1.9 + peak * 0.25), 1, 12);
+    return { ok: issues.length === 0, issues: [...new Set(issues)].slice(0, 20), nps, stars, holds, doubles };
+}
+const chartCache = new Map();
+function getChart(s, d) {
+    const key = `${s.id}|${d}|${s.bpm}|${s.offsetMs}|${s.duration}|${s.ytStart || 0}`;
+    let v = chartCache.get(key);
+    if (!v) {
+        const chart = generateBpmChart(s, d);
+        v = { chart, check: checkChart(chart, s.duration) };
+        chartCache.set(key, v);
+    }
+    return v;
+}
+
+const YT_STATE = { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 };
+const YTApi = {
+    status: 'unknown',
+    promise: null,
+    load() {
+        if (this.promise)
+            return this.promise;
+        this.status = 'loading';
+        this.promise = new Promise(res => {
+            const w = window;
+            const done = (ok) => { this.status = ok ? 'ready' : 'blocked'; res(ok); State.emit(); };
+            if (w.YT && w.YT.Player) {
+                done(true);
+                return;
+            }
+            const prev = w.onYouTubeIframeAPIReady;
+            w.onYouTubeIframeAPIReady = () => { try {
+                prev?.();
+            }
+            catch { } done(true); };
+            const s = document.createElement('script');
+            s.src = 'https://www.youtube.com/iframe_api';
+            s.async = true;
+            s.onerror = () => done(false);
+            document.head.appendChild(s);
+            setTimeout(() => { if (this.status === 'loading')
+                done(!!(w.YT && w.YT.Player)); }, 12000);
+        });
+        return this.promise;
+    },
+    reason() {
+        if (isArtifact())
+            return 'Claude Artifact 的安全沙盒會封鎖 YouTube 播放器。請使用獨立部署版（Vercel）遊玩 YouTube 歌曲；歌曲資料仍可在這裡管理。';
+        if (!navigator.onLine)
+            return '目前離線，無法載入 YouTube 播放器。';
+        return '無法載入 YouTube 播放器（可能被網路、廣告封鎖器或瀏覽器設定阻擋）。';
+    },
+};
+function isArtifact() { const c = window.claude; return !!(c && typeof c.use === 'function'); }
+function parseTimeParam(v) {
+    if (!v)
+        return 0;
+    if (/^\d+(\.\d+)?$/.test(v))
+        return Number(v);
+    const m = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(v);
+    return m ? (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)) : 0;
+}
+function parseYouTube(input) {
+    const raw = input.trim();
+    if (!raw)
+        return { error: '請貼上 YouTube 影片網址。' };
+    if (/^[A-Za-z0-9_-]{11}$/.test(raw))
+        return { id: raw, start: 0, source: 'id' };
+    let u;
+    try {
+        u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
+    }
+    catch {
+        return { error: '這不是有效的網址。' };
+    }
+    const host = u.hostname.replace(/^(www|m)\./, '').toLowerCase();
+    const start = parseTimeParam(u.searchParams.get('t') || u.searchParams.get('start'));
+    const ok = (id, source, note) => id && /^[A-Za-z0-9_-]{11}$/.test(id) ? { id, start, source, note } : { error: '網址裡找不到有效的影片 ID（應為 11 個字元）。' };
+    if (host === 'youtu.be')
+        return ok(u.pathname.split('/')[1], 'youtu.be');
+    if (host === 'music.youtube.com') {
+        if (!u.searchParams.get('v'))
+            return { error: 'YouTube Music 請貼上單首歌曲的網址（含 watch?v=）。' };
+        return ok(u.searchParams.get('v'), 'music', 'YouTube Music 歌曲會用一般 YouTube 播放器播放；部分官方音源禁止嵌入，若無法播放請改用該曲的一般 YouTube 影片。');
+    }
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+        const seg = u.pathname.split('/').filter(Boolean);
+        if (seg[0] === 'watch') {
+            if (!u.searchParams.get('v') && u.searchParams.get('list'))
+                return { error: '這是播放清單網址，請貼上單一影片的網址。' };
+            return ok(u.searchParams.get('v'), 'watch');
+        }
+        if (seg[0] === 'shorts')
+            return ok(seg[1], 'short', 'Shorts 為直式短影片，播放器會以一般嵌入方式播放。');
+        if (seg[0] === 'embed' || seg[0] === 'v')
+            return ok(seg[1], 'embed');
+        if (seg[0] === 'live')
+            return ok(seg[1], 'live', '直播影片只有在直播結束、有存檔時才能遊玩。');
+        if (seg[0] === 'playlist')
+            return { error: '這是播放清單網址，請貼上單一影片的網址。' };
+        return { error: '無法辨識這個 YouTube 網址格式。' };
+    }
+    return { error: '這不是 YouTube 網址。支援 youtube.com、youtu.be、Shorts 與 YouTube Music。' };
+}
+function ytErrorText(code) {
+    switch (code) {
+        case 2: return '影片 ID 無效。';
+        case 5: return '瀏覽器的 HTML5 播放器發生錯誤，請重新整理後再試。';
+        case 100: return '找不到影片：可能已刪除或設為私人。';
+        case 101:
+        case 150:
+        case 153: return '影片擁有者禁止在其他網站嵌入播放，或影片有年齡／地區限制。請換一個影片（例如官方 MV 以外的上傳版本）。';
+        default: return `YouTube 播放錯誤（代碼 ${code}）。`;
+    }
+}
+function createYtPlayer(host, videoId, opts) {
+    const el = document.createElement('div');
+    host.replaceChildren(el);
+    const YT = window.YT;
+    return new YT.Player(el, {
+        videoId, width: '100%', height: '100%',
+        playerVars: { playsinline: 1, rel: 0, start: Math.floor(opts.start || 0), enablejsapi: 1, origin: location.origin },
+        events: {
+            onReady: (e) => opts.onReady?.(e.target),
+            onStateChange: (e) => opts.onState?.(e.data),
+            onError: (e) => opts.onError?.(e.data),
+        },
+    });
+}
+function makeYtClock(player) {
+    let anchorT = 0, anchorPerf = 0, playing = false, last = 0;
+    return {
+        get playing() { return playing; },
+        setPlaying(v, perf) {
+            const t = player.getCurrentTime ? player.getCurrentTime() : 0;
+            anchorT = v ? t : this.now(perf);
+            anchorPerf = perf;
+            playing = v;
+        },
+        now(perf) {
+            if (!playing)
+                return anchorT;
+            const est = anchorT + (perf - anchorPerf) / 1000;
+            const raw = player.getCurrentTime ? player.getCurrentTime() : est;
+            if (raw !== last) {
+                last = raw;
+                const d = raw - est;
+                if (Math.abs(d) > 0.09) {
+                    anchorT = raw;
+                    anchorPerf = perf;
+                    return raw;
+                }
+                anchorT += d * 0.08;
+            }
+            return anchorT + (perf - anchorPerf) / 1000;
+        },
+    };
+}
+
+const ICON = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    live: '<circle cx="12" cy="12" r="9"/><path d="M10 8.3l6 3.7-6 3.7z" fill="currentColor"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    gacha: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13.5h18M12 9C10 5 6.5 4.5 6.5 6.8S12 9 12 9s5.5-.2 5.5-2.2S14 5 12 9"/>',
+    cards: '<rect x="3" y="6" width="12" height="16" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>',
+    team: '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-4 3.4-6 6.5-6s5.9 2 6.5 6M15.5 14.3c3 0 5.3 1.6 6 5.2"/>',
+    editor: '<path d="M4 20l4.5-1L20 7.5 16.5 4 5 15.5z"/><path d="M14 6.5l3.5 3.5"/>',
+    profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    more: '<circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    play: '<path d="M7 4.5l13 7.5-13 7.5z" fill="currentColor"/>',
+    pause: '<rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor"/>',
+    heart: '<path d="M12 20s-7.5-4.6-9-9.3C2 7.3 4.3 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.8 1.1-1.7 2.7-2.8 4.7-2.8 3 0 5.3 2.8 4.3 6.2-1.5 4.7-9 9.3-9 9.3z"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    cloud: '<path d="M7 18h10.5a4 4 0 0 0 .6-8A6 6 0 0 0 6.6 9.5 4.3 4.3 0 0 0 7 18z"/>',
+    gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 18M15 3l-3 18"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    alert: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+    yt: '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.3l5 2.7-5 2.7z" fill="currentColor"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    device: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+};
+function icon(name, cls = '') {
+    return `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[name] || ''}</svg>`;
+}
+const ROUTES = [
+    { key: 'home', label: 'HOME', zh: '主畫面', icon: 'home', phase: 1 },
+    { key: 'live', label: 'LIVE', zh: '音樂遊戲', icon: 'live', phase: 1 },
+    { key: 'music', label: 'MUSIC', zh: '歌曲管理', icon: 'music', phase: 1 },
+    { key: 'gacha', label: 'GACHA', zh: '角色抽卡', icon: 'gacha', phase: 5 },
+    { key: 'cards', label: 'CARDS', zh: '卡片收藏', icon: 'cards', phase: 5 },
+    { key: 'team', label: 'TEAM', zh: '隊伍編輯', icon: 'team', phase: 7 },
+    { key: 'editor', label: 'CARD EDITOR', zh: '卡片編輯器', icon: 'editor', phase: 6 },
+    { key: 'profile', label: 'PROFILE', zh: '玩家資料', icon: 'profile', phase: 1 },
+    { key: 'achievements', label: 'ACHIEVEMENTS', zh: '成就', icon: 'trophy', phase: 9 },
+    { key: 'prefs', label: 'SETTINGS', zh: '設定', icon: 'gear', phase: 1 },
+];
+const TABBAR = ['home', 'live', 'music', 'cards'];
+function currentRoute() {
+    const h = location.hash.replace('#', '');
+    return ROUTES.some(r => r.key === h) ? h : 'home';
+}
+function go(key) {
+    if (location.hash.replace('#', '') === key)
+        renderRoute();
+    else
+        location.hash = key;
+}
+function toast(msg, kind = 'info') {
+    const root = document.getElementById('toasts');
+    const el = document.createElement('div');
+    el.className = 'toast ' + kind;
+    el.innerHTML = icon(kind === 'err' ? 'alert' : kind === 'ok' ? 'check' : 'star');
+    const span = document.createElement('span');
+    span.textContent = msg;
+    el.appendChild(span);
+    root.appendChild(el);
+    setTimeout(() => el.classList.add('out'), 3200);
+    setTimeout(() => el.remove(), 3700);
+}
+let sheetClose = null;
+function openSheet(title, body, mount, wide = false) {
+    sheetClose?.();
+    const root = document.getElementById('sheets');
+    const wrap = document.createElement('div');
+    wrap.className = 'sheet-wrap';
+    wrap.innerHTML = `<div class="scrim"></div><section class="sheet ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <header class="sheet-h"><h2>${esc(title)}</h2><button class="icon-btn" data-x aria-label="關閉">${icon('close')}</button></header>
+    <div class="sheet-b">${body}</div></section>`;
+    root.appendChild(wrap);
+    requestAnimationFrame(() => wrap.classList.add('in'));
+    const close = () => {
+        if (!wrap.isConnected)
+            return;
+        wrap.classList.remove('in');
+        setTimeout(() => wrap.remove(), 220);
+        document.removeEventListener('keydown', onKey);
+        if (sheetClose === close)
+            sheetClose = null;
+    };
+    const onKey = (e) => { if (e.key === 'Escape')
+        close(); };
+    document.addEventListener('keydown', onKey);
+    wrap.querySelector('.scrim').addEventListener('click', close);
+    wrap.querySelector('[data-x]').addEventListener('click', close);
+    sheetClose = close;
+    mount?.(wrap.querySelector('.sheet-b'), close);
+    return close;
+}
+function confirmDialog(title, msg, okLabel, danger = true) {
+    return new Promise(res => {
+        const root = document.getElementById('sheets');
+        const wrap = document.createElement('div');
+        wrap.className = 'sheet-wrap dialog in';
+        wrap.innerHTML = `<div class="scrim"></div><section class="dlg" role="alertdialog" aria-modal="true">
+      <h3></h3><p></p><div class="row end"><button class="btn ghost" data-no>取消</button><button class="btn ${danger ? 'danger' : 'primary'}" data-ok></button></div></section>`;
+        wrap.querySelector('h3').textContent = title;
+        wrap.querySelector('p').textContent = msg;
+        wrap.querySelector('[data-ok]').textContent = okLabel;
+        root.appendChild(wrap);
+        const done = (v) => { wrap.remove(); res(v); };
+        wrap.querySelector('[data-no]').addEventListener('click', () => done(false));
+        wrap.querySelector('.scrim').addEventListener('click', () => done(false));
+        wrap.querySelector('[data-ok]').addEventListener('click', () => done(true));
+        wrap.querySelector('[data-ok]').focus();
+    });
+}
+function renderShell() {
+    const side = ROUTES.map(r => `<a class="nav-i" href="#${r.key}" data-route="${r.key}">${icon(r.icon)}<span><b>${r.label}</b><small>${r.zh}</small></span>${r.phase > 1 ? `<em>P${r.phase}</em>` : ''}</a>`).join('');
+    const tabs = TABBAR.map(k => { const r = ROUTES.find(x => x.key === k); return `<a class="tab" href="#${k}" data-route="${k}">${icon(r.icon)}<span>${r.label}</span></a>`; }).join('')
+        + `<button class="tab" data-more>${icon('more')}<span>MORE</span></button>`;
+    document.getElementById('side').innerHTML = `<div class="logo"><span class="logo-star">${icon('star')}</span><span>MY IDOL<br>RHYTHM</span></div><nav>${side}</nav>`;
+    document.getElementById('tabbar').innerHTML = tabs;
+    document.querySelector('[data-more]').addEventListener('click', openMore);
+}
+function openMore() {
+    const items = ROUTES.filter(r => !TABBAR.includes(r.key)).map(r => `<a class="more-i" href="#${r.key}">${icon(r.icon)}<b>${r.label}</b><small>${r.zh}</small>${r.phase > 1 ? `<em>PHASE ${r.phase}</em>` : ''}</a>`).join('');
+    openSheet('更多功能', `<div class="more-grid">${items}</div>`, (root, close) => root.querySelectorAll('a').forEach(a => a.addEventListener('click', close)));
+}
+const SYNC_LABEL = { local: 'LOCAL ONLY', synced: 'SYNCED', syncing: 'SYNCING', offline: 'OFFLINE', failed: 'SYNC FAILED' };
+async function renderTopbar() {
+    const p = State.profile;
+    const pr = progress();
+    const st = liveStamina(p);
+    const av = await avatarSrc();
+    const el = document.getElementById('topbar');
+    el.innerHTML = `
+    <a class="me" href="#profile" aria-label="玩家資料">
+      <span class="avatar sm">${av ? `<img alt="" src="${esc(av)}">` : icon('profile')}</span>
+      <span class="me-t"><b class="nm"></b>
+        <span class="lv"><i>Lv.${pr.level}</i><span class="bar"><span style="width:${clamp(pr.exp / pr.need * 100, 0, 100)}%"></span></span><small>${pr.exp}/${pr.need}</small></span></span>
+    </a>
+    <div class="pills">
+      <span class="pill gem" title="星晶（遊戲貨幣）">${icon('gem')}<b>${p.gems}</b></span>
+      <span class="pill lp" title="體力：每 6 分鐘回復 1 點">${icon('bolt')}<b>${st.value}/${STAMINA_MAX}</b><small data-lp>${st.nextIn ? fmtTime(st.nextIn / 1000) : 'MAX'}</small></span>
+      <button class="sync s-${State.sync}" data-sync title="${esc(State.syncError || '')}">${icon(State.sync === 'offline' ? 'alert' : 'cloud')}<b>${SYNC_LABEL[State.sync]}</b></button>
+    </div>`;
+    el.querySelector('.nm').textContent = p.name;
+    const img = el.querySelector('.avatar img');
+    if (img)
+        img.onerror = () => { img.parentElement.innerHTML = icon('profile'); };
+    el.querySelector('[data-sync]').addEventListener('click', openSyncInfo);
+}
+function openSyncInfo() {
+    const s = State.sync;
+    const lines = {
+        local: isArtifact() || location.hostname.endsWith('claude.ai') ? '雲端未啟用：目前只保存在這個瀏覽器（IndexedDB）。在 claude.ai 登入狀態下開啟此 Artifact 即會自動啟用個人雲端存檔。'
+            : '獨立部署版目前只保存在這個瀏覽器（IndexedDB），與 Artifact 版的存檔是分開的。PHASE 8 接上 Supabase 帳號後才會有跨裝置雲端同步。',
+        synced: '所有資料已保存到你的個人雲端存檔，可在其他登入同一 claude.ai 帳號的裝置讀取。',
+        syncing: '正在與雲端同步…',
+        offline: '目前離線。變更已保存在本機，網路恢復後會自動上傳。',
+        failed: '同步失敗：' + (State.syncError || '未知錯誤') + '。變更仍保存在本機，系統會自動重試。',
+    };
+    openSheet('雲端同步狀態', `<p class="lead">${esc(lines[s])}</p>
+    <ul class="kv"><li><span>待同步項目</span><b>${Sync.outbox.length}</b></li>
+    <li><span>帳號</span><b>${State.account ? 'claude.ai 帳號（已登入）' : '訪客（僅本機）'}</b></li>
+    <li><span>本機儲存</span><b>${Local.persistent ? 'IndexedDB' : '暫存記憶體（瀏覽器封鎖 IndexedDB，關閉後會遺失）'}</b></li></ul>
+    ${Cloud.ready ? `<button class="btn primary block" data-now>${icon('cloud')}立即同步</button>` : ''}`, (root, close) => root.querySelector('[data-now]')?.addEventListener('click', () => { Sync.full(); close(); }));
+}
+function renderNavActive() {
+    const r = currentRoute();
+    document.querySelectorAll('[data-route]').forEach(a => a.classList.toggle('on', a.dataset.route === r));
+    const moreOn = !TABBAR.includes(r);
+    document.querySelector('[data-more]')?.classList.toggle('on', moreOn);
+}
+function renderMini() {
+    const el = document.getElementById('mini');
+    const s = Player.songId ? State.songs.get(Player.songId) : null;
+    if (!s) {
+        el.hidden = true;
+        document.body.classList.remove('has-mini');
+        return;
+    }
+    el.hidden = false;
+    document.body.classList.add('has-mini');
+    const a = Player.el;
+    const dur = isFinite(a.duration) ? a.duration : s.duration;
+    if (!el.dataset.built || el.dataset.song !== s.id) {
+        el.dataset.built = '1';
+        el.dataset.song = s.id;
+        el.innerHTML = `<button class="icon-btn pp" aria-label="播放/暫停"></button>
+      <div class="mini-m"><b class="t"></b><input type="range" min="0" step="0.1" aria-label="播放進度"><small class="tm"></small></div>
+      <button class="icon-btn" data-stop aria-label="關閉播放器">${icon('close')}</button>`;
+        el.querySelector('.pp').addEventListener('click', () => Player.toggle());
+        el.querySelector('[data-stop]').addEventListener('click', () => Player.stop());
+        const rg = el.querySelector('input');
+        rg.addEventListener('input', () => Player.seek(+rg.value));
+    }
+    el.querySelector('.t').textContent = s.title;
+    el.querySelector('.pp').innerHTML = Player.loading ? '<span class="spin"></span>' : icon(a.paused ? 'play' : 'pause');
+    const rg = el.querySelector('input');
+    rg.max = String(dur || 0);
+    if (document.activeElement !== rg)
+        rg.value = String(a.currentTime || 0);
+    el.querySelector('.tm').textContent = `${fmtTime(a.currentTime)} / ${fmtTime(dur)}`;
+}
+
+const HUES = [['#ff8cc6', '#b9a3ff'], ['#8fd3ff', '#b9a3ff'], ['#ffd75e', '#ff8cc6'], ['#9ee7c9', '#8fd3ff'], ['#c5a8ff', '#ff9fd2']];
+function hueFor(id) { let h = 0; for (const c of id)
+    h = (h * 31 + c.charCodeAt(0)) >>> 0; return HUES[h % HUES.length]; }
+function coverBox(s, cls = '') {
+    const [a, b] = hueFor(s.id);
+    return `<span class="cover ${cls}" data-cover="${esc(s.id)}" style="--a:${a};--b:${b}">${icon(s.source === 'youtube' ? 'yt' : 'music')}</span>`;
+}
+async function hydrateCovers(root) {
+    for (const el of Array.from(root.querySelectorAll('[data-cover]'))) {
+        const s = State.songs.get(el.dataset.cover);
+        if (!s)
+            continue;
+        const src = await coverSrc(s);
+        if (src) {
+            const img = new Image();
+            img.alt = '';
+            img.src = src;
+            img.onerror = () => img.remove();
+            el.appendChild(img);
+            el.classList.add('has-img');
+        }
+    }
+}
+const view = () => document.getElementById('view');
+function renderRoute(soft = false) {
+    const r = currentRoute();
+    renderNavActive();
+    document.body.dataset.page = r;
+    const v = view();
+    if (!soft) {
+        v.classList.remove('enter');
+        void v.offsetWidth;
+        v.classList.add('enter');
+    }
+    const y = window.scrollY;
+    if (r === 'home')
+        pageHome();
+    else if (r === 'music')
+        pageMusic();
+    else if (r === 'live')
+        pageLive();
+    else if (r === 'profile')
+        pageProfile();
+    else if (r === 'prefs')
+        pagePrefs();
+    else
+        pageSoon(r);
+    window.scrollTo(0, soft ? y : 0);
+}
+const STAGE_SVG = `<svg class="stage" viewBox="0 0 520 300" role="img" aria-label="偶像舞台插圖">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d6bd6"/><stop offset=".6" stop-color="#c58ee8"/><stop offset="1" stop-color="#ffb8da"/></linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3f1"/><stop offset="1" stop-color="#ffc2e0"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c9"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="520" height="300" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".85"><circle cx="40" cy="40" r="1.6"/><circle cx="120" cy="22" r="1.2"/><circle cx="210" cy="50" r="1.4"/><circle cx="330" cy="30" r="1.8"/><circle cx="430" cy="58" r="1.2"/><circle cx="490" cy="24" r="1.5"/><circle cx="80" cy="96" r="1"/><circle cx="460" cy="110" r="1.3"/></g>
+  <g class="beams"><path d="M110 0 L60 250 L190 250 Z" fill="url(#beam)" opacity=".5"/><path d="M260 0 L195 250 L325 250 Z" fill="url(#beam)" opacity=".7"/><path d="M410 0 L330 250 L460 250 Z" fill="url(#beam)" opacity=".5"/></g>
+  <path d="M0 0h70c-8 70-6 160 10 250H0z" fill="#ff7fb8"/><path d="M0 0h52c-6 70-4 160 8 250H0z" fill="#ff9fcb"/>
+  <path d="M520 0h-70c8 70 6 160-10 250h80z" fill="#ff7fb8"/><path d="M520 0h-52c6 70 4 160-8 250h60z" fill="#ff9fcb"/>
+  <path d="M0 0h520v26c-40 14-80 14-130 0-45 14-85 14-130 0-45 14-85 14-130 0-45 14-85 14-130 0z" fill="#ff6fae"/>
+  <g fill="#ffd75e"><circle cx="65" cy="30" r="4"/><circle cx="195" cy="30" r="4"/><circle cx="325" cy="30" r="4"/><circle cx="455" cy="30" r="4"/></g>
+  <ellipse cx="260" cy="250" rx="250" ry="34" fill="url(#floor)"/><ellipse cx="260" cy="246" rx="150" ry="16" fill="#fff" opacity=".6"/>
+  <circle cx="260" cy="150" r="90" fill="url(#glow)"/>
+  <g class="mic"><rect x="256" y="150" width="8" height="92" rx="4" fill="#7d6bd6"/><ellipse cx="260" cy="244" rx="26" ry="6" fill="#7d6bd6"/>
+    <path d="M260 92l11 22 24 3.5-17.5 17 4 24L260 147l-21.5 11.5 4-24L225 117.5l24-3.5z" fill="#ffd75e" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>
+  <g class="notes" fill="#fff"><g class="n1"><circle cx="150" cy="150" r="7"/><rect x="155" y="118" width="3.5" height="33" rx="1.5"/><path d="M158 118c8 3 12 8 10 16-3-6-6-8-10-8z"/></g>
+    <g class="n2"><circle cx="372" cy="128" r="6"/><circle cx="394" cy="122" r="6"/><rect x="376" y="98" width="3" height="31"/><rect x="398" y="92" width="3" height="31"/><path d="M376 98l25-6v6l-25 6z"/></g>
+    <path class="n3" d="M112 92c0-5 7-7 9-1 2-6 9-4 9 1 0 6-9 11-9 11s-9-5-9-11z" fill="#ffd1e6"/><path class="n4" d="M400 180c0-5 7-7 9-1 2-6 9-4 9 1 0 6-9 11-9 11s-9-5-9-11z" fill="#ffd1e6"/></g>
+</svg>`;
+function pageHome() {
+    const songs = State.visibleSongs();
+    const total = songs.reduce((a, s) => a + s.duration, 0);
+    const plays = playStats().plays;
+    const recent = [...songs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
+    const phases = [
+        [1, '基礎架構・音樂匯入・本機/雲端存檔', 'done'], [2, '9 鍵音遊核心・判定・結算', 'done'], [3, 'YouTube 歌曲（獨立部署版）', 'next'],
+        [4, '自動音訊分析與四難度譜面', ''], [5, '角色・抽卡・卡片收藏', ''], [6, '卡片編輯器', ''], [7, '自創角色・隊伍・技能', ''], [8, 'Supabase 帳號與雲端', ''], [9, '成就・效能・完善', ''],
+    ];
+    view().innerHTML = `
+  <section class="hero">
+    <div class="hero-art">${STAGE_SVG}</div>
+    <div class="hero-c">
+      <p class="kicker">${icon('star')} 今日的舞台</p>
+      <h1>${songs.length ? '舞台準備完成' : '先匯入第一首歌吧'}</h1>
+      <p>${songs.length ? `收錄 ${songs.length} 首歌曲，共 ${fmtTime(total)}。選一首歌，站上 9 鍵舞台吧。` : '上傳 MP3／WAV／OGG／WebM，歌曲會保存在這台裝置，並同步到你的個人雲端存檔。'}</p>
+      <div class="row">
+        ${songs.length ? `<a class="btn primary big" href="#live">${icon('live')}LIVE START</a><a class="btn ghost big" href="#music">${icon('music')}歌曲庫</a>`
+        : `<a class="btn primary big" href="#music">${icon('upload')}匯入音樂</a><a class="btn ghost big" href="#profile">${icon('profile')}玩家資料</a>`}
+      </div>
+    </div>
+  </section>
+  <section class="stats3">
+    <div class="stat"><span class="st-i pink">${icon('music')}</span><b>${songs.length}</b><small>收錄歌曲</small></div>
+    <div class="stat"><span class="st-i sky">${icon('live')}</span><b>${plays}</b><small>遊玩次數</small></div>
+    <div class="stat"><span class="st-i lav">${icon('trophy')}</span><b>Lv.${progress().level}</b><small>製作人等級</small></div>
+  </section>
+  <div class="grid2">
+    <section class="panel">
+      <header class="panel-h"><h2>最近匯入</h2><a href="#music" class="link">全部</a></header>
+      ${recent.length ? `<ul class="mini-list">${recent.map(s => `<li><button class="row-btn" data-open="${esc(s.id)}">${coverBox(s, 'sm')}<span><b>${esc(s.title)}</b><small>${fmtTime(s.duration)}${s.bpm ? ` · ${s.bpm} BPM` : ''}</small></span>${icon('play', 'go')}</button></li>`).join('')}</ul>`
+        : `<div class="empty">${icon('music')}<p>還沒有歌曲</p><a class="btn primary" href="#music">${icon('upload')}匯入音樂</a></div>`}
+    </section>
+    <section class="panel news">
+      <header class="panel-h"><h2>開發公告</h2><span class="tag">ROADMAP</span></header>
+      <ol class="phases">${phases.map(([n, t, s]) => `<li class="${s}"><span class="ph">P${n}</span><span>${t}</span>${s === 'done' ? `<em>已開放</em>` : s === 'next' ? `<em class="nx">下一步</em>` : ''}</li>`).join('')}</ol>
+    </section>
+  </div>`;
+    view().querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { const s = State.songs.get(b.dataset.open); if (!s)
+        return; if (s.source === 'youtube')
+        openSongDetail(s.id);
+    else
+        Player.play(s); }));
+    hydrateCovers(view());
+}
+const musicUI = { filter: 'all', q: '', fav: false, sort: 'new' };
+function pageMusic() {
+    view().innerHTML = `
+  <header class="page-h"><div><p class="kicker">${icon('music')} MUSIC LIBRARY</p><h1>歌曲管理</h1></div>
+    <div class="row"><button class="btn ghost" data-yt>${icon('yt')}<span>YouTube</span></button><button class="btn primary" data-up>${icon('upload')}<span>匯入音樂</span></button></div></header>
+  <div class="toolbar">
+    <div class="seg" role="tablist">
+      ${['all', 'upload', 'youtube'].map(f => `<button role="tab" data-f="${f}" class="${musicUI.filter === f ? 'on' : ''}">${f === 'all' ? 'ALL' : f === 'upload' ? 'UPLOADED' : 'YOUTUBE'}</button>`).join('')}
+    </div>
+    <label class="search">${icon('search')}<input type="search" placeholder="搜尋歌曲或歌手" value="${esc(musicUI.q)}" aria-label="搜尋歌曲"></label>
+    <button class="chip ${musicUI.fav ? 'on' : ''}" data-fav aria-pressed="${musicUI.fav}">${icon('heart')}收藏</button>
+    <select class="sel" data-sort aria-label="排序">
+      <option value="new" ${musicUI.sort === 'new' ? 'selected' : ''}>最新匯入</option>
+      <option value="title" ${musicUI.sort === 'title' ? 'selected' : ''}>歌名</option>
+      <option value="plays" ${musicUI.sort === 'plays' ? 'selected' : ''}>遊玩次數</option></select>
+  </div>
+  <div id="songlist"></div>`;
+    const v = view();
+    v.querySelector('[data-up]').addEventListener('click', openUpload);
+    v.querySelector('[data-yt]').addEventListener('click', openYtImport);
+    v.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => { musicUI.filter = b.dataset.f; pageMusic(); }));
+    const q = v.querySelector('input[type=search]');
+    q.addEventListener('input', () => { musicUI.q = q.value; renderSongList(); });
+    v.querySelector('[data-fav]').addEventListener('click', () => { musicUI.fav = !musicUI.fav; pageMusic(); });
+    const sel = v.querySelector('[data-sort]');
+    sel.addEventListener('change', () => { musicUI.sort = sel.value; renderSongList(); });
+    renderSongList();
+}
+function renderSongList() {
+    const box = document.getElementById('songlist');
+    if (!box)
+        return;
+    const ytNotice = musicUI.filter === 'youtube' && isArtifact()
+        ? `<div class="notice">${icon('yt')}<div><b>在獨立部署版遊玩 YouTube 歌曲</b><p>${esc(YTApi.reason())}</p></div></div>` : '';
+    const q = musicUI.q.trim().toLowerCase();
+    let list = State.visibleSongs().filter(s => (musicUI.filter === 'all' || s.source === musicUI.filter) && (!musicUI.fav || s.favorite)
+        && (!q || s.title.toLowerCase().includes(q) || s.artist.toLowerCase().includes(q)));
+    list.sort((a, b) => musicUI.sort === 'title' ? a.title.localeCompare(b.title, 'zh-Hant') : musicUI.sort === 'plays' ? songPlays(b.id) - songPlays(a.id) : b.createdAt - a.createdAt);
+    if (!list.length && musicUI.filter === 'youtube') {
+        box.innerHTML = ytNotice + `<div class="empty big">${icon('yt')}<p>還沒有 YouTube 歌曲。貼上影片網址即可加入歌單（只保存影片 ID 與譜面設定，不下載音訊）。</p><button class="btn primary" data-yt2>${icon('yt')}加入 YouTube 歌曲</button></div>`;
+        box.querySelector('[data-yt2]').addEventListener('click', openYtImport);
+        return;
+    }
+    if (!list.length) {
+        const none = !State.visibleSongs().length;
+        box.innerHTML = `<div class="empty big">${icon('music')}<p>${none ? '歌曲庫是空的，匯入一首自己有權使用的音樂開始吧。' : '沒有符合條件的歌曲'}</p>${none ? `<button class="btn primary" data-up2>${icon('upload')}匯入音樂</button>` : ''}</div>`;
+        box.querySelector('[data-up2]')?.addEventListener('click', openUpload);
+        return;
+    }
+    box.innerHTML = ytNotice + `<ul class="songs">${list.map(s => {
+        const playing = Player.songId === s.id && !Player.el.paused;
+        return `<li class="song ${playing ? 'playing' : ''}">
+      <button class="song-play" data-play="${esc(s.id)}" aria-label="試聽 ${esc(s.title)}">${coverBox(s)}<span class="pp">${icon(playing ? 'pause' : 'play')}</span></button>
+      <button class="song-m" data-edit="${esc(s.id)}"><b>${esc(s.title)}</b><small>${esc(s.artist || '未填寫歌手')}</small>
+        <span class="meta"><i>${fmtTime(s.duration)}</i><i>${s.bpm ? s.bpm + ' BPM' : 'BPM 未設定'}</i><i class="src ${s.source === 'youtube' ? 'yt' : ''}">${s.source === 'upload' ? 'UPLOADED' : 'YOUTUBE'}</i>${cloudBadge(s)}</span></button>
+      <button class="icon-btn fav ${s.favorite ? 'on' : ''}" data-fav="${esc(s.id)}" aria-label="收藏" aria-pressed="${s.favorite}">${icon('heart')}</button>
+    </li>`;
+    }).join('')}</ul>`;
+    box.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', () => {
+        const s = State.songs.get(b.dataset.play);
+        if (s.source === 'youtube') {
+            openSongDetail(s.id);
+            return;
+        }
+        if (Player.songId === s.id)
+            Player.toggle();
+        else
+            Player.play(s);
+    }));
+    box.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => openSongDetail(b.dataset.edit)));
+    box.querySelectorAll('[data-fav]').forEach(b => b.addEventListener('click', async () => {
+        const s = State.songs.get(b.dataset.fav);
+        s.favorite = !s.favorite;
+        await saveSong(s);
+        renderSongList();
+    }));
+    hydrateCovers(box);
+}
+function cloudBadge(s) {
+    if (s.source === 'youtube')
+        return `<i class="cb ${Cloud.ready ? 'ok' : 'local'}">${icon(Cloud.ready ? 'cloud' : 'device')}${Cloud.ready ? '雲端' : '本機'}</i>`;
+    if (!Cloud.ready)
+        return `<i class="cb local">${icon('device')}本機</i>`;
+    if (s.audioAsset)
+        return `<i class="cb ok">${icon('cloud')}雲端</i>`;
+    if (s.cloudAudio === 'too_large')
+        return `<i class="cb warn">${icon('device')}僅本機・檔案過大</i>`;
+    if (s.cloudAudio === 'no_permission')
+        return `<i class="cb warn">${icon('device')}僅本機</i>`;
+    if (!s.audioLocal)
+        return `<i class="cb warn">${icon('alert')}缺少音訊</i>`;
+    return `<i class="cb">${icon('cloud')}上傳中</i>`;
+}
+function openUpload() {
+    const body = `
+    <label class="drop" tabindex="0">
+      <input type="file" accept=".mp3,.wav,.ogg,.oga,.webm,audio/mpeg,audio/wav,audio/ogg,audio/webm" hidden>
+      ${icon('upload')}<b>選擇或拖放音樂檔</b><small>MP3・WAV・OGG・WebM，本機上限 ${fmtBytes(LOCAL_AUDIO_MAX)}</small>
+    </label>
+    <div class="finfo" hidden></div>
+    <div class="form" hidden>
+      <label class="fld"><span>歌曲名稱</span><input data-title maxlength="80"></label>
+      <label class="fld"><span>歌手／作者（選填）</span><input data-artist maxlength="60"></label>
+      <label class="check"><input type="checkbox" data-rights><span>我確認擁有這首音樂的使用權（自己創作、已購買授權，或授權允許此用途）。</span></label>
+      <div class="stages" hidden></div>
+      <div class="err" hidden></div>
+      <button class="btn primary block big" data-go disabled>${icon('upload')}開始匯入</button>
+    </div>`;
+    openSheet('匯入音樂', body, (root, close) => {
+        const input = root.querySelector('input[type=file]');
+        const drop = root.querySelector('.drop');
+        const finfo = root.querySelector('.finfo');
+        const form = root.querySelector('.form');
+        const title = root.querySelector('[data-title]');
+        const artist = root.querySelector('[data-artist]');
+        const rights = root.querySelector('[data-rights]');
+        const goBtn = root.querySelector('[data-go]');
+        const stages = root.querySelector('.stages');
+        const err = root.querySelector('.err');
+        let file = null;
+        const update = () => { goBtn.disabled = !file || !rights.checked; };
+        const pick = async (f) => {
+            if (!f)
+                return;
+            file = f;
+            err.hidden = true;
+            const ext = extOf(f.name);
+            const mime = AUDIO_TYPES[ext] || f.type || '未知';
+            const can = Player.el.canPlayType(mime);
+            const est = await navigator.storage?.estimate?.().catch(() => null);
+            const free = est && est.quota ? est.quota - est.usage : null;
+            const cloudLine = !Cloud.ready ? '未啟用（僅保存在本機）'
+                : !Cloud.assets ? '你在此 Artifact 沒有上傳檔案的權限，音訊只保存在本機'
+                    : f.size > CLOUD_AUDIO_MAX ? `超過雲端單檔上限 ${fmtBytes(CLOUD_AUDIO_MAX)}，音訊只保存在本機（歌曲資訊仍會同步）`
+                        : `約 ${fmtBytes(Math.ceil(f.size * 4 / 3))}（以文字容器保存）`;
+            finfo.hidden = false;
+            finfo.innerHTML = `<div class="file-row">${icon('music')}<b></b></div>
+        <ul class="kv"><li><span>檔案大小</span><b>${fmtBytes(f.size)}</b></li>
+        <li><span>格式</span><b>${esc(ext.toUpperCase() || '?')} · ${esc(mime)}</b></li>
+        <li><span>瀏覽器支援</span><b class="${can ? 'okc' : 'bad'}">${can === 'probably' ? '支援' : can === 'maybe' ? '可能支援（匯入時會實際解碼確認）' : '此瀏覽器可能無法播放'}</b></li>
+        <li><span>本機佔用</span><b>${fmtBytes(f.size)}${free != null ? `（可用約 ${fmtBytes(free)}）` : ''}</b></li>
+        <li><span>雲端佔用</span><b>${esc(cloudLine)}</b></li></ul>`;
+            finfo.querySelector('.file-row b').textContent = f.name;
+            form.hidden = false;
+            title.value = f.name.replace(/\.[^.]+$/, '').slice(0, 80);
+            update();
+        };
+        input.addEventListener('change', () => pick(input.files?.[0]));
+        drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            input.click();
+        } });
+        drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+        drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); pick(e.dataTransfer?.files?.[0]); });
+        rights.addEventListener('change', update);
+        goBtn.addEventListener('click', async () => {
+            if (!file)
+                return;
+            goBtn.disabled = true;
+            err.hidden = true;
+            stages.hidden = false;
+            const steps = { read: '讀取檔案', decode: '解碼並驗證音訊', save: '保存到本機', cloud: '上傳到個人雲端' };
+            const drawStage = (cur, p) => {
+                const order = Object.keys(steps).filter(k => k !== 'cloud' || Cloud.ready);
+                const ci = order.indexOf(cur);
+                stages.innerHTML = order.map((k, i) => `<div class="stg ${i < ci ? 'done' : i === ci ? 'cur' : ''}">
+          <span class="dot">${i < ci ? icon('check') : ''}</span><span>${steps[k]}</span>
+          ${i === ci ? (p != null ? `<span class="pbar"><span style="width:${Math.round(p * 100)}%"></span></span>` : `<span class="pbar ind"><span></span></span>`) : ''}</div>`).join('');
+            };
+            try {
+                const song = await importSong(file, title.value, artist.value, drawStage);
+                if (Cloud.ready && song.cloudAudio === 'pending') {
+                    drawStage('cloud');
+                    stages.insertAdjacentHTML('beforeend', '<p class="hint">雲端平台不回報位元組進度，完成後會自動標示「雲端」。可以先關閉此視窗。</p>');
+                }
+                toast(`已匯入「${song.title}」`, 'ok');
+                if (!Cloud.ready || song.cloudAudio !== 'pending')
+                    close();
+                else
+                    setTimeout(close, 1400);
+                if (currentRoute() === 'music')
+                    renderSongList();
+                else
+                    go('music');
+            }
+            catch (e) {
+                err.hidden = false;
+                err.textContent = '匯入失敗：' + (e.message || e);
+                stages.hidden = true;
+                goBtn.disabled = false;
+            }
+        });
+    });
+}
+function openSongDetail(id) {
+    const s = State.songs.get(id);
+    if (!s)
+        return;
+    const tap = makeTapTempo();
+    const isYtSong = s.source === 'youtube';
+    let ytp = null;
+    const body = `
+    ${isYtSong ? `<div class="yt-frame" data-ytf><div class="yt-ph">${icon('yt')}<span>${isArtifact() ? esc(YTApi.reason()) : '載入 YouTube 播放器…'}</span></div></div>` : ''}
+    <div class="detail">
+      <div class="det-cover">${coverBox(s, 'lg')}
+        <label class="btn ghost sm">${icon('image')}更換封面<input type="file" accept="image/png,image/jpeg,image/webp" hidden data-cover-in></label></div>
+      <div class="det-f">
+        <label class="fld"><span>歌曲名稱</span><input data-k="title" maxlength="80"></label>
+        <label class="fld"><span>歌手／作者</span><input data-k="artist" maxlength="60"></label>
+        <div class="two">
+          <label class="fld"><span>BPM</span><input data-k="bpm" type="number" min="40" max="300" step="0.1" inputmode="decimal" placeholder="未設定"></label>
+          <label class="fld"><span>Offset（毫秒）</span><input data-k="offsetMs" type="number" min="-1000" max="${isYtSong ? 600000 : 1000}" step="1" inputmode="numeric"></label>
+        </div>
+        ${isYtSong ? `<label class="fld"><span>開始時間（秒）</span><span class="inl"><input data-k="ytStart" type="number" min="0" step="0.1" inputmode="decimal"><button class="btn ghost sm" data-now>使用目前位置</button></span></label>
+        <button class="btn ghost sm" data-beat>把目前位置設為第一拍（Offset）</button>` : ''}
+        <button class="tapbtn" data-tap><b>TAP</b><small>跟著音樂節拍點擊，自動計算 BPM</small></button>
+      </div>
+    </div>
+    <ul class="kv">
+      <li><span>長度</span><b>${fmtTime(s.duration)}</b></li>
+      ${isYtSong ? `<li><span>來源</span><b>YouTube · <a class="link" href="https://www.youtube.com/watch?v=${esc(s.ytId)}" target="_blank" rel="noopener">${esc(s.ytId)}</a></b></li>
+      <li><span>匯入日期</span><b>${fmtDate(s.createdAt)}</b></li>
+      <li><span>儲存內容</span><b>只保存影片 ID 與設定，不保存音訊</b></li>` : `
+      <li><span>格式</span><b>${esc(s.ext.toUpperCase())} · ${s.sampleRate ? (s.sampleRate / 1000).toFixed(1) + ' kHz' : ''} · ${s.channels === 1 ? '單聲道' : '立體聲'}</b></li>
+      <li><span>檔案大小</span><b>${fmtBytes(s.fileSize)}</b></li>
+      <li><span>來源</span><b>本機上傳</b></li>
+      <li><span>匯入日期</span><b>${fmtDate(s.createdAt)}</b></li>
+      <li><span>儲存位置</span><b>${s.audioLocal ? '此裝置' : ''}${s.audioLocal && s.audioAsset ? ' + ' : ''}${s.audioAsset ? '個人雲端' : ''}${!s.audioLocal && !s.audioAsset ? '無音訊副本' : ''}</b></li>`}
+      <li><span>遊玩次數</span><b>${songPlays(s.id)} 次</b></li>
+      <li><span>最高分</span><b>${DIFFS.map(d => { const b = bestFor(s.id, d); return b ? `${DIFF_LABEL[d]} ${b.score.toLocaleString()}` : ''; }).filter(Boolean).join('・') || '—'}</b></li>
+      <li><span>譜面</span><b>${s.bpm ? 'BPM 節拍譜（4 難度）' : '設定 BPM 後產生'}</b></li>
+    </ul>
+    <div class="row wrap">
+      <button class="btn primary" data-pv>${icon('play')}試聽</button>
+      <button class="btn ghost ${s.favorite ? 'on' : ''}" data-fv>${icon('heart')}${s.favorite ? '已收藏' : '收藏'}</button>
+      <span class="grow"></span>
+      <button class="btn danger" data-del>${icon('trash')}刪除</button>
+    </div>
+    <div class="row end save-row"><span class="hint" data-st></span><button class="btn primary" data-save>${icon('check')}儲存變更</button></div>`;
+    openSheet('歌曲資訊', body, (root, close) => {
+        const val = (k) => root.querySelector(`[data-k="${k}"]`);
+        val('title').value = s.title;
+        val('artist').value = s.artist;
+        val('bpm').value = s.bpm ? String(s.bpm) : '';
+        val('offsetMs').value = String(s.offsetMs);
+        const st = root.querySelector('[data-st]');
+        if (isYtSong) {
+            val('ytStart').value = String(s.ytStart || 0);
+            if (!isArtifact())
+                YTApi.load().then(ok => {
+                    const f = root.querySelector('[data-ytf]');
+                    if (!ok || !f.isConnected) {
+                        if (f.isConnected)
+                            f.querySelector('span').textContent = YTApi.reason();
+                        return;
+                    }
+                    ytp = createYtPlayer(f, s.ytId, { start: s.ytStart || 0, onError: c => { st.textContent = ytErrorText(c); } });
+                });
+            const cur = () => { try {
+                return ytp ? ytp.getCurrentTime() : null;
+            }
+            catch {
+                return null;
+            } };
+            root.querySelector('[data-now]').addEventListener('click', () => { const t = cur(); if (t == null) {
+                st.textContent = '請先播放影片';
+                return;
+            } val('ytStart').value = t.toFixed(1); });
+            root.querySelector('[data-beat]').addEventListener('click', () => { const t = cur(); if (t == null) {
+                st.textContent = '請先播放影片';
+                return;
+            } val('offsetMs').value = String(Math.round(t * 1000)); st.textContent = '已把目前位置設為第一拍，可再微調'; });
+        }
+        root.querySelector('[data-tap]').addEventListener('click', () => {
+            if (!isYtSong && (Player.songId !== s.id || Player.el.paused))
+                st.textContent = '提示：先按「試聽」播放音樂再點 TAP 更準確';
+            const b = tap.tap();
+            const t = root.querySelector('[data-tap] b');
+            if (b) {
+                val('bpm').value = String(b);
+                t.textContent = b + ' BPM';
+            }
+            else
+                t.textContent = `TAP ${tap.count()}/4`;
+        });
+        root.querySelector('[data-pv]').addEventListener('click', () => { if (!isYtSong) {
+            Player.play(s);
+            return;
+        } try {
+            ytp ? ytp.playVideo() : st.textContent = YTApi.reason();
+        }
+        catch { } });
+        root.querySelector('[data-fv]').addEventListener('click', async (e) => {
+            s.favorite = !s.favorite;
+            await saveSong(s);
+            const b = e.currentTarget;
+            b.classList.toggle('on', s.favorite);
+            b.innerHTML = icon('heart') + (s.favorite ? '已收藏' : '收藏');
+            renderSongList();
+        });
+        root.querySelector('[data-cover-in]').addEventListener('change', async (e) => {
+            const f = e.target.files?.[0];
+            if (!f)
+                return;
+            if (!IMAGE_TYPES.includes(f.type)) {
+                toast('封面只支援 PNG、JPG、WebP', 'err');
+                return;
+            }
+            if (f.size > 15 * 1024 * 1024) {
+                toast('圖片太大（上限 15 MB）', 'err');
+                return;
+            }
+            try {
+                const jpg = await squareImage(f, 512);
+                await Local.put('blobs', jpg, 'cover:' + s.id);
+                dropBlobUrl('cover:' + s.id);
+                if (s.coverAsset && Cloud.assets) {
+                    try {
+                        await Cloud.assets.delete(s.coverAsset);
+                    }
+                    catch { }
+                }
+                s.coverLocal = true;
+                s.coverAsset = null;
+                await saveSong(s);
+                const box = root.querySelector('.det-cover .cover');
+                box.querySelector('img')?.remove();
+                await hydrateCovers(root);
+                renderSongList();
+                toast('封面已更新', 'ok');
+            }
+            catch (er) {
+                toast('封面處理失敗：' + (er.message || er), 'err');
+            }
+        });
+        root.querySelector('[data-save]').addEventListener('click', async () => {
+            const bpmRaw = val('bpm').value.trim();
+            const bpm = bpmRaw ? Number(bpmRaw) : null;
+            if (bpm != null && (!isFinite(bpm) || bpm < 40 || bpm > 300)) {
+                st.textContent = 'BPM 需介於 40–300';
+                return;
+            }
+            const off = Math.round(Number(val('offsetMs').value || 0));
+            const maxOff = isYtSong ? 600000 : 1000;
+            if (!isFinite(off) || off < -1000 || off > maxOff) {
+                st.textContent = `Offset 需介於 -1000～${maxOff} 毫秒`;
+                return;
+            }
+            if (isYtSong) {
+                const ys = Number(val('ytStart').value || 0);
+                if (!isFinite(ys) || ys < 0 || ys > s.duration - 10) {
+                    st.textContent = '開始時間不合理（需距離影片結尾 10 秒以上）';
+                    return;
+                }
+                s.ytStart = Math.round(ys * 10) / 10;
+            }
+            const t = val('title').value.trim();
+            if (!t) {
+                st.textContent = '歌曲名稱不能空白';
+                return;
+            }
+            Object.assign(s, { title: t, artist: val('artist').value.trim(), bpm: bpm == null ? null : Math.round(bpm * 10) / 10, offsetMs: off });
+            await saveSong(s);
+            renderSongList();
+            toast('已儲存歌曲資訊', 'ok');
+            close();
+        });
+        root.querySelector('[data-del]').addEventListener('click', async () => {
+            const ok = await confirmDialog('刪除歌曲？', `「${s.title}」的音樂檔、封面與紀錄會從這台裝置${Cloud.ready ? '與個人雲端' : ''}永久刪除。`, '永久刪除');
+            if (!ok)
+                return;
+            await deleteSong(s.id);
+            close();
+            renderSongList();
+            toast('已刪除歌曲', 'ok');
+        });
+        hydrateCovers(root);
+    });
+}
+async function pageProfile() {
+    const p = State.profile;
+    const songs = State.visibleSongs();
+    const pr = progress(), ps = playStats();
+    view().innerHTML = `
+  <header class="page-h"><div><p class="kicker">${icon('profile')} PROFILE</p><h1>玩家資料</h1></div></header>
+  <section class="panel prof">
+    <div class="prof-top">
+      <label class="avatar xl edit" title="更換頭像"><span class="av-in">${icon('profile')}</span><span class="av-cam">${icon('image')}</span>
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden data-av></label>
+      <div class="prof-m">
+        <label class="fld"><span>玩家名稱</span><span class="inl"><input data-name maxlength="16"><button class="btn primary sm" data-sn>儲存</button></span></label>
+        <div class="lvbig"><b>Lv.${pr.level}</b><span class="bar"><span style="width:${clamp(pr.exp / pr.need * 100, 0, 100)}%"></span></span><small>EXP ${pr.exp} / ${pr.need}</small></div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      ${[['遊玩次數', ps.plays], ['總分數', ps.scoreSum.toLocaleString()], ['Full Combo', ps.fc], ['Perfect FC', ps.pfc], ['已遊玩歌曲', ps.songsPlayed], ['收錄歌曲', songs.length], ['收藏卡片', 0], ['自創角色', 0]]
+        .map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}
+    </div>
+    <p class="hint">卡片、自創角色與成就會在對應階段開放後開始累積。</p>
+  </section>
+  <section class="panel">
+    <header class="panel-h"><h2>帳號與存檔</h2></header>
+    <ul class="kv">
+      <li><span>帳號</span><b>${State.account ? 'claude.ai 帳號（已登入）' : '訪客（僅本機存檔）'}</b></li>
+      <li><span>玩家 ID</span><b class="mono">${esc(State.account ? State.account.id.slice(0, 12) : 'LOCAL')}</b></li>
+      <li><span>同步狀態</span><b>${SYNC_LABEL[State.sync]}</b></li>
+      <li><span>建立日期</span><b>${fmtDate(p.createdAt)}</b></li>
+    </ul>
+    <p class="hint">${isArtifact() ? 'Artifact 版使用 claude.ai 登入身分做為帳號。' : '獨立部署版目前沒有帳號系統，資料只存在這個瀏覽器。'}電子郵件註冊、驗證與密碼重設會在 PHASE 8 的 Supabase 版本提供。</p>
+  </section>`;
+    const v = view();
+    v.querySelector('[data-name]').value = p.name;
+    const av = await avatarSrc();
+    if (av) {
+        const img = new Image();
+        img.alt = '';
+        img.src = av;
+        img.onerror = () => img.replaceWith(document.createRange().createContextualFragment(icon('profile')));
+        v.querySelector('.av-in').replaceChildren(img);
+    }
+    v.querySelector('[data-sn]').addEventListener('click', async () => {
+        const n = v.querySelector('[data-name]').value.trim();
+        if (!n) {
+            toast('名稱不能空白', 'err');
+            return;
+        }
+        await saveProfile({ name: n.slice(0, 16) });
+        toast('已更新玩家名稱', 'ok');
+    });
+    v.querySelector('[data-av]').addEventListener('change', async (e) => {
+        const f = e.target.files?.[0];
+        if (!f)
+            return;
+        if (!IMAGE_TYPES.includes(f.type)) {
+            toast('頭像只支援 PNG、JPG、WebP', 'err');
+            return;
+        }
+        try {
+            const jpg = await squareImage(f, 256);
+            await Local.put('blobs', jpg, 'avatar');
+            dropBlobUrl('avatar');
+            if (p.avatarAsset && Cloud.assets) {
+                try {
+                    await Cloud.assets.delete(p.avatarAsset);
+                }
+                catch { }
+            }
+            await saveProfile({ avatarLocal: true, avatarAsset: null });
+            toast('頭像已更新', 'ok');
+            pageProfile();
+        }
+        catch (er) {
+            toast('頭像處理失敗：' + (er.message || er), 'err');
+        }
+    });
+}
+async function pagePrefs() {
+    const s = State.settings;
+    const rng = (k, label, min, max, step, fmt) => `<label class="rng"><span>${label}</span><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${s[k]}"><output>${fmt(s[k])}</output></label>`;
+    view().innerHTML = `
+  <header class="page-h"><div><p class="kicker">${icon('gear')} SETTINGS</p><h1>設定</h1></div></header>
+  <div class="grid2">
+  <section class="panel">
+    <header class="panel-h"><h2>LIVE 設定</h2></header>
+    <div class="fld"><span>音符速度</span><div class="seg wide">${[1, 1.5, 2, 2.5, 3].map(x => `<button data-speed="${x}" class="${s.noteSpeed === x ? 'on' : ''}">${x.toFixed(1)}x</button>`).join('')}</div></div>
+    ${rng('judgeOffset', '判定偏移', -200, 200, 1, v => (v > 0 ? '+' : '') + v + ' ms')}
+    ${rng('bgDim', '背景亮度', 0, 1, 0.05, v => Math.round((1 - v) * 100) + '%')}
+    ${rng('keySize', '按鍵大小', 0.8, 1.3, 0.05, v => Math.round(v * 100) + '%')}
+    <div class="fld"><span>音符樣式</span><div class="seg wide">${[['candy', '糖果'], ['star', '星星'], ['simple', '簡約']].map(([k, l]) => `<button data-style="${k}" class="${s.noteStyle === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <div class="fld"><span>鍵盤配置</span><div class="seg wide">${[['row', 'A S D F G H J K L'], ['osu', 'ASDF 空白 JKL;']].map(([k, l]) => `<button data-kl="${k}" class="${s.keyLayout === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <label class="sw"><span>判定特效</span><input type="checkbox" data-b="judgeFx" ${s.judgeFx ? 'checked' : ''}><i></i></label>
+    <label class="sw"><span>觸控震動${'vibrate' in navigator ? '' : '（此裝置不支援）'}</span><input type="checkbox" data-b="vibrate" ${s.vibrate ? 'checked' : ''} ${'vibrate' in navigator ? '' : 'disabled'}><i></i></label>
+  </section>
+  <section class="panel">
+    <header class="panel-h"><h2>音量</h2></header>
+    ${rng('musicVol', '音樂音量', 0, 1, 0.05, v => Math.round(v * 100) + '%')}
+    ${rng('seVol', '音效音量', 0, 1, 0.05, v => Math.round(v * 100) + '%')}
+    <button class="btn ghost" data-se>${icon('play')}測試音效</button>
+    <header class="panel-h top"><h2>儲存空間</h2></header>
+    <ul class="kv" data-storage><li><span>本機</span><b>計算中…</b></li></ul>
+    <button class="btn danger" data-clear>${icon('trash')}清除本機快取</button>
+    <p class="hint">${Cloud.ready ? '清除後會從個人雲端重新下載資料；只存在本機（例如超過雲端上限）的音樂檔會遺失。' : '雲端未啟用：清除後所有歌曲與資料都會遺失。'}</p>
+  </section></div>`;
+    const v = view();
+    let tmr;
+    const queue = (patch) => { Object.assign(State.settings, patch); clearTimeout(tmr); tmr = setTimeout(() => saveSettings(patch), 350); };
+    v.querySelectorAll('input[type=range]').forEach(r => r.addEventListener('input', () => {
+        const k = r.dataset.k;
+        const n = Number(r.value);
+        const o = r.nextElementSibling;
+        o.textContent = k === 'judgeOffset' ? (n > 0 ? '+' : '') + n + ' ms' : k === 'bgDim' ? Math.round((1 - n) * 100) + '%' : Math.round(n * 100) + '%';
+        queue({ [k]: n });
+        if (k === 'musicVol')
+            Player.applyVolume();
+    }));
+    v.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteSpeed: Number(b.dataset.speed) }); v.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b)); }));
+    v.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteStyle: b.dataset.style }); v.querySelectorAll('[data-style]').forEach(x => x.classList.toggle('on', x === b)); }));
+    v.querySelectorAll('[data-kl]').forEach(b => b.addEventListener('click', () => { saveSettings({ keyLayout: b.dataset.kl }); v.querySelectorAll('[data-kl]').forEach(x => x.classList.toggle('on', x === b)); }));
+    v.querySelectorAll('[data-b]').forEach(c => c.addEventListener('change', () => {
+        saveSettings({ [c.dataset.b]: c.checked });
+        if (c.dataset.b === 'vibrate' && c.checked)
+            try {
+                navigator.vibrate?.(30);
+            }
+            catch { }
+    }));
+    v.querySelector('[data-se]').addEventListener('click', () => playTapSE());
+    v.querySelector('[data-clear]').addEventListener('click', async () => {
+        if (!await confirmDialog('清除本機快取？', Cloud.ready ? '本機資料會被刪除，之後從雲端重新同步。只存在本機的音樂檔會永久遺失。' : '所有歌曲、設定與玩家資料都會永久刪除。', '清除'))
+            return;
+        Player.stop();
+        await Local.clearAll();
+        blobUrls.forEach(u => URL.revokeObjectURL(u));
+        blobUrls.clear();
+        State.profile = defaultProfile();
+        State.settings = defaultSettings();
+        State.songs.clear();
+        Sync.outbox = [];
+        await Sync.full();
+        State.emit();
+        toast('已清除本機快取', 'ok');
+        renderRoute();
+    });
+    const st = v.querySelector('[data-storage]');
+    const est = await navigator.storage?.estimate?.().catch(() => null);
+    let html = `<li><span>本機已用</span><b>${est ? fmtBytes(est.usage) + ' / ' + fmtBytes(est.quota) : '瀏覽器未提供'}</b></li>`;
+    if (Cloud.assets) {
+        try {
+            const r = await Cloud.assets.list();
+            html += `<li><span>雲端檔案</span><b>${r.usage.files} 個 · ${fmtBytes(r.usage.bytes)} / ${fmtBytes(r.usage.maxBytes)}</b></li>`;
+        }
+        catch {
+            html += `<li><span>雲端檔案</span><b>無法讀取</b></li>`;
+        }
+    }
+    else
+        html += `<li><span>雲端檔案</span><b>${Cloud.ready ? '沒有上傳權限' : '未啟用'}</b></li>`;
+    if (st.isConnected)
+        st.innerHTML = html;
+}
+function playTapSE() {
+    const c = getCtx();
+    if (c.state === 'suspended')
+        c.resume();
+    const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(1320, t);
+    o.frequency.exponentialRampToValueAtTime(660, t + 0.12);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5 * State.settings.seVol + 0.0001, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g).connect(c.destination);
+    o.start(t);
+    o.stop(t + 0.18);
+}
+const SOON = {
+    gacha: { title: '角色抽卡', what: ['單抽／十連抽與稀有度演出', '公開機率表', '由可信任後端產生結果與扣除星晶'] },
+    cards: { title: '卡片收藏', what: ['N～UR 五種稀有度與框架', 'Smile・Pure・Cool 屬性', '依稀有度／屬性／角色篩選'] },
+    team: { title: '隊伍編輯', what: ['最多 9 張卡片、多組隊伍', '隊長技能與屬性加成', '技能實際影響 LIVE 分數與生命'] },
+    editor: { title: '卡片編輯器', what: ['圖層、文字、裝飾與稀有度模板', 'Undo／Redo', 'PNG 高解析度匯出'] },
+    achievements: { title: '成就', what: ['第一次完成歌曲、Full Combo', '上傳第一首歌、抽到第一張 UR', '收藏與創作成就'] },
+};
+function pageSoon(key) {
+    const r = ROUTES.find(x => x.key === key);
+    const d = SOON[key];
+    view().innerHTML = `
+  <header class="page-h"><div><p class="kicker">${icon(r.icon)} ${r.label}</p><h1>${d.title}</h1></div></header>
+  <section class="soon">
+    <div class="soon-badge">${icon(r.icon)}<b>PHASE ${r.phase}</b><small>開發中</small></div>
+    <div><p class="lead">此功能尚未實作。依開發順序，會在 PHASE ${r.phase} 完成並接上真正的遊戲資料。</p>
+    <ul class="ticks">${d.what.map(w => `<li>${icon('star')}${w}</li>`).join('')}</ul>
+    ${key === 'live' ? `<a class="btn primary" href="#music">${icon('music')}先到歌曲庫準備歌曲</a>` : ''}</div>
+  </section>`;
+}
+function openYtImport() {
+    const body = `
+    <label class="fld"><span>YouTube 影片網址</span><span class="inl"><input data-url inputmode="url" placeholder="https://youtu.be/… 或 youtube.com/watch?v=…"><button class="btn primary sm" data-read>讀取</button></span></label>
+    <p class="hint">支援 youtube.com/watch、youtu.be、Shorts、YouTube Music（單曲網址）。只會保存影片 ID 與譜面設定，不會下載或擷取音訊。</p>
+    <div class="err" hidden></div><div class="warnbox" hidden></div>
+    <div class="ytstep" hidden>
+      <div class="yt-frame" data-ytf></div>
+      <div class="form">
+        <label class="fld"><span>遊戲內歌曲名稱</span><input data-title maxlength="80"></label>
+        <label class="fld"><span>歌手／作者（選填）</span><input data-artist maxlength="60"></label>
+        <div class="two">
+          <label class="fld"><span>BPM</span><input data-bpm type="number" min="40" max="300" step="0.1" inputmode="decimal" placeholder="必填才能遊玩"></label>
+          <label class="fld"><span>開始時間（秒）</span><input data-start type="number" min="0" step="0.1" inputmode="decimal" value="0"></label>
+        </div>
+        <div class="two">
+          <label class="fld"><span>Offset：第一拍（毫秒）</span><input data-off type="number" step="1" inputmode="numeric" value="0"></label>
+          <button class="btn ghost" data-beat style="align-self:end">目前位置＝第一拍</button>
+        </div>
+        <button class="tapbtn" data-tap><b>TAP</b><small>播放影片並跟著節拍點擊，自動計算 BPM</small></button>
+        <div class="chart-note">${icon('alert')}<span>YouTube 嵌入播放器無法提供音訊波形，因此<b>不會</b>進行 FFT／Beat 分析；譜面依你設定的 BPM、開始時間與 Offset 產生，可之後再微調。</span></div>
+        <ul class="kv"><li><span>影片 ID</span><b class="mono" data-vid></b></li><li><span>影片長度</span><b data-dur>—</b></li></ul>
+        <button class="btn primary block big" data-save disabled>${icon('plus')}加入歌單</button>
+      </div>
+    </div>`;
+    openSheet('加入 YouTube 歌曲', body, (root, close) => {
+        const $ = (q) => root.querySelector(q);
+        const err = root.querySelector('.err'), warn = root.querySelector('.warnbox');
+        const step = root.querySelector('.ytstep'), frame = root.querySelector('[data-ytf]');
+        const saveBtn = root.querySelector('[data-save]');
+        const tap = makeTapTempo();
+        let player = null, ref = null, duration = 0;
+        const fail = (m) => { err.hidden = false; err.textContent = m; };
+        const read = async () => {
+            err.hidden = true;
+            warn.hidden = true;
+            saveBtn.disabled = true;
+            duration = 0;
+            const r = parseYouTube($('[data-url]').value);
+            if ('error' in r) {
+                fail(r.error);
+                step.hidden = true;
+                return;
+            }
+            ref = r;
+            const dup = State.visibleSongs().find(x => x.source === 'youtube' && x.ytId === r.id);
+            if (dup) {
+                fail(`這個影片已經在歌單中：「${dup.title}」。`);
+                step.hidden = true;
+                return;
+            }
+            if (r.note) {
+                warn.hidden = false;
+                warn.textContent = r.note;
+            }
+            if (isArtifact()) {
+                fail(YTApi.reason());
+                return;
+            }
+            if (!navigator.onLine) {
+                fail('目前離線，無法讀取 YouTube 影片。');
+                return;
+            }
+            step.hidden = false;
+            $('[data-vid]').textContent = r.id;
+            $('[data-start]').value = String(r.start || 0);
+            frame.innerHTML = `<div class="yt-ph"><span class="spin dark"></span><span>載入 YouTube 播放器…</span></div>`;
+            if (!(await YTApi.load())) {
+                fail(YTApi.reason());
+                step.hidden = true;
+                return;
+            }
+            player = createYtPlayer(frame, r.id, {
+                start: r.start,
+                onReady: p => {
+                    duration = p.getDuration ? p.getDuration() : 0;
+                    const vd = p.getVideoData ? p.getVideoData() : null;
+                    if (vd && vd.title && !$('[data-title]').value)
+                        $('[data-title]').value = String(vd.title).slice(0, 80);
+                    if (vd && vd.author && !$('[data-artist]').value)
+                        $('[data-artist]').value = String(vd.author).slice(0, 60);
+                    $('[data-dur]').textContent = duration ? fmtTime(duration) : '讀取中…（播放一下即可取得）';
+                    saveBtn.disabled = false;
+                },
+                onState: st => { if (!duration && player && player.getDuration) {
+                    duration = player.getDuration();
+                    if (duration)
+                        $('[data-dur]').textContent = fmtTime(duration);
+                } },
+                onError: code => { fail(ytErrorText(code)); saveBtn.disabled = true; },
+            });
+        };
+        root.querySelector('[data-read]').addEventListener('click', read);
+        $('[data-url]').addEventListener('keydown', e => { if (e.key === 'Enter')
+            read(); });
+        const cur = () => { try {
+            return player ? player.getCurrentTime() : null;
+        }
+        catch {
+            return null;
+        } };
+        root.querySelector('[data-beat]').addEventListener('click', () => { const t = cur(); if (t != null)
+            $('[data-off]').value = String(Math.round(t * 1000)); });
+        root.querySelector('[data-tap]').addEventListener('click', () => {
+            const b = tap.tap();
+            const lbl = root.querySelector('[data-tap] b');
+            if (b) {
+                $('[data-bpm]').value = String(b);
+                lbl.textContent = b + ' BPM';
+            }
+            else
+                lbl.textContent = `TAP ${tap.count()}/4`;
+        });
+        saveBtn.addEventListener('click', async () => {
+            if (!ref)
+                return;
+            if (!duration && player?.getDuration)
+                duration = player.getDuration();
+            if (!duration || duration < 15) {
+                fail('無法取得影片長度（直播或過短的影片無法遊玩）。請先按播放一下再試。');
+                return;
+            }
+            const bpmRaw = $('[data-bpm]').value.trim(), bpm = bpmRaw ? Number(bpmRaw) : null;
+            if (bpm != null && (!isFinite(bpm) || bpm < 40 || bpm > 300)) {
+                fail('BPM 需介於 40–300');
+                return;
+            }
+            const start = Number($('[data-start]').value || 0);
+            if (!isFinite(start) || start < 0 || start > duration - 10) {
+                fail('開始時間不合理（需距離影片結尾 10 秒以上）');
+                return;
+            }
+            const off = Math.round(Number($('[data-off]').value || 0));
+            const title = $('[data-title]').value.trim();
+            if (!title) {
+                fail('請輸入遊戲內歌曲名稱');
+                return;
+            }
+            const t = Date.now();
+            const song = {
+                id: uid(), title, artist: $('[data-artist]').value.trim(), source: 'youtube', ytId: ref.id, ytStart: Math.round(start * 10) / 10,
+                mime: '', ext: '', fileSize: 0, duration, sampleRate: 0, channels: 0, bpm: bpm == null ? null : Math.round(bpm * 10) / 10, offsetMs: off,
+                favorite: false, plays: 0, bestScore: 0, audioLocal: false, audioAsset: null, cloudAudio: 'none', coverLocal: false, coverAsset: null, createdAt: t, updatedAt: t,
+            };
+            await saveSong(song);
+            try {
+                player?.stopVideo();
+            }
+            catch { }
+            toast(`已加入「${song.title}」`, 'ok');
+            close();
+            musicUI.filter = 'youtube';
+            if (currentRoute() === 'music')
+                pageMusic();
+            else
+                go('music');
+        });
+        setTimeout(() => $('[data-url]').focus(), 60);
+    });
+}
+
+const WIN = [0.040, 0.080, 0.120, 0.160];
+const JNAME = ['PERFECT', 'GREAT', 'GOOD', 'BAD', 'MISS'];
+const JCOLOR = ['#ffd75e', '#ff8cc6', '#7fd6ff', '#b9a3ff', '#9a8fb0'];
+const JMULT = [1, 0.88, 0.6, 0.25, 0];
+const ACC_W = [1, 0.8, 0.5, 0.2, 0];
+const LIFE_MAX = 100, LIFE_LOSS = [0, 0, 0, 4, 8];
+const EXP_BY_DIFF = { easy: 12, normal: 26, hard: 46, expert: 83 };
+const KEY_LAYOUTS = {
+    row: { codes: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL'], labels: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'], name: 'A S D F G H J K L' },
+    osu: { codes: ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'Space', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon'], labels: ['A', 'S', 'D', 'F', '␣', 'J', 'K', 'L', ';'], name: 'A S D F 空白 J K L ;（osu!mania 9K）' },
+};
+function keyLayout() { return KEY_LAYOUTS[State.settings.keyLayout] || KEY_LAYOUTS.row; }
+function keyMap() {
+    const m = {};
+    keyLayout().codes.forEach((c, i) => m[c] = i);
+    for (let i = 0; i < 9; i++) {
+        m['Digit' + (i + 1)] = i;
+        m['Numpad' + (i + 1)] = i;
+    }
+    return m;
+}
+function comboMult(c) { return c <= 50 ? 1 : c <= 100 ? 1.1 : c <= 200 ? 1.15 : c <= 400 ? 1.2 : c <= 600 ? 1.25 : c <= 800 ? 1.3 : 1.35; }
+function rankOf(score) { return score >= 900000 ? 'S' : score >= 750000 ? 'A' : score >= 600000 ? 'B' : score >= 450000 ? 'C' : 'D'; }
+function judgeIndex(absErr) { for (let i = 0; i < 4; i++)
+    if (absErr <= WIN[i])
+        return i; return 4; }
+const decodedCache = new Map();
+async function decodeSong(s, onStatus) {
+    const key = s.id + '|' + s.updatedAt;
+    if (decodedCache.has(key))
+        return decodedCache.get(key);
+    const blob = await getAudioBlob(s, onStatus);
+    onStatus('解碼音訊中…');
+    const buf = await getCtx().decodeAudioData(await blob.arrayBuffer());
+    decodedCache.clear();
+    decodedCache.set(key, buf);
+    return buf;
+}
+function startLive(song, diff) {
+    const { chart } = getChart(song, diff);
+    const notes = chart.notes;
+    const N = notes.length;
+    if (!N) {
+        toast('這個難度沒有音符，請確認 BPM 與歌曲長度', 'err');
+        return;
+    }
+    Player.stop();
+    sheetClose?.();
+    const root = document.createElement('div');
+    root.className = 'live';
+    root.innerHTML = `<canvas aria-label="LIVE 遊戲畫面"></canvas>
+    <button class="live-pause" aria-label="暫停">${icon('pause')}</button>
+    <div class="live-ov"><div class="live-card"><span class="spin big"></span><p data-msg>準備中…</p></div></div>`;
+    document.body.appendChild(root);
+    document.body.classList.add('in-live');
+    const cv = root.querySelector('canvas');
+    const g = cv.getContext('2d');
+    const ov = root.querySelector('.live-ov');
+    const msg = (t) => { const m = ov.querySelector('[data-msg]'); if (m)
+        m.textContent = t; };
+    try {
+        root.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => { });
+    }
+    catch { }
+    const st = State.settings;
+    const approach = 1.8 / st.noteSpeed;
+    const ctx = getCtx();
+    let gain, src = null, buffer;
+    let startCtx = 0;
+    let paused = false, ended = false, failed = false, running = false;
+    let frozenT = 0, raf = 0;
+    const headJ = new Int8Array(N).fill(-1), tailJ = new Int8Array(N).fill(-1);
+    const counts = [0, 0, 0, 0, 0];
+    const total = notes.reduce((a, n) => a + (n.type === 'hold' ? 2 : 1), 0);
+    let maxSum = 0;
+    for (let i = 1; i <= total; i++)
+        maxSum += comboMult(i);
+    const base = 1000000 / maxSum;
+    let combo = 0, maxCombo = 0, score = 0, life = LIFE_MAX, judged = 0, errSum = 0, errN = 0, firstOpen = 0;
+    const laneHold = new Array(9).fill(-1);
+    const lanePress = new Array(9).fill(0);
+    const pointerLane = new Map();
+    const keyDown = new Set();
+    const fx = [];
+    const lastNoteEnd = notes.reduce((a, n) => Math.max(a, n.endTime), 0);
+    let coverImg = null;
+    coverSrc(song).then(u => { if (u) {
+        const im = new Image();
+        im.onload = () => coverImg = im;
+        im.src = u;
+    } });
+    const fine = matchMedia('(pointer:fine)').matches;
+    const KEYMAP = keyMap(), KEYLABEL = keyLayout().labels;
+    const isYt = song.source === 'youtube';
+    let songDur = song.duration;
+    let yt = null, ytClock = null, ytBuffering = false, ytResumePending = false, lastT = -99;
+    const ytBox = document.createElement('div');
+    if (isYt) {
+        ytBox.className = 'live-yt';
+        root.appendChild(ytBox);
+    }
+    let vidBottom = 0;
+    const songTime = (perfMs) => {
+        if (!running || paused)
+            return frozenT;
+        if (isYt)
+            return ytClock.now(perfMs) - State.settings.judgeOffset / 1000;
+        const ts = ctx.getOutputTimestamp ? ctx.getOutputTimestamp() : null;
+        let heard;
+        if (ts && ts.performanceTime > 0 && ts.contextTime > 0)
+            heard = ts.contextTime + (perfMs - ts.performanceTime) / 1000;
+        else
+            heard = ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+        return heard - startCtx - State.settings.judgeOffset / 1000;
+    };
+    let W = 0, H = 0, cx = 0, cy = 0, R = 0, Ry = 0, br = 0, hudY = 10, hudW = 320;
+    let pts = [];
+    const lanePos = (l, frac) => [cx + (pts[l][0] - cx) * frac, cy + (pts[l][1] - cy) * frac];
+    const placeLanes = () => {
+        const S = 400, arc = [0], P = [];
+        for (let i = 0; i <= S; i++) {
+            const a = Math.PI * (1 - i / S);
+            P.push([cx + Math.cos(a) * R, cy + Math.sin(a) * Ry]);
+            if (i)
+                arc.push(arc[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+        }
+        pts = [];
+        for (let l = 0, j = 0; l < 9; l++) {
+            const target = arc[S] * l / 8;
+            while (j < S && arc[j] < target)
+                j++;
+            pts.push(P[j]);
+        }
+    };
+    const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        W = root.clientWidth;
+        H = root.clientHeight;
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        cv.style.width = W + 'px';
+        cv.style.height = H + 'px';
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const ks = State.settings.keySize;
+        cx = W / 2;
+        const portrait = H > W * 1.1;
+        if (isYt) {
+            let vw, vh, vx;
+            if (portrait) {
+                vw = W < 380 ? W : Math.min(W - 16, 640);
+                vh = Math.max(200, vw * 9 / 16);
+                vx = (W - vw) / 2;
+            }
+            else {
+                vh = clamp(H * 0.27, 200, 300);
+                vw = vh * 16 / 9;
+                vx = (W - vw) / 2;
+            }
+            const vy = 6;
+            Object.assign(ytBox.style, { left: vx + 'px', top: vy + 'px', width: vw + 'px', height: vh + 'px' });
+            vidBottom = vy + vh;
+            hudY = portrait ? vidBottom + 4 : 10;
+            hudW = portrait ? Math.min(W * 0.5, 320) : Math.max(120, Math.min(320, vx - 40));
+            root.querySelector('.live-pause').style.top = portrait ? (vidBottom + 8) + 'px' : '';
+            ov.style.top = vidBottom + 'px';
+        }
+        else {
+            vidBottom = 0;
+            hudY = 10;
+            hudW = Math.min(W * 0.5, 320);
+        }
+        if (portrait) {
+            br = clamp(W * 0.092 * ks, 24, 50);
+            R = W / 2 - br - 8;
+            const top = isYt ? hudY + 92 : 130, bottom = H - 24;
+            Ry = Math.max(br * 3, Math.min(bottom - top - br * 2, R * 2.0));
+            const groupH = Ry + br * 2;
+            cy = Math.max(top + br * 1.7, top + (bottom - top - groupH) / 2 + br);
+        }
+        else {
+            br = clamp(Math.min(W, H) * 0.068 * ks, 26, 58);
+            cy = Math.max(br + 140, H * 0.24, vidBottom + br * 1.7 + 8);
+            Ry = Math.max(br * 3, H - cy - br - 22);
+            R = Math.min(W / 2 - br - 16, Ry * 1.45);
+        }
+        placeLanes();
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(root);
+    resize();
+    const applyJudge = (j, lane, err, t) => {
+        counts[j]++;
+        judged++;
+        if (j <= 1) {
+            combo++;
+            maxCombo = Math.max(maxCombo, combo);
+        }
+        else
+            combo = 0;
+        score += base * JMULT[j] * comboMult(Math.max(combo, 1));
+        life = Math.max(0, life - LIFE_LOSS[j]);
+        if (err != null && j < 4) {
+            errSum += err;
+            errN++;
+        }
+        fx.push({ kind: 'judge', j, lane, at: t });
+        if (j < 4)
+            fx.push({ kind: 'burst', j, lane, at: t });
+        if (fx.length > 40)
+            fx.splice(0, fx.length - 40);
+        if (life <= 0 && !failed) {
+            failed = true;
+            finish();
+        }
+    };
+    const press = (lane, t, feedback = true) => {
+        let best = -1, bestAbs = 9;
+        for (let i = firstOpen; i < N && notes[i].time <= t + WIN[3]; i++) {
+            if (notes[i].lane !== lane || headJ[i] !== -1)
+                continue;
+            const a = Math.abs(notes[i].time - t);
+            if (a <= WIN[3] && a < bestAbs) {
+                best = i;
+                bestAbs = a;
+                break;
+            }
+        }
+        if (best < 0)
+            return;
+        const err = t - notes[best].time, j = judgeIndex(Math.abs(err));
+        headJ[best] = j;
+        applyJudge(j, lane, err, t);
+        if (notes[best].type === 'hold')
+            laneHold[lane] = best;
+        if (feedback) {
+            playTapSE();
+            if (State.settings.vibrate)
+                try {
+                    navigator.vibrate?.(12);
+                }
+                catch { }
+        }
+    };
+    const release = (lane, t) => {
+        const i = laneHold[lane];
+        if (i < 0)
+            return;
+        laneHold[lane] = -1;
+        const diffT = t - notes[i].endTime;
+        const j = diffT < -WIN[3] ? 4 : judgeIndex(Math.abs(diffT));
+        tailJ[i] = j;
+        applyJudge(j, lane, null, t);
+    };
+    const autoplay = !!window.__MIR_AUTO;
+    let seekBack = null;
+    const update = (t) => {
+        if (isYt) {
+            if (lastT > -90 && (t - lastT > 1.2 || t - lastT < -0.6)) {
+                const back = lastT;
+                lastT = -99;
+                pause('影片播放位置被變更（例如拖動了進度條）。按「繼續」會回到原本的位置。');
+                frozenT = back;
+                seekBack = back + State.settings.judgeOffset / 1000;
+                return;
+            }
+            lastT = t;
+        }
+        if (autoplay)
+            for (let i = firstOpen; i < N && notes[i].time <= t; i++)
+                if (headJ[i] === -1)
+                    press(notes[i].lane, notes[i].time + (window.__MIR_AUTO_ERR || 0), false);
+        for (let i = firstOpen; i < N && notes[i].time < t - WIN[3]; i++) {
+            if (headJ[i] === -1) {
+                headJ[i] = 4;
+                applyJudge(4, notes[i].lane, null, t);
+                if (notes[i].type === 'hold') {
+                    tailJ[i] = 4;
+                    applyJudge(4, notes[i].lane, null, t);
+                }
+            }
+        }
+        while (firstOpen < N && headJ[firstOpen] !== -1)
+            firstOpen++;
+        for (let l = 0; l < 9; l++) {
+            const i = laneHold[l];
+            if (i >= 0 && t >= notes[i].endTime) {
+                laneHold[l] = -1;
+                tailJ[i] = 0;
+                applyJudge(0, l, null, t);
+            }
+        }
+        if (!ended && judged >= total && t > lastNoteEnd + 1.2)
+            finish();
+        if (!ended && songDur && t > songDur + 0.3)
+            finish();
+    };
+    const laneAt = (x, y) => {
+        if (Math.hypot((x - cx) / R, (y - cy) / Ry) < 0.38)
+            return -1;
+        let best = -1, bd = Infinity;
+        for (let l = 0; l < 9; l++) {
+            const d = Math.hypot(x - pts[l][0], y - pts[l][1]);
+            if (d < bd) {
+                bd = d;
+                best = l;
+            }
+        }
+        return bd < Math.max(br * 2.2, Math.hypot(R, Ry) * 0.45) ? best : -1;
+    };
+    const down = (lane, ts) => { if (lane < 0 || paused || ended || !running)
+        return; lanePress[lane]++; press(lane, songTime(ts)); };
+    const up = (lane, ts) => {
+        if (lane < 0)
+            return;
+        lanePress[lane] = Math.max(0, lanePress[lane] - 1);
+        if (lanePress[lane] === 0 && !paused && !ended)
+            release(lane, songTime(ts));
+    };
+    cv.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        const r = cv.getBoundingClientRect();
+        const lane = laneAt(e.clientX - r.left, e.clientY - r.top);
+        if (lane < 0)
+            return;
+        try {
+            cv.setPointerCapture(e.pointerId);
+        }
+        catch { }
+        pointerLane.set(e.pointerId, lane);
+        down(lane, e.timeStamp);
+    });
+    const pup = (e) => { const l = pointerLane.get(e.pointerId); if (l == null)
+        return; pointerLane.delete(e.pointerId); up(l, e.timeStamp); };
+    cv.addEventListener('pointerup', pup);
+    cv.addEventListener('pointercancel', pup);
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    const onKey = (e) => {
+        if (e.code === 'Escape' && e.type === 'keydown') {
+            if (!ended)
+                (paused ? resumeWithCountdown() : pause());
+            return;
+        }
+        const lane = KEYMAP[e.code];
+        if (lane == null)
+            return;
+        e.preventDefault();
+        if (e.type === 'keydown') {
+            if (e.repeat || keyDown.has(e.code))
+                return;
+            keyDown.add(e.code);
+            down(lane, e.timeStamp);
+        }
+        else {
+            if (!keyDown.delete(e.code))
+                return;
+            up(lane, e.timeStamp);
+        }
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    const onVis = () => { if (document.visibilityState === 'hidden' && running && !paused && !ended)
+        pause(); };
+    document.addEventListener('visibilitychange', onVis);
+    root.querySelector('.live-pause').addEventListener('click', () => { if (!ended)
+        pause(); });
+    if (isYt)
+        root.querySelector('.live-pause').style.right = '12px';
+    const startAudio = (fromSongTime) => {
+        gain = ctx.createGain();
+        gain.gain.value = State.settings.musicVol;
+        gain.connect(ctx.destination);
+        src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(gain);
+        const lead = fromSongTime < 0 ? -fromSongTime : 0;
+        const when = ctx.currentTime + 0.08;
+        startCtx = when - Math.max(fromSongTime, 0) + lead;
+        src.start(when + lead, Math.max(fromSongTime, 0));
+    };
+    const pause = (why = '') => {
+        if (paused || ended)
+            return;
+        frozenT = songTime(performance.now());
+        paused = true;
+        if (isYt) {
+            try {
+                yt.pauseVideo();
+            }
+            catch { }
+        }
+        else
+            ctx.suspend().catch(() => { });
+        showPauseMenu(why);
+    };
+    const resumeWithCountdown = () => {
+        ov.hidden = false;
+        let n = 3;
+        ov.innerHTML = `<div class="count">${n}</div>`;
+        const iv = setInterval(async () => {
+            n--;
+            if (n > 0) {
+                ov.innerHTML = `<div class="count">${n}</div>`;
+                return;
+            }
+            clearInterval(iv);
+            ov.hidden = true;
+            if (isYt) {
+                ytResumePending = true;
+                lastT = -99;
+                try {
+                    if (seekBack != null) {
+                        yt.seekTo(seekBack, true);
+                        seekBack = null;
+                    }
+                    yt.playVideo();
+                }
+                catch { }
+                return;
+            }
+            await ctx.resume().catch(() => { });
+            paused = false;
+        }, 700);
+    };
+    const stopAudio = () => {
+        if (isYt) {
+            try {
+                yt?.pauseVideo();
+            }
+            catch { }
+            return;
+        }
+        try {
+            if (src) {
+                gain.gain.setTargetAtTime(0, ctx.currentTime, 0.15);
+                const s2 = src;
+                setTimeout(() => { try {
+                    s2.stop();
+                }
+                catch { } }, 600);
+            }
+        }
+        catch { }
+        src = null;
+    };
+    const cleanup = () => {
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        stopAudio();
+        if (yt) {
+            try {
+                yt.destroy();
+            }
+            catch { }
+            yt = null;
+        }
+        window.removeEventListener('keydown', onKey);
+        window.removeEventListener('keyup', onKey);
+        document.removeEventListener('visibilitychange', onVis);
+        if (ctx.state === 'suspended')
+            ctx.resume().catch(() => { });
+        try {
+            if (document.fullscreenElement)
+                document.exitFullscreen().catch(() => { });
+        }
+        catch { }
+        document.body.classList.remove('in-live');
+        root.remove();
+    };
+    const restart = () => { cleanup(); startLive(song, diff); };
+    function showPauseMenu(why = '') {
+        ov.hidden = false;
+        ov.innerHTML = `<div class="live-card"><h2>PAUSE</h2><p class="sub"></p>${why ? '<p class="why"></p>' : ''}
+      <button class="btn primary big block" data-r>${icon('play')}繼續</button>
+      <button class="btn ghost big block" data-re>重新開始</button>
+      <button class="btn danger big block" data-q>放棄 LIVE</button></div>`;
+        ov.querySelector('.sub').textContent = `${song.title} · ${DIFF_LABEL[diff]}`;
+        if (why)
+            ov.querySelector('.why').textContent = why;
+        ov.querySelector('[data-r]').addEventListener('click', resumeWithCountdown);
+        ov.querySelector('[data-re]').addEventListener('click', restart);
+        ov.querySelector('[data-q]').addEventListener('click', () => { cleanup(); go('live'); });
+    }
+    async function finish() {
+        if (ended)
+            return;
+        ended = true;
+        const t = songTime(performance.now());
+        frozenT = t;
+        stopAudio();
+        const acc = total ? counts.reduce((a, c, i) => a + c * ACC_W[i], 0) / total : 0;
+        const fc = !failed && counts[2] + counts[3] + counts[4] === 0 && judged >= total;
+        const pfc = fc && counts[0] === total;
+        const rec = {
+            id: uid(), songId: song.id, songTitle: song.title, difficulty: diff, origin: chart.origin, chartVersion: chart.chartVersion,
+            score: Math.round(score), rank: rankOf(score), maxCombo, accuracy: Math.round(acc * 10000) / 100, counts: [...counts], total,
+            fc, pfc, failed, durationMs: Math.round(Math.max(0, t) * 1000), avgErrMs: errN >= 10 ? Math.round(errSum / errN * 1000) : null,
+            exp: failed ? Math.round(EXP_BY_DIFF[diff] / 2) : EXP_BY_DIFF[diff], noteSpeed: st.noteSpeed, playedAt: Date.now(),
+        };
+        const prevBest = bestFor(song.id, diff);
+        const before = progress();
+        await savePlay(rec);
+        const after = progress();
+        setTimeout(() => showResult(rec, prevBest, before, after), failed ? 900 : 500);
+    }
+    function showResult(rec, prev, before, after) {
+        const newRec = !rec.failed && (!prev || rec.score > prev.score);
+        const sugg = rec.avgErrMs != null && Math.abs(rec.avgErrMs) >= 12 ? clamp(State.settings.judgeOffset + rec.avgErrMs, -200, 200) : null;
+        ov.hidden = false;
+        ov.innerHTML = `<div class="live-card result">
+      <p class="res-song"></p>
+      ${rec.failed ? `<div class="res-banner fail">LIVE FAILED</div>` : rec.pfc ? `<div class="res-banner pfc">PERFECT FULL COMBO</div>` : rec.fc ? `<div class="res-banner fc">FULL COMBO</div>` : `<div class="res-banner">LIVE CLEAR</div>`}
+      <div class="res-main"><div class="rank r-${rec.rank}">${rec.rank}</div>
+        <div><small>SCORE</small><b class="res-score">${rec.score.toLocaleString()}</b>${newRec ? `<em class="newrec">NEW RECORD</em>` : prev ? `<small>最高 ${prev.score.toLocaleString()}</small>` : ''}</div></div>
+      <ul class="res-j">${JNAME.map((n, i) => `<li><span style="color:${JCOLOR[i]}">${n}</span><b>${rec.counts[i]}</b></li>`).join('')}</ul>
+      <ul class="kv dark">
+        <li><span>MAX COMBO</span><b>${rec.maxCombo} / ${rec.total}</b></li>
+        <li><span>準確率</span><b>${rec.accuracy.toFixed(2)}%</b></li>
+        <li><span>遊玩時間</span><b>${fmtTime(rec.durationMs / 1000)}</b></li>
+        <li><span>平均時間差</span><b>${rec.avgErrMs == null ? '—' : (rec.avgErrMs > 0 ? `偏慢 ${rec.avgErrMs}` : rec.avgErrMs < 0 ? `偏快 ${-rec.avgErrMs}` : '±0') + ' ms'}</b></li>
+        <li><span>EXP</span><b>+${rec.exp}${after.level > before.level ? ` · LEVEL UP! Lv.${after.level}` : ''}</b></li>
+      </ul>
+      ${sugg != null ? `<div class="sugg"><span>你的點擊平均${rec.avgErrMs > 0 ? '偏慢' : '偏快'} ${Math.abs(rec.avgErrMs)} ms，建議判定偏移改為 ${sugg > 0 ? '+' : ''}${sugg} ms</span><button class="btn ghost sm" data-apply>套用</button></div>` : ''}
+      <div class="row res-btns"><button class="btn ghost big" data-sel>${icon('back')}選歌</button><button class="btn primary big" data-retry>${icon('live')}再來一次</button></div>
+    </div>`;
+        ov.querySelector('.res-song').textContent = `${song.title} · ${DIFF_LABEL[diff]}`;
+        ov.querySelector('[data-retry]').addEventListener('click', restart);
+        ov.querySelector('[data-sel]').addEventListener('click', () => { cleanup(); go('live'); });
+        ov.querySelector('[data-apply]')?.addEventListener('click', async (e) => { await saveSettings({ judgeOffset: sugg }); e.currentTarget.replaceWith(document.createTextNode('已套用')); });
+        window.__MIR_LAST = rec;
+    }
+    const noteR = () => br * 0.78;
+    function drawNote(x, y, r, n, alpha) {
+        g.globalAlpha = alpha;
+        const style = State.settings.noteStyle;
+        const main = n.type === 'hold' ? '#7fd6ff' : (n.type === 'double' || n.type === 'multi') ? '#ffcf4d' : '#ff6fae';
+        if (style === 'star') {
+            g.beginPath();
+            for (let k = 0; k < 10; k++) {
+                const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.5 : r * 1.05;
+                g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+            }
+            g.closePath();
+            g.fillStyle = main;
+            g.fill();
+            g.lineWidth = 3;
+            g.strokeStyle = '#fff';
+            g.stroke();
+        }
+        else if (style === 'simple') {
+            g.beginPath();
+            g.arc(x, y, r, 0, Math.PI * 2);
+            g.fillStyle = '#ffffffee';
+            g.fill();
+            g.lineWidth = 4;
+            g.strokeStyle = main;
+            g.stroke();
+        }
+        else {
+            const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r);
+            gr.addColorStop(0, '#fff');
+            gr.addColorStop(0.35, main);
+            gr.addColorStop(1, main);
+            g.beginPath();
+            g.arc(x, y, r, 0, Math.PI * 2);
+            g.fillStyle = gr;
+            g.fill();
+            g.lineWidth = 3;
+            g.strokeStyle = '#ffffffdd';
+            g.stroke();
+            g.beginPath();
+            g.arc(x, y, r * 0.42, 0, Math.PI * 2);
+            g.fillStyle = '#ffffff99';
+            g.fill();
+        }
+        g.globalAlpha = 1;
+    }
+    function draw(t, now) {
+        g.fillStyle = '#251a45';
+        g.fillRect(0, 0, W, H);
+        if (coverImg) {
+            const s = Math.max(W / coverImg.width, H / coverImg.height);
+            g.globalAlpha = 0.55;
+            g.drawImage(coverImg, (W - coverImg.width * s) / 2, (H - coverImg.height * s) / 2, coverImg.width * s, coverImg.height * s);
+            g.globalAlpha = 1;
+        }
+        const bgr = g.createLinearGradient(0, 0, 0, H);
+        bgr.addColorStop(0, '#3a2470cc');
+        bgr.addColorStop(1, '#ff6fae44');
+        g.fillStyle = bgr;
+        g.fillRect(0, 0, W, H);
+        g.fillStyle = `rgba(20,12,40,${State.settings.bgDim})`;
+        g.fillRect(0, 0, W, H);
+        g.strokeStyle = '#ffffff1f';
+        g.lineWidth = 2;
+        for (let l = 0; l < 9; l++) {
+            const [x, y] = lanePos(l, 1 - br / Math.min(R, Ry));
+            g.beginPath();
+            g.moveTo(cx, cy);
+            g.lineTo(x, y);
+            g.stroke();
+        }
+        const glow = g.createRadialGradient(cx, cy, 0, cx, cy, br * 1.6);
+        glow.addColorStop(0, '#fff6c9cc');
+        glow.addColorStop(1, '#fff6c900');
+        g.fillStyle = glow;
+        g.beginPath();
+        g.arc(cx, cy, br * 1.6, 0, Math.PI * 2);
+        g.fill();
+        for (let l = 0; l < 9; l++) {
+            const [x, y] = lanePos(l, 1);
+            const on = lanePress[l] > 0 || laneHold[l] >= 0;
+            g.beginPath();
+            g.arc(x, y, br * (on ? 1.06 : 1), 0, Math.PI * 2);
+            g.fillStyle = on ? '#ffffff55' : '#ffffff1c';
+            g.fill();
+            g.lineWidth = on ? 5 : 3.5;
+            g.strokeStyle = on ? '#ffd1e6' : '#ffffffaa';
+            g.stroke();
+            g.beginPath();
+            g.arc(x, y, br * 0.62, 0, Math.PI * 2);
+            g.lineWidth = 1.5;
+            g.strokeStyle = '#ffffff55';
+            g.stroke();
+            if (fine) {
+                g.fillStyle = '#ffffffaa';
+                g.font = `800 ${Math.round(br * 0.42)}px "M PLUS Rounded 1c",sans-serif`;
+                g.textAlign = 'center';
+                g.textBaseline = 'middle';
+                g.fillText(KEYLABEL[l], x, y + 1);
+            }
+        }
+        const nr = noteR();
+        const groups = new Map();
+        let lo = firstOpen;
+        while (lo > 0 && notes[lo - 1].endTime > t - 0.5)
+            lo--;
+        for (let i = lo; i < N; i++) {
+            const n = notes[i];
+            if (n.time - t > approach)
+                break;
+            const holding = laneHold[n.lane] === i;
+            if (headJ[i] !== -1 && !holding)
+                continue;
+            const p = holding ? 1 : 1 - (n.time - t) / approach;
+            if (p < 0)
+                continue;
+            const sc = 0.35 + 0.65 * Math.min(p, 1);
+            const [x, y] = lanePos(n.lane, p);
+            if (n.type === 'hold') {
+                const pt = clamp(1 - (n.endTime - t) / approach, 0, 1);
+                const [tx, ty] = lanePos(n.lane, pt);
+                g.strokeStyle = holding ? '#bfe9ffdd' : '#7fd6ff88';
+                g.lineCap = 'round';
+                g.lineWidth = nr * 1.3 * (0.35 + 0.65 * pt) + 4;
+                g.beginPath();
+                g.moveTo(tx, ty);
+                g.lineTo(x, y);
+                g.stroke();
+                g.beginPath();
+                g.arc(tx, ty, nr * (0.35 + 0.65 * pt) * 0.75, 0, Math.PI * 2);
+                g.fillStyle = '#ffffffcc';
+                g.fill();
+            }
+            if (n.type === 'double' || n.type === 'multi') {
+                const k = Math.round(n.time * 500);
+                if (!groups.has(k))
+                    groups.set(k, []);
+                groups.get(k).push([x, y]);
+            }
+            drawNote(x, y, nr * sc, n, p > 1 ? Math.max(0, 1 - (p - 1) * 4) : 1);
+        }
+        g.strokeStyle = '#ffffffcc';
+        g.lineWidth = 3;
+        groups.forEach(pts => { if (pts.length < 2)
+            return; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (const q of pts.slice(1))
+            g.lineTo(q[0], q[1]); g.stroke(); });
+        let lastJudge = null;
+        for (const f of fx) {
+            const age = t - f.at;
+            if (f.kind === 'burst' && age < 0.35 && age >= 0) {
+                const [x, y] = lanePos(f.lane, 1);
+                if (State.settings.judgeFx) {
+                    g.beginPath();
+                    g.arc(x, y, br * (1 + age * 2.2), 0, Math.PI * 2);
+                    g.strokeStyle = JCOLOR[f.j];
+                    g.globalAlpha = 1 - age / 0.35;
+                    g.lineWidth = 6 * (1 - age / 0.35) + 1;
+                    g.stroke();
+                    for (let k = 0; k < 6; k++) {
+                        const a = k * Math.PI / 3 + f.at;
+                        g.beginPath();
+                        g.arc(x + Math.cos(a) * br * (1 + age * 3), y + Math.sin(a) * br * (1 + age * 3), 3, 0, Math.PI * 2);
+                        g.fillStyle = '#fff';
+                        g.fill();
+                    }
+                    g.globalAlpha = 1;
+                }
+            }
+            if (f.kind === 'judge')
+                lastJudge = f;
+        }
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        const midY = cy + Ry * 0.45;
+        if (combo >= 2) {
+            g.fillStyle = '#ffffff';
+            g.font = `800 ${Math.round(br * 1.1)}px "M PLUS Rounded 1c",sans-serif`;
+            g.fillText(String(combo), cx, midY - br * 0.75);
+            g.font = `800 ${Math.round(br * 0.36)}px "M PLUS Rounded 1c",sans-serif`;
+            g.fillStyle = '#ffd1e6';
+            g.fillText('COMBO', cx, midY - br * 0.05);
+        }
+        if (lastJudge && t - lastJudge.at < 0.6 && t >= lastJudge.at) {
+            const age = t - lastJudge.at, s = age < 0.08 ? 0.8 + age * 2.5 : 1;
+            g.font = `800 ${Math.round(br * 0.62 * s)}px "M PLUS Rounded 1c",sans-serif`;
+            g.globalAlpha = 1 - Math.max(0, age - 0.35) / 0.25;
+            g.lineWidth = 5;
+            g.strokeStyle = '#2a1d4d';
+            g.strokeText(JNAME[lastJudge.j], cx, midY + br * 0.6);
+            g.fillStyle = JCOLOR[lastJudge.j];
+            g.fillText(JNAME[lastJudge.j], cx, midY + br * 0.6);
+            g.globalAlpha = 1;
+        }
+        const pad = 14, top = hudY;
+        const prog = songDur ? clamp(t / songDur, 0, 1) : 0;
+        g.fillStyle = '#ffffff22';
+        g.fillRect(0, isYt ? vidBottom + 1 : 0, W, 4);
+        g.fillStyle = '#ffd1e6';
+        g.fillRect(0, isYt ? vidBottom + 1 : 0, W * prog, 4);
+        g.textAlign = 'left';
+        g.textBaseline = 'alphabetic';
+        g.fillStyle = '#fff';
+        g.font = `800 ${W < 500 ? 22 : 28}px "M PLUS Rounded 1c",sans-serif`;
+        g.fillText(Math.round(score).toLocaleString(), pad, top + 30);
+        const gw = hudW, gy = top + 40;
+        g.fillStyle = '#ffffff26';
+        g.fillRect(pad, gy, gw, 8);
+        const sg = g.createLinearGradient(pad, 0, pad + gw, 0);
+        sg.addColorStop(0, '#7fd6ff');
+        sg.addColorStop(0.6, '#c3a6ff');
+        sg.addColorStop(1, '#ffd75e');
+        g.fillStyle = sg;
+        g.fillRect(pad, gy, gw * clamp(score / 1e6, 0, 1), 8);
+        for (const [v, lbl] of [[450000, 'C'], [600000, 'B'], [750000, 'A'], [900000, 'S']]) {
+            const x = pad + gw * v / 1e6;
+            g.fillStyle = '#ffffffaa';
+            g.fillRect(x, gy - 2, 2, 12);
+            g.font = '800 11px "M PLUS Rounded 1c",sans-serif';
+            g.fillText(lbl, x - 3, gy + 24);
+        }
+        const ly = gy + 32;
+        g.fillStyle = '#ffffff26';
+        g.fillRect(pad, ly, gw * 0.7, 10);
+        g.fillStyle = life > 30 ? '#ff8cc6' : '#ff4f6e';
+        g.fillRect(pad, ly, gw * 0.7 * life / LIFE_MAX, 10);
+        g.font = '800 12px "M PLUS Rounded 1c",sans-serif';
+        g.fillStyle = '#fff';
+        g.fillText(`LIFE ${Math.round(life)}`, pad + gw * 0.7 + 8, ly + 10);
+        if (isYt && ytBuffering && running && !paused) {
+            g.textAlign = 'center';
+            g.font = `800 ${Math.round(br * 0.45)}px "M PLUS Rounded 1c",sans-serif`;
+            g.fillStyle = '#fff';
+            g.fillText('影片緩衝中…', cx, cy - br * 1.6);
+        }
+        if (t < 0) {
+            g.textAlign = 'center';
+            g.font = `800 ${Math.round(br * 0.6)}px "M PLUS Rounded 1c",sans-serif`;
+            g.fillStyle = '#fff';
+            g.fillText('READY', cx, cy - br * 1.6);
+        }
+    }
+    function frame(now) {
+        raf = requestAnimationFrame(frame);
+        const t = songTime(now);
+        if (running && !paused && !ended)
+            update(t);
+        draw(t, now);
+    }
+    async function bootYouTube() {
+        msg('載入 YouTube 播放器…');
+        if (!(await YTApi.load()))
+            throw new Error(YTApi.reason());
+        if (!root.isConnected)
+            return;
+        const start = song.ytStart || 0;
+        let started = false;
+        const begin = () => { if (started)
+            return; started = true; ov.hidden = true; ytClock.setPlaying(true, performance.now()); running = true; raf = requestAnimationFrame(frame); };
+        await new Promise((res, rej) => {
+            yt = createYtPlayer(ytBox, song.ytId, {
+                start,
+                onReady: p => {
+                    ytClock = makeYtClock(p);
+                    const d = p.getDuration ? p.getDuration() : 0;
+                    if (d > 0)
+                        songDur = d;
+                    try {
+                        p.setVolume(Math.round(State.settings.musicVol * 100));
+                        p.seekTo(start, true);
+                        p.playVideo();
+                    }
+                    catch { }
+                    setTimeout(() => {
+                        if (started || !root.isConnected)
+                            return;
+                        ov.hidden = false;
+                        ov.innerHTML = `<div class="live-card"><p>瀏覽器需要你親自按一下才能開始播放影片。</p><button class="btn primary big block" data-tapplay>${icon('play')}開始播放</button></div>`;
+                        ov.querySelector('[data-tapplay]').addEventListener('click', () => { try {
+                            p.playVideo();
+                        }
+                        catch { } });
+                    }, 2500);
+                    res();
+                },
+                onState: st => {
+                    const now = performance.now();
+                    if (st === YT_STATE.PLAYING) {
+                        ytBuffering = false;
+                        if (!started) {
+                            begin();
+                            return;
+                        }
+                        ytClock.setPlaying(true, now);
+                        if (ytResumePending) {
+                            ytResumePending = false;
+                            paused = false;
+                        }
+                        else if (paused && !ended) {
+                            try {
+                                yt.pauseVideo();
+                            }
+                            catch { }
+                        }
+                    }
+                    else if (st === YT_STATE.BUFFERING) {
+                        ytBuffering = true;
+                        ytClock?.setPlaying(false, now);
+                    }
+                    else if (st === YT_STATE.PAUSED) {
+                        ytClock?.setPlaying(false, now);
+                        if (started && !paused && !ended && !ytResumePending)
+                            pause('影片被暫停了。');
+                    }
+                    else if (st === YT_STATE.ENDED) {
+                        ytClock?.setPlaying(false, now);
+                        if (started && !ended)
+                            finish();
+                    }
+                },
+                onError: code => {
+                    const m = ytErrorText(code);
+                    if (!started)
+                        rej(new Error(m));
+                    else {
+                        if (!ended) {
+                            pause(m);
+                        }
+                    }
+                },
+            });
+        });
+    }
+    window.__MIR_LIVE = { songTime: () => songTime(performance.now()), pause: () => pause(), resume: () => resumeWithCountdown() };
+    (async () => {
+        try {
+            await ctx.resume();
+            if (isYt) {
+                await bootYouTube();
+                return;
+            }
+            buffer = await decodeSong(song, msg);
+            songDur = buffer.duration;
+            if (!root.isConnected)
+                return;
+            ov.hidden = true;
+            startAudio(-1.6);
+            running = true;
+            raf = requestAnimationFrame(frame);
+        }
+        catch (e) {
+            ov.innerHTML = `<div class="live-card"><h2>無法開始 LIVE</h2><p class="sub"></p><button class="btn primary big block" data-back>返回</button></div>`;
+            ov.querySelector('.sub').textContent = e.message || String(e);
+            ov.querySelector('[data-back]').addEventListener('click', () => { cleanup(); go('live'); });
+        }
+    })();
+}
+function canPlay(s) { return s.source === 'youtube' ? !!s.ytId && !isArtifact() && YTApi.status !== 'blocked' : (s.audioLocal || !!s.audioAsset); }
+function pageLive() {
+    const songs = State.visibleSongs().sort((a, b) => b.createdAt - a.createdAt);
+    if (songs.some(x => x.source === 'youtube') && !isArtifact())
+        YTApi.load();
+    view().innerHTML = `
+  <header class="page-h"><div><p class="kicker">${icon('live')} LIVE SELECT</p><h1>選擇歌曲</h1></div>
+    <div class="speed"><small>音符速度</small><div class="seg">${[1, 1.5, 2, 2.5, 3].map(x => `<button data-speed="${x}" class="${State.settings.noteSpeed === x ? 'on' : ''}">${x.toFixed(1)}</button>`).join('')}</div></div></header>
+  ${songs.length ? `<ul class="songs live-songs">${songs.map(s => {
+        const ok = canPlay(s);
+        return `<li class="song ${ok ? '' : 'dim'}"><button class="song-m row-sel" data-pick="${esc(s.id)}">${coverBox(s)}
+      <span class="sm-t"><b>${esc(s.title)}</b><small>${esc(s.artist || '未填寫歌手')}</small>
+      <span class="meta"><i>${fmtTime(s.duration)}</i><i>${s.bpm ? s.bpm + ' BPM' : 'BPM 未設定'}</i>${s.source === 'youtube' ? `<i class="src yt">YOUTUBE</i>` : ''}${!ok ? `<i class="cb warn">${icon('alert')}${s.source === 'youtube' ? '此環境無法播放 YouTube' : '此裝置沒有音訊'}</i>` : ''}</span>
+      <span class="dmarks">${DIFFS.map(d => { const b = bestFor(s.id, d); return `<i class="dm d-${d} ${b ? 'has' : ''}" title="${DIFF_LABEL[d]}">${b ? esc(b.rank) : '·'}</i>`; }).join('')}</span></span>
+      ${icon('play', 'go')}</button></li>`;
+    }).join('')}</ul>`
+        : `<div class="empty big">${icon('music')}<p>還沒有可以遊玩的歌曲。先到歌曲庫匯入音樂並設定 BPM。</p><a class="btn primary" href="#music">${icon('upload')}前往歌曲庫</a></div>`}
+  <p class="hint">${fineHint()}</p>`;
+    const v = view();
+    v.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteSpeed: Number(b.dataset.speed) }); v.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b)); }));
+    v.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => openLiveSetup(b.dataset.pick)));
+    hydrateCovers(v);
+}
+function fineHint() { return matchMedia('(pointer:fine)').matches ? `鍵盤：${keyLayout().name.replace(/（.*）/, '')} 對應 9 個按鍵（左到右），數字鍵 1–9 也可以用，Esc 暫停。鍵位可在設定中切換。` : '觸控：點擊或長按畫面上的 9 個圓形按鍵，兩指可同時操作。'; }
+function openLiveSetup(id) {
+    const s = State.songs.get(id);
+    if (!s)
+        return;
+    if (!s.bpm) {
+        openSheet('需要 BPM', `<p class="lead">「${esc(s.title)}」還沒有設定 BPM。目前的譜面是依照 BPM 節拍產生，請先在歌曲資訊中輸入 BPM，或播放音樂並用 TAP 測速。</p>
+      <button class="btn primary block big" data-set>${icon('music')}設定 BPM</button>`, (root, close) => root.querySelector('[data-set]').addEventListener('click', () => { close(); openSongDetail(id); }));
+        return;
+    }
+    let sel = localStorageGet('mir.lastDiff') || 'normal';
+    const cards = DIFFS.map(d => {
+        const { chart, check } = getChart(s, d);
+        const b = bestFor(s.id, d);
+        return `<button class="dcard d-${d}" data-d="${d}"><b>${DIFF_LABEL[d]}</b><span class="stars">${'★'.repeat(Math.min(check.stars, 12))}</span>
+      <small>${chart.totalNotes} 音符 · 長按 ${check.holds} · 雙押 ${check.doubles}</small>
+      <small class="best">${b ? `${esc(b.rank)} · ${b.score.toLocaleString()}${b.pfc ? ' · PFC' : b.fc ? ' · FC' : ''}` : '尚未遊玩'}</small></button>`;
+    }).join('');
+    openSheet('LIVE 準備', `
+    <div class="setup-top">${coverBox(s, 'sm')}<div><b class="st-title"></b><small>${s.bpm} BPM · Offset ${s.offsetMs} ms · ${fmtTime(s.duration)}</small></div></div>
+    <div class="dgrid">${cards}</div>
+    <div class="chart-note">${icon('star')}<span><b>BPM 節拍譜（基礎）</b>：依 BPM 與 Offset 排列音符，尚未分析音訊內容。${s.source === 'youtube' ? 'YouTube 歌曲會一直使用這種譜面。' : 'PHASE 4 會為上傳的音樂加入 Beat/Onset 分析的自動譜面。'}</span></div>
+    <div class="chk" data-chk></div>
+    ${s.source === 'youtube' ? `<div class="chart-note">${icon('yt')}<span><b>YouTube 模式</b>：影片會顯示在畫面上方（依 YouTube 規範不可遮擋）。嵌入播放器無法取得音訊波形，因此只能使用 BPM 節拍譜。</span></div>` : ''}
+    ${canPlay(s) ? '' : `<div class="err">${s.source === 'youtube' ? esc(YTApi.reason()) : '這台裝置沒有此歌曲的音訊檔，且雲端沒有副本，無法開始。'}</div>`}
+    <button class="btn primary block big" data-go ${canPlay(s) ? '' : 'disabled'}>${icon('live')}LIVE START</button>`, (root) => {
+        root.querySelector('.st-title').textContent = s.title;
+        const paint = () => {
+            root.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', b.dataset.d === sel));
+            const { check } = getChart(s, sel);
+            root.querySelector('[data-chk]').innerHTML = check.ok ? `<span class="okc">${icon('check')}譜面檢查通過</span> · 平均 ${check.nps.toFixed(1)} 音符/秒`
+                : `<span class="bad">${icon('alert')}譜面檢查發現 ${check.issues.length} 個問題</span>：${check.issues.slice(0, 3).map(esc).join('、')}`;
+        };
+        root.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { sel = b.dataset.d; localStorageSet('mir.lastDiff', sel); paint(); }));
+        root.querySelector('[data-go]').addEventListener('click', () => startLive(s, sel));
+        paint();
+        hydrateCovers(root);
+    });
+}
+function localStorageGet(k) { try {
+    return localStorage.getItem(k);
+}
+catch {
+    return null;
+} }
+function localStorageSet(k, v) { try {
+    localStorage.setItem(k, v);
+}
+catch { } }
+
+(async function boot() {
+    renderShell();
+    await Local.init();
+    await loadLocalState();
+    Player.init();
+    renderTopbar();
+    renderRoute();
+    if (!Local.persistent)
+        toast('瀏覽器封鎖了 IndexedDB，本次資料只會暫存在記憶體中', 'err');
+    window.addEventListener('hashchange', () => { sheetClose?.(); renderRoute(); });
+    let lastSig = '';
+    State.on(() => {
+        renderTopbar();
+        const sig = State.visibleSongs().map(s => s.id + s.updatedAt + (s.audioAsset || '') + (s.audioLocal ? 1 : 0)).join('|') + '#' + State.plays.size + '#' + State.profile.metaAt;
+        if (sig !== lastSig) {
+            lastSig = sig;
+            const r = currentRoute();
+            const busy = !!document.querySelector('.sheet-wrap') || document.body.classList.contains('in-live') || (document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName));
+            if (r === 'music')
+                renderSongList();
+            else if (!busy && (r === 'home' || r === 'live' || r === 'profile'))
+                renderRoute(true);
+        }
+    });
+    let lastPlay = '';
+    Player.listeners.add(() => {
+        renderMini();
+        const k = (Player.songId || '') + Player.el.paused;
+        if (k !== lastPlay) {
+            lastPlay = k;
+            if (currentRoute() === 'music')
+                renderSongList();
+        }
+    });
+    setInterval(() => {
+        const el = document.querySelector('[data-lp]');
+        if (!el)
+            return;
+        const st = liveStamina(State.profile);
+        el.textContent = st.nextIn ? fmtTime(st.nextIn / 1000) : 'MAX';
+        const b = el.previousElementSibling;
+        if (b && b.textContent !== `${st.value}/${STAMINA_MAX}`)
+            b.textContent = `${st.value}/${STAMINA_MAX}`;
+    }, 1000);
+    document.addEventListener('keydown', e => {
+        const t = e.target;
+        if (e.code === 'Space' && Player.songId && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(t.tagName)) {
+            e.preventDefault();
+            Player.toggle();
+        }
+    });
+    window.__MIR = { State, getChart, checkChart, generateBpmChart, progress };
+    await Sync.start();
+    State.emit();
+})();
+
+}
+</script>
+</body>
+</html>
