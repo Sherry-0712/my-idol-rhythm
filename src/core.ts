@@ -21,6 +21,8 @@ interface Song {
   favorite: boolean;
   plays: number;
   bestScore: number;
+  attribute?: 'smile' | 'pure' | 'cool';
+  chartShiftMs?: number;  // per-song nudge of every note (ms, + = later), for charts that sit slightly off the beat   // song attribute: decides which card stat counts in LIVE
   audioLocal: boolean;    // blob cached in IndexedDB on this device
   audioAsset: string | null; // cloud asset id (base64 text container)
   cloudAudio: 'pending' | 'ok' | 'too_large' | 'no_permission' | 'none';
@@ -56,6 +58,8 @@ interface Settings {
   judgeFx: boolean;
   vibrate: boolean;
   keyLayout: 'row' | 'osu';
+  activeTeam?: string | null;   // PHASE 7: team used in LIVE
+  hitSound?: 'tap' | 'guide' | 'off';   // tap: sound when you press · guide: a tick on every note, mixed in time with the music
   updatedAt: number;
 }
 

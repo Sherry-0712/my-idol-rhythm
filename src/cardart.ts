@@ -4,6 +4,8 @@ const CARD_DATA: { characters: any[]; cards: any[]; rates: Record<string, number
   typeof MIR_DATA !== 'undefined' ? MIR_DATA : { characters: [], cards: [], rates: {}, costs: { single: 25, ten: 250 } };
 const CHAR_BY_ID = new Map<string, any>(CARD_DATA.characters.map(c => [c.id, c]));
 const CARD_BY_ID = new Map<string, any>(CARD_DATA.cards.map(c => [c.id, c]));
+// retired card ids (e.g. the idols' old N cards) still resolve, e.g. in old gacha history
+for (const [o, n] of Object.entries<string>((CARD_DATA as any).legacy || {})) if (!CARD_BY_ID.has(o) && CARD_BY_ID.has(n)) CARD_BY_ID.set(o, CARD_BY_ID.get(n));
 const RARITIES = ['N', 'R', 'SR', 'SSR', 'UR'];
 const ATTR_LABEL: Record<string, string> = { smile: 'Smile', pure: 'Pure', cool: 'Cool' };
 const ATTR_COLOR: Record<string, [string, string]> = { smile: ['#ff6fae', '#ffe0ef'], pure: ['#3fc79a', '#dcf8ec'], cool: ['#5b7cff', '#dfe6ff'] };
@@ -112,7 +114,7 @@ function cardSvg(def: any, bare = false): string {
   const skin = A.skin || '#ffe6da', skinS = shade(skin, -0.12), hair = A.hairColor || '#ff9ccf', col = ch.color;
   const seed = [...def.id].reduce((a: number, c: string) => a + c.charCodeAt(0), 0);
   const open = def.art?.open, wink = def.art?.wink, sparkle = tier >= 4;
-  const img = def.image && (CARD_DATA as any).images ? (CARD_DATA as any).images[def.image] : '';
+  const img = def.image ? CardImgData.get(def.image) || '' : '';
   const esc2 = (t: string) => String(t).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"${bare ? ' width="900" height="1200"' : ''} font-family="'Hiragino Maru Gothic ProN','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
 <defs>
@@ -127,7 +129,7 @@ function cardSvg(def: any, bare = false): string {
   <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .32  0 0 0 0 .28  0 0 0 .07 0"/></filter>
 </defs>
 <g${bare ? '' : ' clip-path="url(#clip)"'}>
-  ${img ? `<image href="${img}" x="${bare ? 0 : 8}" y="${bare ? 0 : 8}" width="${bare ? 300 : 284}" height="${bare ? 400 : 384}" preserveAspectRatio="xMidYMid slice"/>` : `${background(def.attribute, tier, seed)}
+  ${img ? `<image href="${img}" x="${bare ? 0 : 8}" y="${bare ? 0 : 8}" width="${bare ? 300 : 284}" height="${bare ? 400 : 384}" preserveAspectRatio="xMidYMid slice"/>` : def.image ? `${background(def.attribute, tier, seed)}<!--loading ${esc2(def.id)}-->` : `${background(def.attribute, tier, seed)}
   <g stroke="#8a5a62" stroke-width="1.6" stroke-linejoin="round" filter="url(#ink)">
   ${hairBack(A.hair, hair)}
   ${outfit(tier, col, A.accColor || '#ffd75e', skin)}
@@ -158,9 +160,56 @@ function cardSvg(def: any, bare = false): string {
 }
 const cardImgCache = new Map<string, string>();
 function cardImg(defId: string): string {
+  if (defId.startsWith('custom:')) return customCardFace(defId);
   let u = cardImgCache.get(defId);
-  if (!u) { const def = CARD_BY_ID.get(defId); u = def ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardSvg(def)) : ''; cardImgCache.set(defId, u); }
+  if (u) return u;
+  const def = CARD_BY_ID.get(defId);
+  if (!def) return '';
+  u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardSvg(def));
+  if (def.image && !CardImgData.has(def.image)) { Placeholders.set(u, def.id); loadCardImage(def.image); return u; }   // art not here yet: show a soft placeholder
+  cardImgCache.set(defId, u);
   return u;
+}
+
+// ---- card art files: fetched on demand, kept in IndexedDB for offline play ----
+const CardImgData = new Map<string, string>(Object.entries<string>((CARD_DATA as any).images || {}));
+const CardImgWait = new Map<string, Promise<void>>();
+const Placeholders = new Map<string, string>();          // placeholder URL → card id
+function loadCardImage(imgId: string): Promise<void> {
+  if (CardImgData.has(imgId)) return Promise.resolve();
+  let p = CardImgWait.get(imgId);
+  if (p) return p;
+  const v = ((CARD_DATA as any).imgv || {})[imgId] || '0';
+  p = (async () => {
+    const key = `cardimg:${imgId}:${v}`;
+    let blob: Blob | null = null;
+    try { blob = (await Local.get<Blob>('blobs', key)) || null; } catch { }
+    if (!blob) {
+      const r = await fetch(`img/card/${imgId}.webp?v=${v}`);
+      if (!r.ok) throw new Error('card art ' + r.status);
+      blob = await r.blob();
+      try { await Local.put('blobs', blob, key); } catch { }
+    }
+    const url = await new Promise<string>((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result)); fr.onerror = () => ko(fr.error); fr.readAsDataURL(blob!); });
+    CardImgData.set(imgId, url);
+    for (const d of CARD_DATA.cards) if (d.image === imgId) cardImgCache.delete(d.id);
+    // swap every placeholder on screen for the real card
+    document.querySelectorAll<HTMLImageElement>('img').forEach(im => { const id = Placeholders.get(im.getAttribute('src') || ''); if (id && CARD_BY_ID.get(id)?.image === imgId) im.src = im.dataset.face ? cardFace(id) : cardImg(id); });
+  })().catch(e => { console.warn(e); CardImgWait.delete(imgId); });
+  CardImgWait.set(imgId, p);
+  return p;
+}
+/** wait (at most `ms`) until these cards' art is ready, e.g. before a gacha reveal */
+function ensureCardArt(defIds: string[], ms = 4000): Promise<void> {
+  const jobs = defIds.map(id => CARD_BY_ID.get(id)?.image).filter(Boolean).map((i: string) => loadCardImage(i));
+  return Promise.race([Promise.all(jobs).then(() => { }), new Promise<void>(r => setTimeout(r, ms))]);
+}
+/** fetch every card's art in the background after start-up, a few at a time */
+function prefetchCardArt() {
+  const ids = [...new Set(CARD_DATA.cards.map(c => c.image).filter(Boolean))] as string[];
+  let i = 0;
+  const next = () => { if (i >= ids.length) return; const id = ids[i++]; loadCardImage(id).finally(() => setTimeout(next, 30)); };
+  for (let k = 0; k < 3; k++) next();
 }
 function skillText(sk: any): string {
   if (!sk) return '無技能';

@@ -35,12 +35,15 @@ function renderRoute(soft = false) {
   else if (r === 'profile') pageProfile();
   else if (r === 'prefs') pagePrefs();
   else if (r === 'editor') pageEditor();
+  else if (r === 'team') pageTeam();
+  else if (r === 'creator') pageCreator();
+  else if (r === 'achievements') pageAchievements();
   else pageSoon(r);
   window.scrollTo(0, soft ? y : 0);
 }
 
 // ---------------- HOME ----------------
-const STAGE_SVG = `<svg class="stage" viewBox="0 0 520 300" role="img" aria-label="偶像舞台插圖">
+const STAGE_SVG = `<svg class="stage" viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="偶像舞台插圖">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d6bd6"/><stop offset=".6" stop-color="#c58ee8"/><stop offset="1" stop-color="#ffb8da"/></linearGradient>
     <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -70,7 +73,7 @@ function pageHome() {
   const recent = [...songs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
   const phases = [
     [1, '基礎架構・音樂匯入・本機/雲端存檔', 'done'], [2, '9 鍵音遊核心・判定・結算', 'done'], [3, 'YouTube 歌曲（獨立部署版）', 'done'],
-    [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'done'], [7, '自創角色・隊伍・技能', 'next'], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・效能・完善', ''],
+    [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'done'], [7, '自創角色・隊伍・技能・養成', 'done'], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・成績紀錄・效能・完善', 'done'],
   ];
   view().innerHTML = `
   <section class="hero">
@@ -418,11 +421,11 @@ async function pageProfile() {
       </div>
     </div>
     <div class="stats-grid">
-      ${[['遊玩次數', ps.plays], ['總分數', ps.scoreSum.toLocaleString()], ['Full Combo', ps.fc], ['Perfect FC', ps.pfc], ['已遊玩歌曲', ps.songsPlayed], ['收錄歌曲', songs.length], ['收藏卡片', 0], ['自創角色', 0]]
+      ${[['遊玩次數', ps.plays], ['總分數', ps.scoreSum.toLocaleString()], ['Full Combo', ps.fc], ['Perfect FC', ps.pfc], ['已遊玩歌曲', ps.songsPlayed], ['收錄歌曲', songs.length], ['收藏卡片', Auth.inventory.length], ['自創角色', Customs.list.length]]
       .map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}
     </div>
-    <p class="hint">卡片、自創角色與成就會在對應階段開放後開始累積。</p>
   </section>
+  ${profileExtrasHtml()}
   <section class="panel">
     <header class="panel-h"><h2>帳號與存檔</h2></header>
     ${Auth.configured() ? (Auth.pending ? authWaitHtml() : Auth.signedIn ? `<ul class="kv">
@@ -445,6 +448,7 @@ async function pageProfile() {
     </ul>
     <p class="hint">${isArtifact() ? 'Artifact 版使用 claude.ai 登入身分做為帳號；抽卡與卡片收藏請在獨立部署版（Vercel）登入使用。' : '帳號系統尚未設定（需要在 Vercel 設定 Supabase，見 README）。'}</p>`}
   </section>`;
+  bindProfileExtras(view());
   const ae = view().querySelector('.acct-email'); if (ae) ae.textContent = Auth.user.email || '';
   view().querySelector('[data-pw]')?.addEventListener('click', openNewPasswordSheet);
   view().querySelector('[data-logout]')?.addEventListener('click', async () => {
@@ -487,6 +491,9 @@ async function pagePrefs() {
     <header class="panel-h"><h2>LIVE 設定</h2></header>
     <div class="fld"><span>音符速度</span><div class="seg wide">${[1, 1.5, 2, 2.5, 3].map(x => `<button data-speed="${x}" class="${s.noteSpeed === x ? 'on' : ''}">${x.toFixed(1)}x</button>`).join('')}</div></div>
     ${rng('judgeOffset', '判定偏移', -200, 200, 1, v => (v > 0 ? '+' : '') + v + ' ms')}
+    <div class="row cal-row"><button class="btn ghost sm" data-cal>${icon('music')}節拍校準（自動測量判定偏移）</button></div>
+    <div class="fld"><span>打擊音效</span><div class="seg wide">${[['tap', '按下時'], ['guide', '跟著譜面'], ['off', '關閉']].map(([k, l]) => `<button data-hs="${k}" class="${(s.hitSound || 'tap') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <small class="hint">「按下時」：點擊的瞬間發聲，會受裝置音訊延遲影響（藍牙耳機特別明顯）。「跟著譜面」：每個音符準時發出節拍聲，和音樂完全同步，可用來確認譜面有沒有對到拍子（YouTube 歌曲不支援）。</small></div>
     ${rng('bgDim', '背景亮度', 0, 1, 0.05, v => Math.round((1 - v) * 100) + '%')}
     ${rng('keySize', '按鍵大小', 0.8, 1.3, 0.05, v => Math.round(v * 100) + '%')}
     <div class="fld"><span>音符樣式</span><div class="seg wide">${[['candy', '糖果'], ['star', '星星'], ['simple', '簡約']].map(([k, l]) => `<button data-style="${k}" class="${s.noteStyle === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
@@ -516,6 +523,8 @@ async function pagePrefs() {
   }));
   v.querySelectorAll<HTMLElement>('[data-speed]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteSpeed: Number(b.dataset.speed) }); v.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b)); }));
   v.querySelectorAll<HTMLElement>('[data-style]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteStyle: b.dataset.style as any }); v.querySelectorAll('[data-style]').forEach(x => x.classList.toggle('on', x === b)); }));
+  v.querySelectorAll<HTMLElement>('[data-hs]').forEach(b => b.addEventListener('click', () => { saveSettings({ hitSound: b.dataset.hs as any }); v.querySelectorAll('[data-hs]').forEach(x => x.classList.toggle('on', x === b)); }));
+  v.querySelector('[data-cal]')?.addEventListener('click', () => openCalibration(() => { if (currentRoute() === 'prefs') renderRoute(true); }));
   v.querySelectorAll<HTMLElement>('[data-kl]').forEach(b => b.addEventListener('click', () => { saveSettings({ keyLayout: b.dataset.kl as any }); v.querySelectorAll('[data-kl]').forEach(x => x.classList.toggle('on', x === b)); }));
   v.querySelectorAll<HTMLInputElement>('[data-b]').forEach(c => c.addEventListener('change', () => {
     saveSettings({ [c.dataset.b!]: c.checked } as any);
@@ -539,12 +548,78 @@ async function pagePrefs() {
 }
 
 /** synthesized tap sound effect (no external sample files) */
-function playTapSE() {
+/** the context time that is being heard right now (or at event time `perfMs`), i.e. after the device's output latency */
+function ctxHeardAt(c: AudioContext, perfMs: number): number {
+  const ts = (c as any).getOutputTimestamp ? (c as any).getOutputTimestamp() : null;
+  if (ts && ts.performanceTime > 0 && ts.contextTime > 0) return ts.contextTime + (perfMs - ts.performanceTime) / 1000;
+  return c.currentTime - ((c as any).outputLatency || c.baseLatency || 0) - (performance.now() - perfMs) / 1000;
+}
+function playTapSE(at?: number, accent = false): OscillatorNode {
   const c = getCtx(); if (c.state === 'suspended') c.resume();
-  const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  const t = at ?? c.currentTime, o = c.createOscillator(), g = c.createGain();
+  if (accent) o.detune.value = 700;
   o.type = 'triangle'; o.frequency.setValueAtTime(1320, t); o.frequency.exponentialRampToValueAtTime(660, t + 0.12);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5 * State.settings.seVol + 0.0001, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
   o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.18);
+  return o;
+}
+
+// ---------------- timing calibration: tap along with clicks, measure how late you hear & tap ----------------
+function openCalibration(onDone?: () => void) {
+  const BPM = 100, beat = 60 / BPM, LEAD = 4, COUNT = 16;
+  let c: AudioContext, start = 0, raf = 0, running = false;
+  let nodes: OscillatorNode[] = [];
+  const errs: number[] = [];
+  const close = openSheet('節拍校準', `
+    <p class="lead">會播放 ${LEAD + COUNT} 下節拍聲（前 ${LEAD} 下是預備）。請<b>跟著聽到的聲音</b>點下方的大按鈕（或按鍵盤任一鍵），不要看圓圈。</p>
+    <p class="hint">請戴上平常玩的耳機或使用平常的喇叭。藍牙耳機的延遲通常比較大，換裝置後建議重新校準。</p>
+    <div class="cal-pad" tabindex="0" role="button" aria-label="跟著節拍點擊"><span class="cal-dot"></span><b data-cal-msg>按「開始」後跟著節拍點這裡</b></div>
+    <div class="cal-res" data-res></div>
+    <div class="row"><button class="btn primary big" data-start>${icon('play')}開始</button></div>`, (root) => {
+    const pad = root.querySelector<HTMLElement>('.cal-pad')!, dot = root.querySelector<HTMLElement>('.cal-dot')!, msg = root.querySelector<HTMLElement>('[data-cal-msg]')!;
+    const res = root.querySelector<HTMLElement>('[data-res]')!, btn = root.querySelector<HTMLButtonElement>('[data-start]')!;
+    const tap = (ts: number) => {
+      if (!running) return;
+      const h = ctxHeardAt(c, ts), k = Math.round((h - start) / beat);
+      if (k < LEAD || k >= LEAD + COUNT) return;
+      const e = h - (start + k * beat);
+      if (Math.abs(e) > beat * 0.4) return;
+      errs.push(e * 1000);
+      msg.textContent = `已記錄 ${errs.length} 下`;
+      pad.classList.remove('hit'); void pad.offsetWidth; pad.classList.add('hit');
+    };
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); tap(e.timeStamp); });
+    const key = (e: KeyboardEvent) => { if (e.repeat || !running) return; e.preventDefault(); tap(e.timeStamp); };
+    document.addEventListener('keydown', key);
+    const finish = () => {
+      running = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', key);
+      btn.disabled = false; btn.innerHTML = icon('play') + '再測一次';
+      if (errs.length < 6) { res.innerHTML = `<p class="err">只記錄到 ${errs.length} 下，請再試一次並跟著每一拍點擊。</p>`; return; }
+      const sorted = [...errs].sort((a, b) => a - b), med = sorted[Math.floor(sorted.length / 2)];
+      const spread = sorted[Math.floor(sorted.length * 0.8)] - sorted[Math.floor(sorted.length * 0.2)];
+      const sugg = clamp(Math.round(med), -200, 200);
+      res.innerHTML = `<ul class="kv"><li><span>平均時間差</span><b>${sugg > 0 ? '偏慢 ' + sugg : sugg < 0 ? '偏快 ' + -sugg : '±0'} ms</b></li>
+        <li><span>穩定度</span><b>${spread < 25 ? '很穩定' : spread < 50 ? '普通' : '不太穩定，建議再測一次'}（±${Math.round(spread / 2)} ms）</b></li>
+        <li><span>目前判定偏移</span><b>${State.settings.judgeOffset > 0 ? '+' : ''}${State.settings.judgeOffset} ms</b></li></ul>
+        <button class="btn primary block" data-apply>${icon('check')}套用：判定偏移 ${sugg > 0 ? '+' : ''}${sugg} ms</button>`;
+      res.querySelector('[data-apply]')!.addEventListener('click', async () => { await saveSettings({ judgeOffset: sugg }); toast(`判定偏移已設為 ${sugg > 0 ? '+' : ''}${sugg} ms`, 'ok'); close(); onDone?.(); });
+    };
+    const anim = () => {
+      const h = ctxHeardAt(c, performance.now()), ph = (h - start) / beat;
+      const f = ph < 0 ? 0 : 1 - (ph - Math.floor(ph));
+      dot.style.transform = `scale(${0.6 + 0.6 * Math.pow(f, 3)})`; dot.style.opacity = String(0.35 + 0.65 * Math.pow(f, 3));
+      if (ph > LEAD + COUNT + 0.5) { finish(); return; }
+      raf = requestAnimationFrame(anim);
+    };
+    btn.addEventListener('click', async () => {
+      c = getCtx(); if (c.state === 'suspended') await c.resume();
+      nodes.forEach(n => { try { n.stop(); } catch { } }); errs.length = 0; res.innerHTML = '';
+      start = c.currentTime + 0.6;
+      nodes = Array.from({ length: LEAD + COUNT }, (_, i) => playTapSE(start + i * beat, i % 4 === 0));
+      running = true; btn.disabled = true; msg.textContent = '預備…（第 5 下開始點）'; pad.focus();
+      raf = requestAnimationFrame(anim);
+    });
+  });
 }
 
 // ---------------- coming-soon pages (honest status, no fake controls) ----------------

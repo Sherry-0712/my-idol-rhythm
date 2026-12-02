@@ -41,10 +41,11 @@ const ROUTES: { key: string; label: string; zh: string; icon: string; phase: num
   { key: 'music', label: 'MUSIC', zh: '歌曲管理', icon: 'music', phase: 1 },
   { key: 'gacha', label: 'GACHA', zh: '角色抽卡', icon: 'gacha', phase: 1 },
   { key: 'cards', label: 'CARDS', zh: '卡片收藏', icon: 'cards', phase: 1 },
-  { key: 'team', label: 'TEAM', zh: '隊伍編輯', icon: 'team', phase: 7 },
+  { key: 'team', label: 'TEAM', zh: '隊伍編輯', icon: 'team', phase: 1 },
+  { key: 'creator', label: 'CREATOR', zh: '自創角色', icon: 'profile', phase: 1 },
   { key: 'editor', label: 'CARD EDITOR', zh: '卡片編輯器', icon: 'editor', phase: 1 },
   { key: 'profile', label: 'PROFILE', zh: '玩家資料', icon: 'profile', phase: 1 },
-  { key: 'achievements', label: 'ACHIEVEMENTS', zh: '成就', icon: 'trophy', phase: 9 },
+  { key: 'achievements', label: 'ACHIEVEMENTS', zh: '成就', icon: 'trophy', phase: 1 },
   { key: 'prefs', label: 'SETTINGS', zh: '設定', icon: 'gear', phase: 1 },
 ];
 const TABBAR = ['home', 'live', 'music', 'cards'];

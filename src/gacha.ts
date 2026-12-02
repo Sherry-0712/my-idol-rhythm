@@ -21,7 +21,7 @@ function pageGacha() {
   }
   if (Auth.pending) { view().innerHTML = banner + authWaitHtml(); bindGachaCommon(); return; }
   if (!Auth.signedIn) {
-    view().innerHTML = banner + `<section class="panel g-cta"><h2>登入就送 9 次免費招募</h2><p class="hint">新玩家還有 50 星晶與 9 張偶像卡。抽卡結果由伺服器產生並保存在你的帳號。</p>
+    view().innerHTML = banner + `<section class="panel g-cta"><h2>登入就送 9 次免費招募</h2><p class="hint">新玩家還有 50 星晶與 9 位同學的 N 卡。抽卡結果由伺服器產生並保存在你的帳號。</p>
       <div class="row"><a class="btn primary big" href="#login">${icon('profile')}登入／註冊</a>${ratesBtn}</div></section>`;
     bindGachaCommon(); return;
   }
@@ -50,7 +50,7 @@ function openRates() {
   openSheet('招募機率', `<table class="rates"><thead><tr><th>稀有度</th><th class="num">出現率</th><th class="num">卡片數</th><th class="num">每張機率</th></tr></thead><tbody>${rows}</tbody></table>
     <ul class="ticks">
       <li>${icon('star')}十連招募的第 10 張如果前 9 張都是 R，會升級為 SR（保證至少一張 SR 以上）。</li>
-      <li>${icon('star')}同稀有度內每張卡片機率相同；N 卡不在卡池中（新玩家每位偶像各贈送一張）。</li>
+      <li>${icon('star')}同稀有度內每張卡片機率相同；N 卡（9 位同學）不在卡池中，新玩家每位各贈送一張。</li>
       <li>${icon('star')}結果由伺服器以加密等級亂數產生並直接寫入帳號，網頁無法改變結果。</li>
       <li>${icon('star')}免費招募券會優先使用；單抽 25 星晶，十連 250 星晶。只使用遊戲內虛擬貨幣，不涉及真實金錢。</li>
       <li>${icon('star')}重複取得的卡片會保留在收藏中，之後可用於技能升級。</li>
@@ -78,6 +78,7 @@ async function doPull(count: number) {
   document.body.appendChild(ov);
   try {
     const res = await Auth.pull(count);
+    await ensureCardArt(res.results.map((r: any) => r.card_def_id));
     showPullResults(ov, res.results, count);
   } catch (e: any) {
     ov.innerHTML = `<div class="g-stage"><div class="live-card"><h2>招募失敗</h2><p class="sub"></p><button class="btn primary big block" data-x>關閉</button></div></div>`;
@@ -135,11 +136,11 @@ function pageCards() {
   view().innerHTML = `
   <header class="page-h"><div><p class="kicker">${icon('cards')} CARDS</p><h1>卡片收藏</h1></div>
     <div class="seg"><button data-tab="mine" class="${cardsUI.tab === 'mine' ? 'on' : ''}" ${mineAvail ? '' : 'disabled'}>我的卡片 ${mineAvail ? Auth.inventory.length : ''}</button><button data-tab="catalog" class="${cardsUI.tab === 'catalog' ? 'on' : ''}">圖鑑 ${ownedDefs.size}/${CARD_DATA.cards.length}</button></div></header>
-  ${!mineAvail ? `<div class="notice">${icon('profile')}<div><b>${Auth.configured() ? '登入後即可收集卡片' : '卡片收藏需要帳號'}</b><p>${Auth.configured() ? '新玩家會獲得 9 張偶像卡與 9 次免費招募。' : '抽卡與卡片收藏需要在獨立部署版（Vercel）登入。下方可以先瀏覽全部偶像與卡片。'}</p></div>${Auth.configured() ? `<a class="btn primary" href="#login">登入</a>` : ''}</div>` : ''}
+  ${!mineAvail ? `<div class="notice">${icon('profile')}<div><b>${Auth.configured() ? '登入後即可收集卡片' : '卡片收藏需要帳號'}</b><p>${Auth.configured() ? '新玩家會獲得 9 位同學的 N 卡與 9 次免費招募。' : '抽卡與卡片收藏需要在獨立部署版（Vercel）登入。下方可以先瀏覽全部偶像與卡片。'}</p></div>${Auth.configured() ? `<a class="btn primary" href="#login">登入</a>` : ''}</div>` : ''}
   <div class="toolbar">
     ${seg('rar', ['ALL', ...RARITIES], cardsUI.rarity)}
     ${seg('attr', ['ALL', 'smile', 'pure', 'cool'], cardsUI.attr)}
-    <select class="sel" data-chara aria-label="角色"><option value="ALL">所有偶像</option>${CARD_DATA.characters.map(c => `<option value="${c.id}" ${cardsUI.chara === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+    <select class="sel" data-chara aria-label="角色"><option value="ALL">所有角色</option>${[['idol', '偶像'], ['classmate', '同學'], ['custom', '自創角色']].map(([g, gl]) => { const cs = CARD_DATA.characters.filter(c => (c.group || 'idol') === g); return cs.length ? `<optgroup label="${gl}">${cs.map(c => `<option value="${esc(c.id)}" ${cardsUI.chara === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select>
     ${cardsUI.tab === 'mine' ? `<select class="sel" data-sort aria-label="排序"><option value="new" ${cardsUI.sort === 'new' ? 'selected' : ''}>取得時間</option><option value="rarity" ${cardsUI.sort === 'rarity' ? 'selected' : ''}>稀有度</option><option value="chara" ${cardsUI.sort === 'chara' ? 'selected' : ''}>偶像</option></select>
     <button class="chip ${cardsUI.fav ? 'on' : ''}" data-fav aria-pressed="${cardsUI.fav}">${icon('heart')}收藏</button>` : ''}
   </div>
@@ -175,7 +176,8 @@ function openCardDetail(invId: string | null, defId: string | null) {
   if (!d) return;
   const ch = CHAR_BY_ID.get(d.characterId);
   const copies = Auth.inventory.filter(i => i.card_def_id === d.id).length;
-  const max = Math.max(d.smile, d.pure, d.cool);
+  const st = inv ? cardStats(d, inv) : { smile: d.smile, pure: d.pure, cool: d.cool };
+  const max = Math.max(st.smile, st.pure, st.cool);
   const bar = (k: string, v: number) => `<li><span class="sa a-${k}">${ATTR_LABEL[k]}</span><span class="sbar"><span style="width:${v / max * 100}%"></span></span><b>${v}</b></li>`;
   openSheet(`${d.rarity}・${d.title}`, `
     <div class="cd">
@@ -183,19 +185,21 @@ function openCardDetail(invId: string | null, defId: string | null) {
       <div class="cd-info">
         <div class="row"><b class="rb r-${d.rarity}">${d.rarity}</b><span class="sa a-${d.attribute}">${ATTR_LABEL[d.attribute]}</span>${copies > 1 ? `<span class="tag">持有 ${copies} 張</span>` : ''}</div>
         <h3 class="cd-name"></h3><p class="hint cd-kana"></p><p class="cd-intro"></p>
-        <ul class="stats">${bar('smile', d.smile)}${bar('pure', d.pure)}${bar('cool', d.cool)}</ul>
+        <ul class="stats">${bar('smile', st.smile)}${bar('pure', st.pure)}${bar('cool', st.cool)}</ul>
+        ${inv ? growthHtml(inv, d) : ''}
         <ul class="kv">
-          <li><span>等級</span><b>${inv ? `Lv.${inv.level}` : '—'} / ${d.maxLevel}</b></li>
+          ${inv ? '' : `<li><span>等級上限</span><b>${d.maxLevel}（覺醒後 ${d.maxLevel + 10}）</b></li>`}
           <li><span>技能</span><b>${d.skill ? esc(d.skill.name) : '無'}</b></li>
-          ${d.skill ? `<li class="wrap"><span></span><b class="small">${esc(skillText(d.skill))}</b></li>` : ''}
+          ${d.skill && !inv ? `<li class="wrap"><span></span><b class="small">${esc(skillText(d.skill))}</b></li>` : ''}
           <li><span>隊長技能</span><b>${esc(leaderText(d.leader))}</b></li>
-          ${inv ? `<li><span>取得時間</span><b>${new Date(inv.obtained_at).toLocaleString('zh-TW', { hour12: false })}</b></li><li><span>取得方式</span><b>${inv.obtained_via === 'starter' ? '新玩家贈送' : '招募'}</b></li>` : `<li><span>狀態</span><b>${copies ? '已取得' : '尚未取得'}</b></li>`}
+          ${inv ? `<li><span>取得時間</span><b>${new Date(inv.obtained_at).toLocaleString('zh-TW', { hour12: false })}</b></li><li><span>取得方式</span><b>${inv.obtained_via === 'starter' ? '新玩家贈送' : inv.obtained_via === 'custom' ? '自創角色' : '招募'}</b></li>` : `<li><span>狀態</span><b>${copies ? '已取得' : '尚未取得'}</b></li>`}
         </ul>
         <div class="row">${inv ? `<button class="btn ghost ${inv.favorite ? 'on' : ''}" data-fv>${icon('heart')}${inv.favorite ? '已收藏' : '加入收藏'}</button>` : ''}${d.full && copies && !isArtifact() ? `<button class="btn ghost" data-full>${icon('cards')}完整插圖</button>` : ''}${copies ? `<button class="btn ghost" data-skin>${icon('editor')}編輯卡面</button>` : ''}${copies && Skins[d.id] && Skins[d.id].designId ? `<button class="btn ghost" data-unskin>恢復預設卡面</button>` : ''}</div>
-        <p class="hint">升級、覺醒與技能升級會在 PHASE 7 開放。按「編輯卡面」可以自由設計這張卡的外觀，不影響能力與技能。</p>
+        <p class="hint">按「編輯卡面」可以自由設計這張卡的外觀，不影響能力與技能。</p>
       </div>
     </div>`, (root) => {
     (root.querySelector('.cd-name') as HTMLElement).textContent = ch ? ch.name : '';
+    if (inv) bindGrowth(root, inv, d, () => { sheetClose?.(); setTimeout(() => { const again = Auth.inventory.find(i => i.id === inv.id); openCardDetail(again ? again.id : null, d.id); if (currentRoute() === 'cards') pageCards(); }, 50); });
     (root.querySelector('.cd-kana') as HTMLElement).textContent = ch ? ch.kana : '';
     (root.querySelector('.cd-intro') as HTMLElement).textContent = ch ? ch.intro : '';
     root.querySelector('[data-full]')?.addEventListener('click', () => openFullArt(d.full, d.title));

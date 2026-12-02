@@ -29,7 +29,8 @@ const Auth = {
   status: 'off' as 'off' | 'loading' | 'guest' | 'signed_in' | 'error',
   error: '',
   profile: null as any,          // server-side player_profiles row (gems, free pulls…)
-  inventory: [] as any[],        // owned cards
+  inventory: [] as any[],
+  econReady: null as Promise<void> | null,   // resolves once cards and teams are loaded after sign-in        // owned cards
   configured(): boolean { return !isArtifact() && !!(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey); },
   get signedIn(): boolean { return this.status === 'signed_in'; },
   /** session restore still in progress (page just loaded) — don't show the guest UI yet */
@@ -83,12 +84,17 @@ const Auth = {
 
   async becomeSignedIn(user: any, recovery = false) {
     const first = !this.user;
+    let econDone: () => void = () => { };
+    this.econReady = new Promise<void>(r => econDone = r);       // pages that need cards wait for this
     this.user = user; this.status = 'signed_in';
     this.cleanTokenHash();
     Cloud.be = supabaseBackend(this.sb, user.id);
     State.account = { id: user.id, name: user.email || '' };
     State.emit();
     try { await this.refreshEconomy(); } catch (e) { console.warn(e); }
+    try { await Teams.load(); } catch (e) { console.warn('teams', e); }
+    try { await Ach.loadServer(); } catch (e) { console.warn('achievements', e); }
+    econDone();
     State.emit();
     Sync.full();
     if (first) this.claimDaily();
@@ -97,6 +103,7 @@ const Auth = {
 
   async refreshEconomy() {
     if (!this.sb || !this.user) return;
+    try { await Customs.load(); } catch (e) { console.warn('custom idols', e); }
     const p = await this.sb.from('player_profiles').select('*').eq('player_id', this.user.id).maybeSingle();
     if (p.error) throw p.error;
     this.profile = p.data;
@@ -107,6 +114,7 @@ const Auth = {
       inv.push(...(r.data || []));
       if (!r.data || r.data.length < 1000) break;
     }
+    for (const it of inv) if (it.custom_character_id) it.card_def_id = 'custom:' + it.custom_character_id;   // local view only
     this.inventory = inv;
     await Local.put('kv', { uid: this.user.id, profile: this.profile, inventory: inv, at: Date.now() }, 'econ');
     State.emit();
@@ -114,6 +122,7 @@ const Auth = {
   async loadCache() {          // offline: show the last known collection
     const c = await Local.get<any>('kv', 'econ');
     if (c) { this.profile = c.profile; this.inventory = c.inventory || []; }
+    await Customs.loadCache(); await Teams.loadCache();
   },
 
   async signUp(email: string, password: string): Promise<{ confirm: boolean }> {
@@ -168,6 +177,21 @@ const Auth = {
     State.emit();
     return r.data;
   },
+  /** LIVE finished: 星晶 + EXP / bond for the team's cards, decided by the server */
+  async finishLive(durationMs: number, teamId: string | null): Promise<any> {
+    const r = await this.sb.rpc('finish_live', { p_duration_ms: Math.round(durationMs), p_team: teamId });
+    if (r.error) throw new Error(authErr(r.error));
+    if (this.profile && r.data) this.profile.gems = r.data.gems;
+    try { await this.refreshEconomy(); } catch { }
+    State.emit();
+    return r.data;
+  },
+  async upgradeCard(kind: 'awaken' | 'skill', target: string, material: string): Promise<any> {
+    const r = await this.sb.rpc('card_upgrade', { p_kind: kind, p_target: target, p_material: material });
+    if (r.error) throw new Error(authErr(r.error));
+    await this.refreshEconomy(); await Teams.load(); State.emit();
+    return r.data;
+  },
   async setFavorite(id: string, fav: boolean) {
     const r = await this.sb.from('player_inventory').update({ favorite: fav }).eq('id', id);
     if (r.error) throw new Error(authErr(r.error));
@@ -200,13 +224,13 @@ function pageLogin() {
   const tab = (k: string, l: string) => `<button data-mode="${k}" class="${loginMode === k ? 'on' : ''}">${l}</button>`;
   view().innerHTML = `
   <section class="auth-card">
-    <div class="auth-hero">${isArtifact() ? '' : `<img class="auth-art" src="img/full/banner_icecream.webp" alt="" onerror="this.remove()">`}<span class="logo-star">${icon('star')}</span><h1>MY IDOL RHYTHM</h1><p>登入後可以抽卡收集偶像，並在手機、平板、電腦間同步存檔。</p></div>
+    <div class="auth-hero">${isArtifact() ? '' : authArt()}<span class="logo-star">${icon('star')}</span><h1>MY IDOL RHYTHM</h1><p>登入後可以抽卡收集偶像，並在手機、平板、電腦間同步存檔。</p></div>
     <div class="seg wide">${tab('login', '登入')}${tab('register', '註冊')}${tab('reset', '忘記密碼')}</div>
     <form class="form" data-form novalidate>
       <label class="fld"><span>電子郵件</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label>
       ${loginMode !== 'reset' ? `<label class="fld"><span>密碼</span><input type="password" name="password" autocomplete="${loginMode === 'register' ? 'new-password' : 'current-password'}" minlength="6" required></label>` : ''}
       ${loginMode === 'register' ? `<label class="fld"><span>再輸入一次密碼</span><input type="password" name="password2" autocomplete="new-password" minlength="6" required></label>
-        <p class="hint">註冊後會寄出驗證信，點擊信中的連結即完成註冊。新玩家可獲得 <b>50 星晶</b>、<b>9 次免費招募</b> 與 9 張偶像卡。</p>` : ''}
+        <p class="hint">註冊後會寄出驗證信，點擊信中的連結即完成註冊。新玩家可獲得 <b>50 星晶</b>、<b>9 次免費招募</b> 與 9 位同學的 N 卡。</p>` : ''}
       ${loginMode === 'reset' ? `<p class="hint">輸入註冊的電子郵件，我們會寄送重設密碼的連結。</p>` : ''}
       <div class="err" hidden></div><div class="okbox" hidden></div>
       <button class="btn primary block big" type="submit">${loginMode === 'login' ? '登入' : loginMode === 'register' ? '註冊' : '寄送重設連結'}</button>
@@ -255,4 +279,14 @@ function openNewPasswordSheet() {
       try { await Auth.updatePassword(p1); toast('密碼已更新', 'ok'); close(); } catch (er: any) { err.hidden = false; err.textContent = er.message; }
     });
   });
+}
+
+/** login page art: a random UR illustration on every visit */
+const AUTH_ART_SKIP = new Set<string>();              // cards to leave out of the login art
+function authArt(): string {
+  const urs = CARD_DATA.cards.filter(c => c.rarity === 'UR' && c.full && !AUTH_ART_SKIP.has(c.id));
+  if (!urs.length) return '';
+  const c = urs[Math.floor(Math.random() * urs.length)];
+  const ch = CHAR_BY_ID.get(c.characterId);
+  return `<figure class="auth-art"><img src="${esc(c.full)}" alt="${esc(ch ? ch.name : '')}" onerror="this.parentNode.remove()"><figcaption>${esc(ch ? ch.name : '')}・${esc(c.title)}</figcaption></figure>`;
 }

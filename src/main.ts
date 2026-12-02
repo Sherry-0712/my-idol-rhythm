@@ -4,9 +4,11 @@
   await Local.init();
   await loadLocalState();
   await loadDesignsLocal();
+  await Ach.loadLocal();
   Player.init();
   renderTopbar();
   renderRoute();
+  setTimeout(prefetchCardArt, 800);           // card art loads in the background and stays cached offline
   if (!Local.persistent) toast('瀏覽器封鎖了 IndexedDB，本次資料只會暫存在記憶體中', 'err');
 
   window.addEventListener('hashchange', () => { sheetClose?.(); renderRoute(); });
@@ -14,13 +16,14 @@
   let lastSig = '';
   State.on(() => {
     renderTopbar();
+    scheduleAchCheck();
     const sig = State.visibleSongs().map(s => s.id + s.updatedAt + (s.audioAsset || '') + (s.audioLocal ? 1 : 0)).join('|') + '#' + State.plays.size + '#' + State.profile.metaAt + '#' + Auth.status + '#' + (Auth.user ? Auth.user.id : '') + '#' + (Auth.profile ? Auth.profile.gems + '/' + Auth.profile.free_pulls : '-') + '#' + Auth.inventory.length;
     if (sig !== lastSig) {
       lastSig = sig;
       const r = currentRoute();
       const busy = !!document.querySelector('.sheet-wrap') || document.body.classList.contains('in-live') || (document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName));
       if (r === 'music') renderSongList();
-      else if (!busy && (r === 'home' || r === 'live' || r === 'profile' || r === 'gacha' || r === 'cards' || r === 'login')) renderRoute(true);
+      else if (!busy && (r === 'home' || r === 'live' || r === 'profile' || r === 'gacha' || r === 'cards' || r === 'login' || r === 'team' || r === 'creator' || r === 'achievements')) renderRoute(true);
     }
   });
 

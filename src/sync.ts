@@ -154,6 +154,7 @@ const Sync = {
       else if (id.startsWith('ana-')) { await mergeChartDoc(id.slice(4), data, 'analysis'); seenCharts.add('ana|' + id.slice(4)); }
       else if (id.startsWith('design-')) { seen.add('design|' + id.slice(7)); await mergeDesign(id.slice(7), data); }
       else if (id === 'skins') await mergeSkins(data);
+      else if (id === 'achievements') await mergeAchievements(data);
       else if (id.startsWith('play-')) { seenPlays.add(id.slice(5)); if (!State.plays.has(id.slice(5))) { State.plays.set(id.slice(5), data); await Local.put('plays', data); } }
     }
     for (const s of State.songs.values()) if (!seen.has(s.id)) await this.enqueue('song:' + s.id);
@@ -162,6 +163,7 @@ const Sync = {
     for (const id of State.analyses.keys()) if (!seenCharts.has('ana|' + id)) await this.enqueue('ana:' + id);
     for (const id of Designs.keys()) if (!seen.has('design|' + id)) await this.enqueue('design:' + id);
     if (!docs.some(d => d.id === 'skins') && Object.keys(Skins).length) await this.enqueue('skins');
+    if (!docs.some(d => d.id === 'achievements') && Object.keys(Ach.local).length) await this.enqueue('achievements');
     if (!docs.some(d => d.id === 'profile')) await this.enqueue('profile');
     if (!docs.some(d => d.id === 'settings')) await this.enqueue('settings');
     State.emit();
@@ -216,6 +218,7 @@ async function pushOne(key: string) {
   }
   if (key.startsWith('design:')) { await pushDesign(key.slice(7)); return; }
   if (key === 'skins') { await Cloud.setDoc('skins', { map: Skins }); return; }
+  if (key === 'achievements') { await Cloud.setDoc('achievements', { map: Ach.local }); return; }
   if (key.startsWith('play:')) {
     const r = State.plays.get(key.slice(5));
     if (r) await Cloud.setDoc('play-' + r.id, r);

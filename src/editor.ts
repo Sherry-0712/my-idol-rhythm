@@ -11,7 +11,7 @@ interface DLayer {
   x: number; y: number; w: number; h: number; rot: number; opacity: number;
   fill?: { mode: 'solid' | 'linear' | 'radial'; c1: string; c2: string; angle: number };
   src?: { kind: 'upload'; id: string } | { kind: 'card'; defId: string };
-  crop?: { l: number; t: number; r: number; b: number }; flipX?: boolean;
+  crop?: { l: number; t: number; r: number; b: number }; flipX?: boolean; fit?: 'cover';
   shape?: string; color?: string; color2?: string; attr?: string;
   text?: string; bind?: '' | 'name' | 'title' | 'rarity'; font?: string; size?: number; weight?: number;
   stroke?: { color: string; width: number }; shadow?: { color: string; blur: number }; align?: 'left' | 'center' | 'right'; spacing?: number;
@@ -133,8 +133,7 @@ function loadImg(url: string): Promise<HTMLImageElement> {
 }
 function cardArtUrl(defId: string): string {
   const def = CARD_BY_ID.get(defId); if (!def) return '';
-  const imgs = (CARD_DATA as any).images || {};
-  if (def.image && imgs[def.image]) return imgs[def.image];
+  if (def.image && CardImgData.has(def.image)) return CardImgData.get(def.image)!;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardSvg(def, true));
 }
 async function uploadBlob(d: Design, id: string): Promise<Blob | null> {
@@ -153,7 +152,7 @@ async function ensureImages(d: Design): Promise<void> {
     const src = l.src;
     jobs.push((async () => {
       try {
-        if (src.kind === 'card') EdImg.set(k, await loadImg(cardArtUrl(src.defId)));
+        if (src.kind === 'card') EdImg.set(k, await loadImg(await cardArtSrc(src.defId)));
         else { const b = await uploadBlob(d, src.id); if (b) EdImg.set(k, await loadImg(URL.createObjectURL(b))); }
       } catch (e) { console.warn(e); }
     })());
@@ -278,7 +277,8 @@ function drawDesign(ctx: CanvasRenderingContext2D, d: Design, def: any) {
       const img = EdImg.get(srcKey(l.src));
       if (img) {
         const c = l.crop || { l: 0, t: 0, r: 0, b: 0 }, nw = img.naturalWidth, nh = img.naturalHeight;
-        const sx = nw * c.l, sy = nh * c.t, sw = Math.max(1, nw * (1 - c.l - c.r)), sh = Math.max(1, nh * (1 - c.t - c.b));
+        let sx = nw * c.l, sy = nh * c.t, sw = Math.max(1, nw * (1 - c.l - c.r)), sh = Math.max(1, nh * (1 - c.t - c.b));
+        if (l.fit === 'cover') { const ar = l.w / l.h; if (sw / sh > ar) { const nsw = sh * ar; sx += (sw - nsw) / 2; sw = nsw; } else { const nsh = sw / ar; sy += (sh - nsh) / 2; sh = nsh; } }
         if (l.flipX) ctx.scale(-1, 1);
         ctx.drawImage(img, sx, sy, sw, sh, -l.w / 2, -l.h / 2, l.w, l.h);
       } else { ctx.fillStyle = '#e9e3f3'; ctx.fillRect(-l.w / 2, -l.h / 2, l.w, l.h); ctx.fillStyle = '#9a8fb3'; ctx.font = '600 22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('圖片載入中…', 0, 8); }

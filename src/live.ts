@@ -24,9 +24,10 @@ function judgeIndex(absErr: number) { for (let i = 0; i < 4; i++) if (absErr <= 
 
 interface PlayRecord {
   id: string; songId: string; songTitle: string; difficulty: Difficulty; origin: ChartOrigin; chartVersion: number;
-  score: number; rank: string; maxCombo: number; accuracy: number; counts: number[]; total: number;
+  score: number; baseScore?: number; rank: string; maxCombo: number; accuracy: number; counts: number[]; total: number;
   fc: boolean; pfc: boolean; failed: boolean; durationMs: number; avgErrMs: number | null; exp: number;
   noteSpeed: number; playedAt: number;
+  team?: { name: string; attr: string; bonus: number; skillPts: number; healed: number; rescued: number; skills: { name: string; n: number }[] } | null;
 }
 
 const decodedCache = new Map<string, AudioBuffer>();
@@ -46,7 +47,9 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   const got = opts.chart ? { chart: opts.chart } : getChart(song, diff);
   if (!got) { toast('這個難度還沒有譜面', 'err'); return; }
   const chart = got.chart, practice = !!opts.practice;
-  const notes = chart.notes;
+  // per-song nudge (Song.chartShiftMs): moves every note, for a chart that sits slightly off the beat
+  const shift = (song.chartShiftMs || 0) / 1000;
+  const notes = shift ? chart.notes.map(n => ({ ...n, time: n.time + shift, endTime: n.endTime + shift })) : chart.notes;
   const N = notes.length;
   if (!N) { toast('這個難度沒有音符，請確認 BPM 與歌曲長度', 'err'); return; }
   Player.stop();
@@ -80,6 +83,12 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   let maxSum = 0; for (let i = 1; i <= total; i++) maxSum += comboMult(i);
   const base = 1_000_000 / maxSum;
   let combo = 0, maxCombo = 0, score = 0, life = LIFE_MAX, judged = 0, errSum = 0, errN = 0, firstOpen = 0;
+  // team & skills (PHASE 7): `score` is the accuracy score (1,000,000 max, decides the rank);
+  // `tscore` is the LIVE score shown to the player: accuracy score × team bonus + skill points
+  const tctx = liveTeamContext(song);
+  const tmult = tctx ? tctx.power.mult : 1;
+  let tscore = 0, skillPts = 0, judgeBoostUntil = -1, comboBoostUntil = -1, comboBoostVal = 0, healed = 0, rescued = 0;
+  const fireCount = new Map<number, number>();
   const laneHold = new Array(9).fill(-1);
   const lanePress = new Array(9).fill(0);
   const pointerLane = new Map<number, number>();
@@ -128,11 +137,7 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   const songTime = (perfMs: number): number => {
     if (!running || paused) return frozenT;
     if (isYt) return ytClock!.now(perfMs) - State.settings.judgeOffset / 1000;
-    const ts = (ctx as any).getOutputTimestamp ? (ctx as any).getOutputTimestamp() : null;
-    let heard: number;
-    if (ts && ts.performanceTime > 0 && ts.contextTime > 0) heard = ts.contextTime + (perfMs - ts.performanceTime) / 1000;
-    else heard = ctx.currentTime - ((ctx as any).outputLatency || ctx.baseLatency || 0);
-    return heard - startCtx - State.settings.judgeOffset / 1000;
+    return ctxHeardAt(ctx, perfMs) - startCtx - State.settings.judgeOffset / 1000;
   };
 
   // ---- geometry: elliptical arc so the 9 buttons use the whole screen in any aspect ratio ----
@@ -239,16 +244,39 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
 
   // ---- judgement ----
   const applyJudge = (j: number, lane: number, err: number | null, t: number) => {
+    if (j === 1 && t < judgeBoostUntil) { j = 0; rescued++; }          // JUDGEMENT skill: GREAT counts as PERFECT
     counts[j]++; judged++;
     if (j <= 1) { combo++; maxCombo = Math.max(maxCombo, combo); } else combo = 0;
-    score += base * JMULT[j] * comboMult(Math.max(combo, 1));
+    const pts = base * JMULT[j] * comboMult(Math.max(combo, 1));
+    score += pts;
+    tscore += pts * tmult * (t < comboBoostUntil ? 1 + comboBoostVal : 1);
     life = Math.max(0, life - LIFE_LOSS[j]);
+    if (tctx) for (const s of tctx.skills) if (s.sk.trigger === 'notes' && judged >= s.next) { s.next += s.sk.every; trySkill(s, t); }
     if (err != null && j < 4) { errSum += err; errN++; }
     fx.push({ kind: 'judge', j, lane, at: t });
     if (j < 4) fx.push({ kind: 'burst', j, lane, at: t });
     if (fx.length > 40) fx.splice(0, fx.length - 40);
     if (life <= 0 && !failed) { failed = true; finish(); }
   };
+  function trySkill(s: LiveSkill, t: number) {
+    if (Math.random() >= skillChance(s.sk, s.sl)) return;
+    const p = skillPower(s.sl);
+    let line = '';
+    if (s.sk.type === 'score_up') { const v = Math.round(s.sk.value * p); tscore += v; skillPts += v; line = `SCORE +${v}`; }
+    else if (s.sk.type === 'heal') { const v = Math.round(s.sk.value * p * 10) / 10; const before = life; life = Math.min(LIFE_MAX, life + v); healed += life - before; line = `LIFE +${v}`; }
+    else if (s.sk.type === 'judgement') { const d = s.sk.duration * p; judgeBoostUntil = Math.max(judgeBoostUntil, t + d); line = `判定強化 ${d.toFixed(1)}s`; }
+    else if (s.sk.type === 'combo') { const d = s.sk.duration * p; comboBoostUntil = Math.max(comboBoostUntil, t + d); comboBoostVal = s.sk.value; line = `分數 +${Math.round(s.sk.value * 100)}% ${d.toFixed(1)}s`; }
+    s.fired++; fireCount.set(s.slot, s.fired);
+    skillPop(s, line);
+  }
+  let popN = 0;
+  function skillPop(s: LiveSkill, line: string) {
+    const el = document.createElement('div'); el.className = 'skill-pop';
+    el.style.setProperty('--i', String(popN++ % 3));
+    el.innerHTML = `<img src="${cardFace(s.def.id)}" alt=""><div><b></b><small></small></div>`;
+    el.querySelector('b')!.textContent = s.sk.name; el.querySelector('small')!.textContent = line;
+    root.appendChild(el); setTimeout(() => el.remove(), 1500);
+  }
   const press = (lane: number, t: number, feedback = true) => {
     let best = -1, bestAbs = 9;
     for (let i = firstOpen; i < N && notes[i].time <= t + WIN[3]; i++) {
@@ -262,7 +290,7 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     applyJudge(j, lane, err, t);
     if (notes[best].type === 'hold') laneHold[lane] = best;
     if (feedback) {
-      playTapSE();
+      if ((State.settings.hitSound || 'tap') === 'tap') playTapSE();
       if (State.settings.vibrate) try { navigator.vibrate?.(12); } catch { }
     }
   };
@@ -289,6 +317,15 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
       }
       lastT = t;
     }
+    // guide ticks: a tick on every note, scheduled on the audio clock so it is mixed exactly with the music
+    if (guide && src && !paused) {
+      while (guideNext < N && notes[guideNext].time < t + 0.35) {
+        const n = notes[guideNext++], when = startCtx + n.time;
+        if (when > ctx.currentTime + 0.003) guideNodes.push(playTapSE(when, n.type === 'double' || n.type === 'multi'));
+      }
+      if (guideNodes.length > 64) guideNodes.splice(0, guideNodes.length - 32);
+    }
+    if (tctx && !paused) for (const s of tctx.skills) if (s.sk.trigger === 'seconds' && t >= s.next) { s.next += s.sk.every; trySkill(s, t); }
     if (autoplay) for (let i = firstOpen; i < N && notes[i].time <= t; i++) if (headJ[i] === -1) press(notes[i].lane, notes[i].time + ((window as any).__MIR_AUTO_ERR || 0), false);
     for (let i = firstOpen; i < N && notes[i].time < t - WIN[3]; i++) {
       if (headJ[i] === -1) {
@@ -345,7 +382,11 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   root.querySelector('.live-pause')!.addEventListener('click', () => { if (!ended) pause(); });
 
   // ---- audio control ----
+  const guide = (State.settings.hitSound === 'guide') && !isYt;
+  let guideNext = 0; const guideNodes: OscillatorNode[] = [];
+  const stopGuide = () => { guideNodes.forEach(o => { try { o.stop(); } catch { } }); guideNodes.length = 0; };
   const startAudio = (fromSongTime: number) => {
+    stopGuide(); guideNext = 0; while (guideNext < N && notes[guideNext].time < fromSongTime) guideNext++;
     gain = ctx.createGain(); gain.gain.value = State.settings.musicVol; gain.connect(ctx.destination);
     src = ctx.createBufferSource(); src.buffer = buffer; src.connect(gain);
     const lead = fromSongTime < 0 ? -fromSongTime : 0;
@@ -374,6 +415,7 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     }, 700);
   };
   const stopAudio = () => {
+    stopGuide();
     if (isYt) { try { yt?.pauseVideo(); } catch { } return; }
     try { if (src) { gain.gain.setTargetAtTime(0, ctx.currentTime, 0.15); const s2 = src; setTimeout(() => { try { s2.stop(); } catch { } }, 600); } } catch { }
     src = null;
@@ -415,14 +457,16 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     const pfc = fc && counts[0] === total;
     const rec: PlayRecord = {
       id: uid(), songId: song.id, songTitle: song.title, difficulty: diff, origin: chart.origin, chartVersion: chart.chartVersion,
-      score: Math.round(score), rank: rankOf(score), maxCombo, accuracy: Math.round(acc * 10000) / 100, counts: [...counts], total,
+      score: Math.round(tscore), baseScore: Math.round(score), rank: rankOf(score), maxCombo, accuracy: Math.round(acc * 10000) / 100, counts: [...counts], total,
       fc, pfc, failed, durationMs: Math.round(Math.max(0, t) * 1000), avgErrMs: errN >= 10 ? Math.round(errSum / errN * 1000) : null,
       exp: failed ? Math.round(EXP_BY_DIFF[diff] / 2) : EXP_BY_DIFF[diff], noteSpeed: st.noteSpeed, playedAt: Date.now(),
+      team: tctx ? { name: tctx.team.name, attr: song.attribute || 'smile', bonus: Math.round((tmult - 1) * 1000) / 10, skillPts, healed: Math.round(healed), rescued,
+        skills: tctx.skills.filter(s => s.fired).map(s => ({ name: s.sk.name, n: s.fired })) } : null,
     };
     const prevBest = bestFor(song.id, diff);
     const before = progress();
     if (practice) rec.exp = 0; else await savePlay(rec);     // practice runs leave no record and give no EXP
-    rewardP = !practice && !failed && Auth.signedIn ? Auth.claimLive(rec.durationMs).catch(e => ({ granted: false, reason: 'error', message: e.message })) : null;
+    rewardP = !practice && !failed && Auth.signedIn ? Auth.finishLive(rec.durationMs, tctx ? tctx.team.id : null).catch(e => ({ granted: false, reason: 'error', message: e.message })) : null;
     const after = progress();
     setTimeout(() => showResult(rec, prevBest, before, after), failed ? 900 : 500);
   }
@@ -439,23 +483,31 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
         <div><small>SCORE</small><b class="res-score">${rec.score.toLocaleString()}</b>${newRec ? `<em class="newrec">NEW RECORD</em>` : prev ? `<small>最高 ${prev.score.toLocaleString()}</small>` : ''}</div></div>
       <ul class="res-j">${JNAME.map((n, i) => `<li><span style="color:${JCOLOR[i]}">${n}</span><b>${rec.counts[i]}</b></li>`).join('')}</ul>
       <ul class="kv dark">
+        ${rec.team ? `<li><span>隊伍</span><b data-tname></b></li>
+        <li><span>準確分數</span><b>${(rec.baseScore || 0).toLocaleString()}</b></li>
+        <li><span>隊伍加成（${ATTR_ZH[rec.team.attr]}）</span><b>+${rec.team.bonus}%</b></li>
+        <li class="wrap"><span>技能發動</span><b class="small">${rec.team.skills.length ? rec.team.skills.map(s => `${esc(s.name)} ×${s.n}`).join('、') : '沒有發動'}${rec.team.skillPts ? `（加分 ${rec.team.skillPts.toLocaleString()}）` : ''}${rec.team.healed ? `（回復 ${rec.team.healed}）` : ''}${rec.team.rescued ? `（判定強化 ${rec.team.rescued} 次）` : ''}</b></li>` : ''}
         <li><span>MAX COMBO</span><b>${rec.maxCombo} / ${rec.total}</b></li>
         <li><span>準確率</span><b>${rec.accuracy.toFixed(2)}%</b></li>
         <li><span>遊玩時間</span><b>${fmtTime(rec.durationMs / 1000)}</b></li>
         <li><span>平均時間差</span><b>${rec.avgErrMs == null ? '—' : (rec.avgErrMs > 0 ? `偏慢 ${rec.avgErrMs}` : rec.avgErrMs < 0 ? `偏快 ${-rec.avgErrMs}` : '±0') + ' ms'}</b></li>
-        ${rewardP ? `<li><span>星晶</span><b data-reward>領取中…</b></li>` : ''}
+        ${rewardP ? `<li><span>星晶</span><b data-reward>領取中…</b></li>${rec.team ? `<li><span>卡片 EXP</span><b data-cexp>計算中…</b></li>` : ''}` : ''}
         ${practice ? '' : `<li><span>EXP</span><b>+${rec.exp}${after.level > before.level ? ` · LEVEL UP! Lv.${after.level}` : ''}</b></li>`}
       </ul>
       ${sugg != null ? `<div class="sugg"><span>你的點擊平均${rec.avgErrMs! > 0 ? '偏慢' : '偏快'} ${Math.abs(rec.avgErrMs!)} ms，建議判定偏移改為 ${sugg > 0 ? '+' : ''}${sugg} ms</span><button class="btn ghost sm" data-apply>套用</button></div>` : ''}
       <div class="row res-btns"><button class="btn ghost big" data-sel>${icon('back')}選歌</button><button class="btn primary big" data-retry>${icon('live')}再來一次</button></div>
     </div>`;
     (ov.querySelector('.res-song') as HTMLElement).textContent = `${song.title} · ${DIFF_LABEL[diff]}`;
+    const tn = ov.querySelector('[data-tname]'); if (tn && rec.team) tn.textContent = rec.team.name;
     ov.querySelector('[data-retry]')!.addEventListener('click', restart);
     ov.querySelector('[data-sel]')!.addEventListener('click', () => { cleanup(); go('live'); });
     ov.querySelector('[data-apply]')?.addEventListener('click', async e => { await saveSettings({ judgeOffset: sugg! }); (e.currentTarget as HTMLElement).replaceWith(document.createTextNode('已套用')); });
     (window as any).__MIR_LAST = rec;
     rewardP?.then(r => { const el = ov.querySelector('[data-reward]'); if (!el) return;
-      el.textContent = r && r.granted ? `+${r.amount}（今天還有 ${r.remaining_today} 次）` : r && r.reason === 'daily_cap' ? '今日 LIVE 獎勵已達上限' : r && r.reason === 'too_soon' ? '間隔太短，這次沒有獎勵' : '無法領取（' + ((r && r.message) || '網路錯誤') + '）'; });
+      el.textContent = r && r.granted ? `+${r.amount}（今天還有 ${r.remaining_today} 次）` : r && r.reason === 'daily_cap' ? '今日 LIVE 獎勵已達上限' : r && r.reason === 'too_soon' ? '間隔太短，這次沒有獎勵' : '無法領取（' + ((r && r.message) || '網路錯誤') + '）';
+      const ce = ov.querySelector('[data-cexp]');
+      if (ce) { const cs: any[] = (r && r.cards) || []; const ups = cs.reduce((a, c) => a + (c.levels_up || 0), 0);
+        ce.textContent = cs.length ? `每張 +${r.exp}・羈絆 +1（隊長 +2）${ups ? `・升了 ${ups} 級` : ''}` : r && r.reason === 'too_soon' ? '間隔太短，這次沒有 EXP' : '—'; } });
   }
 
   // ---- rendering ----
@@ -576,7 +628,7 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     g.fillStyle = '#ffffff22'; g.fillRect(region.x, region.y, region.w, 4); g.fillStyle = '#ffd1e6'; g.fillRect(region.x, region.y, region.w * prog, 4);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = '#fff'; g.font = `800 ${W < 500 ? 22 : 28}px "M PLUS Rounded 1c",sans-serif`;
-    g.fillText(Math.round(score).toLocaleString(), pad, top + 30);
+    g.fillText(Math.round(tscore).toLocaleString(), pad, top + 30);
     const gw = hudW, gy = top + 40;
     g.fillStyle = '#ffffff26'; g.fillRect(pad, gy, gw, 8);
     const sg = g.createLinearGradient(pad, 0, pad + gw, 0); sg.addColorStop(0, '#7fd6ff'); sg.addColorStop(0.6, '#c3a6ff'); sg.addColorStop(1, '#ffd75e');
@@ -725,6 +777,11 @@ function openLiveSetup(id: string) {
     <div class="dgrid">${cards}</div>
     <div class="chart-note" data-origin></div>
     <div class="chk" data-chk></div>
+    <div class="setup-team" data-team></div>
+    <div class="setup-timing"><span>${icon('music')}時間</span>
+      <small data-tm></small>
+      <span class="tm-step"><button class="btn ghost sm" data-sh="-10" aria-label="譜面提早 10 毫秒">−10</button><b data-shv></b><button class="btn ghost sm" data-sh="10" aria-label="譜面延後 10 毫秒">+10</button></span>
+      <button class="btn ghost sm" data-cal>節拍校準</button></div>
     ${s.source === 'youtube' ? `<div class="chart-note">${icon('yt')}<span><b>YouTube 模式</b>：影片會顯示在畫面上方（依 YouTube 規範不可遮擋）。嵌入播放器無法取得音訊波形，因此只能使用 BPM 節拍譜。</span></div>` : ''}
     ${canPlay(s) ? '' : `<div class="err">${s.source === 'youtube' ? esc(YTApi.reason()) : '這台裝置沒有此歌曲的音訊檔，且雲端沒有副本，無法開始。'}</div>`}
     <button class="btn primary block big" data-go ${canPlay(s) ? '' : 'disabled'}>${icon('live')}LIVE START</button>`, (root, close) => {
@@ -738,6 +795,29 @@ function openLiveSetup(id: string) {
     };
     root.querySelectorAll<HTMLElement>('[data-d]').forEach(b => b.addEventListener('click', () => { sel = b.dataset.d as Difficulty; localStorageSet('mir.lastDiff', sel); paint(); }));
     root.querySelector('[data-go]')!.addEventListener('click', () => startLive(s, sel));
+    const paintTiming = () => {
+      const o = State.settings.judgeOffset, sh = s.chartShiftMs || 0;
+      (root.querySelector('[data-tm]') as HTMLElement).textContent = `判定偏移 ${o > 0 ? '+' : ''}${o} ms（全部歌曲）・這首歌的譜面偏移：`;
+      (root.querySelector('[data-shv]') as HTMLElement).textContent = `${sh > 0 ? '+' : ''}${sh} ms`;
+    };
+    root.querySelectorAll<HTMLElement>('[data-sh]').forEach(b => b.addEventListener('click', async () => { s.chartShiftMs = clamp((s.chartShiftMs || 0) + +b.dataset.sh!, -300, 300); await saveSong(s); paintTiming(); }));
+    root.querySelector('[data-cal]')!.addEventListener('click', () => openCalibration(paintTiming));
+    paintTiming();
+    const paintTeam = () => {
+      const box = root.querySelector<HTMLElement>('[data-team]')!;
+      const attr = s.attribute || 'smile';
+      const chips = `<div class="st-attr"><span>歌曲屬性</span><div class="seg">${['smile', 'pure', 'cool'].map(a => `<button data-sa="${a}" class="${a === attr ? 'on' : ''}">${ATTR_ZH[a]}</button>`).join('')}</div></div>`;
+      if (isArtifact() || !Auth.configured()) { box.innerHTML = ''; return; }
+      if (!Auth.signedIn) { box.innerHTML = `<p class="hint">${icon('team')} 登入後可以帶著隊伍上場：隊伍能力會加成分數，技能會在 LIVE 中發動。</p>`; return; }
+      const t = Teams.active(); const pw = teamPower(t, attr);
+      box.innerHTML = chips + (t && t.members.some(Boolean)
+        ? `<div class="st-team"><span>${icon('team')}<b data-tn></b></span><small>${ATTR_ZH[attr]} 戰力 ${pw.appeal.toLocaleString()}・分數 +${Math.round((pw.mult - 1) * 100)}%・技能 ${pw.perCard.filter(c => c && c.def.skill).length} 張</small><button class="btn ghost sm" data-et>編輯隊伍</button></div>`
+        : `<div class="st-team"><span>${icon('team')}還沒有隊伍</span><button class="btn ghost sm" data-et>編成隊伍</button></div>`);
+      const tn = box.querySelector('[data-tn]'); if (tn && t) tn.textContent = t.name;
+      box.querySelectorAll<HTMLElement>('[data-sa]').forEach(b => b.addEventListener('click', async () => { s.attribute = b.dataset.sa as any; await saveSong(s); paintTeam(); }));
+      box.querySelector('[data-et]')?.addEventListener('click', () => { close(); go('team'); });
+    };
+    paintTeam();
     root.querySelector('[data-mgr]')!.addEventListener('click', () => { close(); openChartManager(s.id); });
     paint();
     hydrateCovers(root);
