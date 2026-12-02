@@ -19,6 +19,7 @@ function pageGacha() {
     view().innerHTML = banner + `<div class="notice">${icon('gacha')}<div><b>抽卡需要登入帳號</b><p>${isArtifact() ? '為了防止竄改，抽卡結果與星晶由後端伺服器決定，Claude Artifact 版無法連線到後端。請在獨立部署版（Vercel）登入後招募。' : '帳號系統尚未設定，請依 README 在 Vercel 設定 Supabase。'}</p></div></div><div class="row">${ratesBtn}<a class="btn ghost" href="#cards">${icon('cards')}卡片圖鑑</a></div>`;
     bindGachaCommon(); return;
   }
+  if (Auth.pending) { view().innerHTML = banner + authWaitHtml(); bindGachaCommon(); return; }
   if (!Auth.signedIn) {
     view().innerHTML = banner + `<section class="panel g-cta"><h2>登入就送 9 次免費招募</h2><p class="hint">新玩家還有 50 星晶與 9 張偶像卡。抽卡結果由伺服器產生並保存在你的帳號。</p>
       <div class="row"><a class="btn primary big" href="#login">${icon('profile')}登入／註冊</a>${ratesBtn}</div></section>`;
@@ -127,6 +128,7 @@ function showPullResults(ov: HTMLElement, results: any[], count: number) {
 const cardsUI = { tab: 'mine' as 'mine' | 'catalog', rarity: 'ALL', attr: 'ALL', chara: 'ALL', sort: 'new', fav: false };
 function pageCards() {
   const mineAvail = Auth.signedIn;
+  if (Auth.pending && cardsUI.tab === 'mine') { view().innerHTML = `<header class="page-h"><div><p class="kicker">${icon('cards')} CARDS</p><h1>卡片收藏</h1></div></header>` + authWaitHtml(); return; }
   if (!mineAvail && cardsUI.tab === 'mine') cardsUI.tab = 'catalog';
   const ownedDefs = new Set(Auth.inventory.map(i => i.card_def_id));
   const seg = (k: string, opts: string[], cur: string) => `<div class="seg">${opts.map(o => `<button data-${k}="${o}" class="${cur === o ? 'on' : ''}">${o === 'ALL' ? '全部' : ATTR_LABEL[o] || o}</button>`).join('')}</div>`;
@@ -157,7 +159,7 @@ function pageCards() {
     items = items.sort((a, b) => cardsUI.sort === 'rarity' ? rarityRank(defOf(b.card_def_id).rarity) - rarityRank(defOf(a.card_def_id).rarity) || charIdx(a.card_def_id) - charIdx(b.card_def_id)
       : cardsUI.sort === 'chara' ? charIdx(a.card_def_id) - charIdx(b.card_def_id) || rarityRank(defOf(b.card_def_id).rarity) - rarityRank(defOf(a.card_def_id).rarity)
       : String(b.obtained_at).localeCompare(String(a.obtained_at)));
-    grid.innerHTML = items.length ? items.map(i => `<button class="ci" data-inv="${esc(i.id)}"><img src="${cardImg(i.card_def_id)}" alt="${esc(defOf(i.card_def_id)?.title || '')}" loading="lazy"><span class="ci-lv">Lv.${i.level}</span>${i.favorite ? `<span class="ci-fav">${icon('heart')}</span>` : ''}</button>`).join('')
+    grid.innerHTML = items.length ? items.map(i => `<button class="ci" data-inv="${esc(i.id)}"><img src="${cardFace(i.card_def_id)}" data-face="${esc(i.card_def_id)}" alt="${esc(defOf(i.card_def_id)?.title || '')}" loading="lazy"><span class="ci-lv">Lv.${i.level}</span>${i.favorite ? `<span class="ci-fav">${icon('heart')}</span>` : ''}</button>`).join('')
       : `<div class="empty big">${icon('cards')}<p>沒有符合條件的卡片</p><a class="btn primary" href="#gacha">${icon('gacha')}前往招募</a></div>`;
     grid.querySelectorAll<HTMLElement>('[data-inv]').forEach(b => b.addEventListener('click', () => openCardDetail(b.dataset.inv!, null)));
   } else {
@@ -177,7 +179,7 @@ function openCardDetail(invId: string | null, defId: string | null) {
   const bar = (k: string, v: number) => `<li><span class="sa a-${k}">${ATTR_LABEL[k]}</span><span class="sbar"><span style="width:${v / max * 100}%"></span></span><b>${v}</b></li>`;
   openSheet(`${d.rarity}・${d.title}`, `
     <div class="cd">
-      <img class="cd-img" src="${cardImg(d.id)}" alt="">
+      <img class="cd-img" src="${copies ? cardFace(d.id) : cardImg(d.id)}" ${copies ? `data-face="${d.id}"` : ''} alt="">
       <div class="cd-info">
         <div class="row"><b class="rb r-${d.rarity}">${d.rarity}</b><span class="sa a-${d.attribute}">${ATTR_LABEL[d.attribute]}</span>${copies > 1 ? `<span class="tag">持有 ${copies} 張</span>` : ''}</div>
         <h3 class="cd-name"></h3><p class="hint cd-kana"></p><p class="cd-intro"></p>
@@ -189,17 +191,40 @@ function openCardDetail(invId: string | null, defId: string | null) {
           <li><span>隊長技能</span><b>${esc(leaderText(d.leader))}</b></li>
           ${inv ? `<li><span>取得時間</span><b>${new Date(inv.obtained_at).toLocaleString('zh-TW', { hour12: false })}</b></li><li><span>取得方式</span><b>${inv.obtained_via === 'starter' ? '新玩家贈送' : '招募'}</b></li>` : `<li><span>狀態</span><b>${copies ? '已取得' : '尚未取得'}</b></li>`}
         </ul>
-        ${inv ? `<button class="btn ghost ${inv.favorite ? 'on' : ''}" data-fv>${icon('heart')}${inv.favorite ? '已收藏' : '加入收藏'}</button>` : ''}
-        <p class="hint">升級、覺醒與技能升級會在 PHASE 7 開放；卡面外觀可在 PHASE 6 的卡片編輯器修改，不影響能力。</p>
+        <div class="row">${inv ? `<button class="btn ghost ${inv.favorite ? 'on' : ''}" data-fv>${icon('heart')}${inv.favorite ? '已收藏' : '加入收藏'}</button>` : ''}${d.full && copies && !isArtifact() ? `<button class="btn ghost" data-full>${icon('cards')}完整插圖</button>` : ''}${copies ? `<button class="btn ghost" data-skin>${icon('editor')}編輯卡面</button>` : ''}${copies && Skins[d.id] && Skins[d.id].designId ? `<button class="btn ghost" data-unskin>恢復預設卡面</button>` : ''}</div>
+        <p class="hint">升級、覺醒與技能升級會在 PHASE 7 開放。按「編輯卡面」可以自由設計這張卡的外觀，不影響能力與技能。</p>
       </div>
     </div>`, (root) => {
     (root.querySelector('.cd-name') as HTMLElement).textContent = ch ? ch.name : '';
     (root.querySelector('.cd-kana') as HTMLElement).textContent = ch ? ch.kana : '';
     (root.querySelector('.cd-intro') as HTMLElement).textContent = ch ? ch.intro : '';
+    root.querySelector('[data-full]')?.addEventListener('click', () => openFullArt(d.full, d.title));
+    root.querySelector('[data-skin]')?.addEventListener('click', () => {
+      const cur = Skins[d.id] && Skins[d.id].designId ? Designs.get(Skins[d.id].designId!) : null;
+      sheetClose?.();
+      if (cur && !cur.deleted) openDesign(cur.id); else startFromCard(d.id);
+    });
+    root.querySelector('[data-unskin]')?.addEventListener('click', async () => {
+      if (!(await confirmDialog('恢復預設卡面', '這張卡片會換回原本的官方卡面，你的設計仍保留在卡片編輯器裡。', '恢復預設', false))) return;
+      await setSkin(d.id, null); sheetClose?.(); toast('已恢復預設卡面', 'ok'); if (currentRoute() === 'cards') pageCards();
+    });
     root.querySelector('[data-fv]')?.addEventListener('click', async e => {
       const b = e.currentTarget as HTMLElement;
       try { await Auth.setFavorite(inv.id, !inv.favorite); b.classList.toggle('on', inv.favorite); b.innerHTML = icon('heart') + (inv.favorite ? '已收藏' : '加入收藏'); if (currentRoute() === 'cards') pageCards(); }
       catch (er: any) { toast(er.message, 'err'); }
     });
   }, true);
+}
+
+/** full-size illustration viewer (tap anywhere to close) */
+function openFullArt(src: string, title: string) {
+  const w = document.createElement('div'); w.className = 'full-art'; w.setAttribute('role', 'dialog');
+  w.innerHTML = `<div class="fa-load"><span class="spin"></span></div><img alt=""><button class="fa-x" aria-label="關閉">✕</button>`;
+  const img = w.querySelector('img') as HTMLImageElement; img.alt = title;
+  img.onload = () => w.classList.add('ok'); img.onerror = () => { toast('插圖載入失敗', 'err'); close(); };
+  img.src = src;
+  const close = () => { w.remove(); document.removeEventListener('keydown', key); };
+  const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+  w.addEventListener('click', close); document.addEventListener('keydown', key);
+  document.body.appendChild(w);
 }

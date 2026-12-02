@@ -21,8 +21,10 @@ create or replace function public.touch_updated_at() returns trigger language pl
 begin new.updated_at := now(); return new; end $$;
 
 -- cryptographically secure random number in [0, 1)
-create or replace function public.secure_random() returns double precision language sql volatile as $$
-  select (('x' || encode(gen_random_bytes(7), 'hex'))::bit(56)::bigint)::double precision / 72057594037927936.0
+-- gen_random_uuid() is built into Postgres and uses the same strong random source as pgcrypto;
+-- the first 6 bytes of a v4 UUID are fully random (48 bits).
+create or replace function public.secure_random() returns double precision language sql volatile set search_path = public as $$
+  select (('x' || encode(substring(uuid_send(gen_random_uuid()) from 1 for 6), 'hex'))::bit(48)::bigint)::double precision / 281474976710656.0
 $$;
 
 -- ---------- player profile (economy fields are server-written only) ----------
@@ -174,6 +176,16 @@ do $$ declare t text; begin
   end loop;
 end $$;
 
+-- Explicit table grants. Supabase projects created after 2026-05-30 no longer grant
+-- anon/authenticated access to new public tables automatically, so every table the
+-- client reads or writes is granted here (RLS above still limits rows).
+grant usage on schema public to anon, authenticated;
+grant select on public.characters, public.card_definitions, public.achievements to anon, authenticated;
+grant select on public.player_profiles, public.player_inventory, public.gacha_records,
+                public.player_currency_transactions, public.player_achievements to authenticated;
+grant select, insert, update, delete on public.player_docs, public.card_designs, public.card_customizations,
+                public.custom_characters, public.player_teams, public.team_members to authenticated;
+
 -- cosmetic profile fields and the card favourite flag are the only client-writable economy columns
 drop policy if exists "own cosmetic update" on public.player_profiles;
 create policy "own cosmetic update" on public.player_profiles for update to authenticated using (player_id = auth.uid()) with check (player_id = auth.uid());
@@ -211,7 +223,7 @@ create trigger on_auth_user_created after insert on auth.users for each row exec
 
 -- =====================================================================
 -- Trusted gacha. Free pulls are used first; 10 paid pulls cost 250 (else 25 each).
--- A 10-pull guarantees at least one SR or better. Random numbers come from gen_random_bytes.
+-- A 10-pull guarantees at least one SR or better. Random numbers come from gen_random_uuid (strong random).
 -- =====================================================================
 create or replace function public.gacha_pull(p_count int) returns jsonb
 language plpgsql security definer set search_path = public as $$

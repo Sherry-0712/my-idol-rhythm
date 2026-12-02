@@ -32,6 +32,8 @@ const Auth = {
   inventory: [] as any[],        // owned cards
   configured(): boolean { return !isArtifact() && !!(CONFIG.supabaseUrl && CONFIG.supabaseAnonKey); },
   get signedIn(): boolean { return this.status === 'signed_in'; },
+  /** session restore still in progress (page just loaded) — don't show the guest UI yet */
+  get pending(): boolean { return this.configured() && (this.status === 'off' || this.status === 'loading'); },
 
   async loadLib(): Promise<any> {
     const w = window as any;
@@ -194,10 +196,11 @@ function pageLogin() {
     return;
   }
   if (Auth.signedIn) { go('profile'); return; }
+  if (Auth.pending) { view().innerHTML = authWaitHtml(); return; }
   const tab = (k: string, l: string) => `<button data-mode="${k}" class="${loginMode === k ? 'on' : ''}">${l}</button>`;
   view().innerHTML = `
   <section class="auth-card">
-    <div class="auth-hero"><span class="logo-star">${icon('star')}</span><h1>MY IDOL RHYTHM</h1><p>登入後可以抽卡收集偶像，並在手機、平板、電腦間同步存檔。</p></div>
+    <div class="auth-hero">${isArtifact() ? '' : `<img class="auth-art" src="img/full/banner_icecream.webp" alt="" onerror="this.remove()">`}<span class="logo-star">${icon('star')}</span><h1>MY IDOL RHYTHM</h1><p>登入後可以抽卡收集偶像，並在手機、平板、電腦間同步存檔。</p></div>
     <div class="seg wide">${tab('login', '登入')}${tab('register', '註冊')}${tab('reset', '忘記密碼')}</div>
     <form class="form" data-form novalidate>
       <label class="fld"><span>電子郵件</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label>

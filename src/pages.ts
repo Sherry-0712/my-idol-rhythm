@@ -19,6 +19,8 @@ const view = () => document.getElementById('view')!;
 
 function renderRoute(soft = false) {
   const r = currentRoute();
+  if (r !== 'editor' && ED.d) { saveNow(); ED.d = null; ED.sel = null; }
+  if (r !== 'editor') detachEditor();
   renderNavActive();
   document.body.dataset.page = r;
   const v = view();
@@ -32,6 +34,7 @@ function renderRoute(soft = false) {
   else if (r === 'cards') pageCards();
   else if (r === 'profile') pageProfile();
   else if (r === 'prefs') pagePrefs();
+  else if (r === 'editor') pageEditor();
   else pageSoon(r);
   window.scrollTo(0, soft ? y : 0);
 }
@@ -67,7 +70,7 @@ function pageHome() {
   const recent = [...songs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
   const phases = [
     [1, '基礎架構・音樂匯入・本機/雲端存檔', 'done'], [2, '9 鍵音遊核心・判定・結算', 'done'], [3, 'YouTube 歌曲（獨立部署版）', 'done'],
-    [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'next'], [7, '自創角色・隊伍・技能', ''], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・效能・完善', ''],
+    [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'done'], [7, '自創角色・隊伍・技能', 'next'], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・效能・完善', ''],
   ];
   view().innerHTML = `
   <section class="hero">
@@ -422,7 +425,7 @@ async function pageProfile() {
   </section>
   <section class="panel">
     <header class="panel-h"><h2>帳號與存檔</h2></header>
-    ${Auth.configured() ? (Auth.signedIn ? `<ul class="kv">
+    ${Auth.configured() ? (Auth.pending ? authWaitHtml() : Auth.signedIn ? `<ul class="kv">
       <li><span>帳號</span><b class="acct-email"></b></li>
       <li><span>電子郵件驗證</span><b>${Auth.user.email_confirmed_at ? '已驗證' : '未驗證'}</b></li>
       <li><span>星晶</span><b>${Auth.profile ? Auth.profile.gems : '—'}</b></li>

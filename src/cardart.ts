@@ -104,7 +104,7 @@ function attrIcon(attr: string): string {
   return `<path d="M0-11L3-3.5 11-3.5 4.6 1.4 7 9.5 0 4.6 -7 9.5 -4.6 1.4 -11-3.5 -3-3.5Z" fill="#fff"/>`;
 }
 
-function cardSvg(def: any): string {
+function cardSvg(def: any, bare = false): string {
   const ch = CHAR_BY_ID.get(def.characterId) || { art: {}, name: '', color: '#ff8fc4' };
   const A = ch.art || {}, tier = def.art?.tier ?? RARITIES.indexOf(def.rarity);
   const [ac, al] = ATTR_COLOR[def.attribute] || ATTR_COLOR.smile;
@@ -114,7 +114,7 @@ function cardSvg(def: any): string {
   const open = def.art?.open, wink = def.art?.wink, sparkle = tier >= 4;
   const img = def.image && (CARD_DATA as any).images ? (CARD_DATA as any).images[def.image] : '';
   const esc2 = (t: string) => String(t).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" font-family="'Hiragino Maru Gothic ProN','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"${bare ? ' width="900" height="1200"' : ''} font-family="'Hiragino Maru Gothic ProN','PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif">
 <defs>
   <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(al, 0.3)}"/><stop offset="1" stop-color="${shade(ac, 0.62)}"/></linearGradient>
   <radialGradient id="halo"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -126,8 +126,8 @@ function cardSvg(def: any): string {
   <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter>
   <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="9"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .32  0 0 0 0 .28  0 0 0 .07 0"/></filter>
 </defs>
-<g clip-path="url(#clip)">
-  ${img ? `<image href="${img}" x="8" y="8" width="284" height="384" preserveAspectRatio="xMidYMid slice"/>` : `${background(def.attribute, tier, seed)}
+<g${bare ? '' : ' clip-path="url(#clip)"'}>
+  ${img ? `<image href="${img}" x="${bare ? 0 : 8}" y="${bare ? 0 : 8}" width="${bare ? 300 : 284}" height="${bare ? 400 : 384}" preserveAspectRatio="xMidYMid slice"/>` : `${background(def.attribute, tier, seed)}
   <g stroke="#8a5a62" stroke-width="1.6" stroke-linejoin="round" filter="url(#ink)">
   ${hairBack(A.hair, hair)}
   ${outfit(tier, col, A.accColor || '#ffd75e', skin)}
@@ -143,6 +143,7 @@ function cardSvg(def: any): string {
   ${accessory(A.acc, A.accColor || '#ffd75e', hair)}
   ${tier >= 4 ? `<g transform="translate(150 74)"><path d="M-30 12L-34-14-16 0 0-20 16 0 34-14 30 12Z" fill="#ffd75e" stroke="#fff" stroke-width="2.5"/><circle cy="-2" r="5" fill="#ff6fae"/><circle cx="-20" cy="4" r="3.5" fill="#7fd6ff"/><circle cx="20" cy="4" r="3.5" fill="#7fd6ff"/></g>` : ''}
   <rect width="300" height="400" filter="url(#paper)"/>`}
+<!--CUT-->
   <rect x="8" y="330" width="284" height="62" fill="#fffaf5" opacity=".92"/>
   <path d="M8 331C80 326 220 336 292 330" stroke="${ac}" stroke-width="3" fill="none" stroke-linecap="round"/>
   <text x="22" y="354" font-size="13" font-weight="700" fill="${shade(ac, -0.35)}">${esc2(def.title)}</text>
@@ -153,6 +154,7 @@ function cardSvg(def: any): string {
 <g transform="translate(40 40)"><circle r="21" fill="${ac}" stroke="#fff" stroke-width="3"/>${attrIcon(def.attribute)}</g>
 <text x="276" y="50" text-anchor="end" font-size="${def.rarity.length > 2 ? 26 : 30}" font-weight="900" fill="${f3}" stroke="#fff" stroke-width="5" paint-order="stroke">${def.rarity}</text>
 </svg>`;
+  return bare ? svg.slice(0, svg.indexOf('<!--CUT-->')) + '</g></svg>' : svg;
 }
 const cardImgCache = new Map<string, string>();
 function cardImg(defId: string): string {

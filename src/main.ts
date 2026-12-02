@@ -3,6 +3,7 @@
   renderShell();
   await Local.init();
   await loadLocalState();
+  await loadDesignsLocal();
   Player.init();
   renderTopbar();
   renderRoute();
@@ -13,13 +14,13 @@
   let lastSig = '';
   State.on(() => {
     renderTopbar();
-    const sig = State.visibleSongs().map(s => s.id + s.updatedAt + (s.audioAsset || '') + (s.audioLocal ? 1 : 0)).join('|') + '#' + State.plays.size + '#' + State.profile.metaAt;
+    const sig = State.visibleSongs().map(s => s.id + s.updatedAt + (s.audioAsset || '') + (s.audioLocal ? 1 : 0)).join('|') + '#' + State.plays.size + '#' + State.profile.metaAt + '#' + Auth.status + '#' + (Auth.user ? Auth.user.id : '') + '#' + (Auth.profile ? Auth.profile.gems + '/' + Auth.profile.free_pulls : '-') + '#' + Auth.inventory.length;
     if (sig !== lastSig) {
       lastSig = sig;
       const r = currentRoute();
       const busy = !!document.querySelector('.sheet-wrap') || document.body.classList.contains('in-live') || (document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName));
       if (r === 'music') renderSongList();
-      else if (!busy && (r === 'home' || r === 'live' || r === 'profile')) renderRoute(true);
+      else if (!busy && (r === 'home' || r === 'live' || r === 'profile' || r === 'gacha' || r === 'cards' || r === 'login')) renderRoute(true);
     }
   });
 

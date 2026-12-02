@@ -2,7 +2,7 @@
 // Artifact edition: claude.ai identity + db + assets.  Standalone (Vercel) edition: Supabase (after login).
 // Both expose the same surface, so the sync engine below works unchanged.
 
-type AssetPurpose = 'audio' | 'cover' | 'avatar';
+type AssetPurpose = 'audio' | 'cover' | 'avatar' | 'design';
 interface CloudBackend {
   kind: 'claude' | 'supabase';
   uid: string;
@@ -39,7 +39,7 @@ function claudeBackend(db: any, assets: any, uid: string): CloudBackend {
 }
 
 function supabaseBackend(sb: any, uid: string): CloudBackend {
-  const BUCKET: Record<AssetPurpose, string> = { audio: 'music-files', cover: 'music-covers', avatar: 'player-avatars' };
+  const BUCKET: Record<AssetPurpose, string> = { audio: 'music-files', cover: 'music-covers', avatar: 'player-avatars', design: 'card-images' };
   const split = (id: string) => { const i = id.indexOf('/'); return { bucket: id.slice(0, i), path: id.slice(i + 1) }; };
   const urls = new Map<string, { u: string; exp: number }>();
   const ok = (r: any) => { if (r.error) throw r.error; return r.data; };
@@ -152,12 +152,16 @@ const Sync = {
       else if (id.startsWith('song-')) { seen.add(id.slice(5)); await mergeSong(id.slice(5), data); }
       else if (id.startsWith('chart-')) { const [, sid, d] = id.split('-'); await mergeChartDoc(`${sid}|${d}`, data, 'chart'); seenCharts.add(`${sid}|${d}`); }
       else if (id.startsWith('ana-')) { await mergeChartDoc(id.slice(4), data, 'analysis'); seenCharts.add('ana|' + id.slice(4)); }
+      else if (id.startsWith('design-')) { seen.add('design|' + id.slice(7)); await mergeDesign(id.slice(7), data); }
+      else if (id === 'skins') await mergeSkins(data);
       else if (id.startsWith('play-')) { seenPlays.add(id.slice(5)); if (!State.plays.has(id.slice(5))) { State.plays.set(id.slice(5), data); await Local.put('plays', data); } }
     }
     for (const s of State.songs.values()) if (!seen.has(s.id)) await this.enqueue('song:' + s.id);
     for (const id of State.plays.keys()) if (!seenPlays.has(id)) await this.enqueue('play:' + id);
     for (const id of State.charts.keys()) if (!seenCharts.has(id)) await this.enqueue('chart:' + id);
     for (const id of State.analyses.keys()) if (!seenCharts.has('ana|' + id)) await this.enqueue('ana:' + id);
+    for (const id of Designs.keys()) if (!seen.has('design|' + id)) await this.enqueue('design:' + id);
+    if (!docs.some(d => d.id === 'skins') && Object.keys(Skins).length) await this.enqueue('skins');
     if (!docs.some(d => d.id === 'profile')) await this.enqueue('profile');
     if (!docs.some(d => d.id === 'settings')) await this.enqueue('settings');
     State.emit();
@@ -210,6 +214,8 @@ async function pushOne(key: string) {
     if (r) { const { key: _k, kind: _kd, ...rest } = r; await Cloud.setDoc('ana-' + r.songId, rest); }
     return;
   }
+  if (key.startsWith('design:')) { await pushDesign(key.slice(7)); return; }
+  if (key === 'skins') { await Cloud.setDoc('skins', { map: Skins }); return; }
   if (key.startsWith('play:')) {
     const r = State.plays.get(key.slice(5));
     if (r) await Cloud.setDoc('play-' + r.id, r);

@@ -1,5 +1,5 @@
 import fs from 'fs';
-const order = ['core','cardart','storage','sync','audio','chart','analysis','yt','ui','pages','live','chartui','auth','gacha','main'];
+const order = ['core','cardart','storage','sync','audio','chart','analysis','yt','ui','pages','live','chartui','auth','editor','gacha','main'];
 const cardData = JSON.parse(fs.readFileSync('data/cards.json','utf8'));
 cardData.images = {};
 for (const f of fs.existsSync('data/img') ? fs.readdirSync('data/img') : []) if (f.endsWith('.webp')) cardData.images[f.replace('.webp','')] = 'data:image/webp;base64,' + fs.readFileSync('data/img/' + f).toString('base64');
@@ -12,3 +12,8 @@ const css = fs.readFileSync('src/styles.css','utf8');
 fs.writeFileSync('build/index.html', t.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => '{\n' + js + '\n}'));
 fs.mkdirSync('dist',{recursive:true}); fs.copyFileSync('build/index.html','dist/index.html');
 console.log('built', fs.statSync('build/index.html').size, 'bytes', cfg.supabaseUrl ? 'with Supabase: ' + cfg.supabaseUrl : '(no Supabase config: local/artifact mode)');
+// full-size illustrations are served as separate files (dist/img/full/*.webp), not embedded
+for (const out of ['build', 'dist']) {
+  fs.mkdirSync(out + '/img/full', { recursive: true });
+  for (const f of fs.existsSync('data/full') ? fs.readdirSync('data/full') : []) if (f.endsWith('.webp')) fs.copyFileSync('data/full/' + f, out + '/img/full/' + f);
+}

@@ -129,6 +129,7 @@ async function loadLocalState() {
   const plays = await Local.all('plays');
   State.plays = new Map(plays.map(x => [x.id, x]));
   for (const r of await Local.all('charts')) {
+    if (r.kind === 'design') continue;
     if (r.kind === 'analysis') State.analyses.set(r.id, r); else State.charts.set(r.id, r);
   }
 }

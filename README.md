@@ -22,6 +22,7 @@
 2. 專案建立後，左側選 **SQL Editor** → **New query**：
    - 打開本資料夾的 `supabase/schema.sql`，**全部複製貼上**，按 **Run**。
    - 再開一個 New query，貼上 `supabase/seed.sql`（偶像與卡片資料），按 **Run**。
+   - （已在舊版 schema 註冊過帳號、或出現「沒有權限」時）再執行 `supabase/fix-grants.sql`：補上資料表權限並補發新手禮。若抽卡出現 `gen_random_bytes does not exist`，執行 `supabase/fix-random.sql`。
    - 兩個檔案都可以重複執行，不會產生重複資料。
 3. 左側選 **Authentication** → **URL Configuration**：
    - **Site URL** 填你的 Vercel 網址，例如 `https://my-idol-rhythm.vercel.app`
