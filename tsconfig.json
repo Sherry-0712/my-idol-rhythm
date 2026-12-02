@@ -1,2 +1,2 @@
 { "compilerOptions": { "target": "ES2020", "lib": ["ES2020","DOM","DOM.Iterable"], "rootDir": "src", "outDir": "build/js", "module": "preserve", "moduleDetection": "legacy", "strict": false, "noImplicitAny": false, "skipLibCheck": true, "removeComments": true, "types": [] },
-  "files": ["src/core.ts","src/storage.ts","src/sync.ts","src/audio.ts","src/chart.ts","src/yt.ts","src/ui.ts","src/pages.ts","src/live.ts","src/main.ts"] }
+  "files": ["src/core.ts","src/cardart.ts","src/storage.ts","src/sync.ts","src/audio.ts","src/chart.ts","src/analysis.ts","src/yt.ts","src/ui.ts","src/pages.ts","src/live.ts","src/chartui.ts","src/auth.ts","src/gacha.ts","src/main.ts"] }

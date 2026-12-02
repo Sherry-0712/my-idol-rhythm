@@ -61,7 +61,6 @@ interface Settings {
 
 const STAMINA_MAX = 25;
 const STAMINA_MS = 6 * 60 * 1000;
-const CLOUD_AUDIO_MAX = 15 * 1024 * 1024; // base64 grows ~4/3 → stays under 20 MiB asset cap
 const LOCAL_AUDIO_MAX = 80 * 1024 * 1024;
 const AUDIO_TYPES: Record<string, string> = { mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', webm: 'audio/webm' };
 const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];

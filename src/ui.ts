@@ -39,8 +39,8 @@ const ROUTES: { key: string; label: string; zh: string; icon: string; phase: num
   { key: 'home', label: 'HOME', zh: '主畫面', icon: 'home', phase: 1 },
   { key: 'live', label: 'LIVE', zh: '音樂遊戲', icon: 'live', phase: 1 },
   { key: 'music', label: 'MUSIC', zh: '歌曲管理', icon: 'music', phase: 1 },
-  { key: 'gacha', label: 'GACHA', zh: '角色抽卡', icon: 'gacha', phase: 5 },
-  { key: 'cards', label: 'CARDS', zh: '卡片收藏', icon: 'cards', phase: 5 },
+  { key: 'gacha', label: 'GACHA', zh: '角色抽卡', icon: 'gacha', phase: 1 },
+  { key: 'cards', label: 'CARDS', zh: '卡片收藏', icon: 'cards', phase: 1 },
   { key: 'team', label: 'TEAM', zh: '隊伍編輯', icon: 'team', phase: 7 },
   { key: 'editor', label: 'CARD EDITOR', zh: '卡片編輯器', icon: 'editor', phase: 6 },
   { key: 'profile', label: 'PROFILE', zh: '玩家資料', icon: 'profile', phase: 1 },
@@ -51,7 +51,7 @@ const TABBAR = ['home', 'live', 'music', 'cards'];
 
 function currentRoute(): string {
   const h = location.hash.replace('#', '');
-  return ROUTES.some(r => r.key === h) ? h : 'home';
+  return ROUTES.some(r => r.key === h) || h === 'login' ? h : 'home';
 }
 function go(key: string) {
   if (location.hash.replace('#', '') === key) renderRoute(); else location.hash = key;
@@ -145,7 +145,7 @@ async function renderTopbar() {
         <span class="lv"><i>Lv.${pr.level}</i><span class="bar"><span style="width:${clamp(pr.exp / pr.need * 100, 0, 100)}%"></span></span><small>${pr.exp}/${pr.need}</small></span></span>
     </a>
     <div class="pills">
-      <span class="pill gem" title="星晶（遊戲貨幣）">${icon('gem')}<b>${p.gems}</b></span>
+      <a class="pill gem" href="#gacha" title="${Auth.signedIn ? '星晶（遊戲貨幣）' : '登入後領取星晶與免費招募'}">${icon('gem')}<b>${gemPill()}</b></a>
       <span class="pill lp" title="體力：每 6 分鐘回復 1 點">${icon('bolt')}<b>${st.value}/${STAMINA_MAX}</b><small data-lp>${st.nextIn ? fmtTime(st.nextIn / 1000) : 'MAX'}</small></span>
       <button class="sync s-${State.sync}" data-sync title="${esc(State.syncError || '')}">${icon(State.sync === 'offline' ? 'alert' : 'cloud')}<b>${SYNC_LABEL[State.sync]}</b></button>
     </div>`;
@@ -158,7 +158,7 @@ function openSyncInfo() {
   const s = State.sync;
   const lines: Record<SyncStatus, string> = {
     local: isArtifact() || location.hostname.endsWith('claude.ai') ? '雲端未啟用：目前只保存在這個瀏覽器（IndexedDB）。在 claude.ai 登入狀態下開啟此 Artifact 即會自動啟用個人雲端存檔。'
-      : '獨立部署版目前只保存在這個瀏覽器（IndexedDB），與 Artifact 版的存檔是分開的。PHASE 8 接上 Supabase 帳號後才會有跨裝置雲端同步。',
+      : Auth.configured() ? '目前以訪客身分遊玩，資料只保存在這個瀏覽器。登入帳號後會自動上傳並在其他裝置同步。' : '帳號系統尚未設定，資料只保存在這個瀏覽器。',
     synced: '所有資料已保存到你的個人雲端存檔，可在其他登入同一 claude.ai 帳號的裝置讀取。',
     syncing: '正在與雲端同步…',
     offline: '目前離線。變更已保存在本機，網路恢復後會自動上傳。',
@@ -166,9 +166,9 @@ function openSyncInfo() {
   };
   openSheet('雲端同步狀態', `<p class="lead">${esc(lines[s])}</p>
     <ul class="kv"><li><span>待同步項目</span><b>${Sync.outbox.length}</b></li>
-    <li><span>帳號</span><b>${State.account ? 'claude.ai 帳號（已登入）' : '訪客（僅本機）'}</b></li>
+    <li><span>帳號</span><b>${Auth.signedIn ? '已登入（Supabase）' : State.account ? 'claude.ai 帳號（已登入）' : '訪客（僅本機）'}</b></li>
     <li><span>本機儲存</span><b>${Local.persistent ? 'IndexedDB' : '暫存記憶體（瀏覽器封鎖 IndexedDB，關閉後會遺失）'}</b></li></ul>
-    ${Cloud.ready ? `<button class="btn primary block" data-now>${icon('cloud')}立即同步</button>` : ''}`,
+    ${Cloud.ready ? `<button class="btn primary block" data-now>${icon('cloud')}立即同步</button>` : Auth.configured() && !Auth.signedIn ? `<a class="btn primary block" href="#login" data-now>${icon('profile')}登入以同步</a>` : ''}`,
     (root, close) => root.querySelector('[data-now]')?.addEventListener('click', () => { Sync.full(); close(); }));
 }
 

@@ -46,7 +46,7 @@
     if (e.code === 'Space' && Player.songId && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(t.tagName)) { e.preventDefault(); Player.toggle(); }
   });
 
-  (window as any).__MIR = { State, getChart, checkChart, generateBpmChart, progress };
+  (window as any).__MIR = { State, getChart, checkChart, generateBpmChart, progress, analyzeBuffer, generateAudioChart, chartToRecord, saveChartRecord, CARD_DATA };
   await Sync.start();
   State.emit();
 })();

@@ -12,9 +12,8 @@ async function getAudioBlob(s: Song, onStatus?: (t: string) => void): Promise<Bl
   if (local) return local;
   if (!s.audioAsset) throw new Error('這台裝置沒有此歌曲的音訊檔，且雲端沒有副本（檔案過大或未上傳）。');
   onStatus?.('從雲端下載音樂中…');
-  const res = await fetch('/_blob/' + s.audioAsset);
-  if (!res.ok) throw new Error('雲端音訊下載失敗（HTTP ' + res.status + '）');
-  const blob = base64ToBlob(await res.text(), s.mime);
+  if (!Cloud.ready) throw new Error('需要先登入才能下載雲端上的音樂檔。');
+  const blob = await Cloud.be!.fetchAudio(s.audioAsset, s.mime);
   await Local.put('blobs', blob, 'audio:' + s.id);
   s.audioLocal = true;
   await saveSong(s, false);
@@ -65,7 +64,7 @@ const Player = {
 interface ImportResult { song: Song; blob: Blob; }
 
 /** Validates, decodes (proves the browser can really play it) and measures an audio file */
-async function inspectAudio(file: File, onStage: (stage: string, p?: number) => void): Promise<{ duration: number; sampleRate: number; channels: number; mime: string; ext: string }> {
+async function inspectAudio(file: File, onStage: (stage: string, p?: number) => void): Promise<{ duration: number; sampleRate: number; channels: number; mime: string; ext: string; decoded: AudioBuffer }> {
   const ext = extOf(file.name);
   const mime = (file.type && file.type.startsWith('audio/')) ? file.type : (AUDIO_TYPES[ext] || file.type);
   if (!AUDIO_TYPES[ext] && !/^audio\/(mpeg|mp3|wav|x-wav|wave|ogg|webm)$/.test(file.type)) throw new Error('不支援的格式：請使用 MP3、WAV、OGG 或 WebM。');
@@ -78,7 +77,7 @@ async function inspectAudio(file: File, onStage: (stage: string, p?: number) => 
   try { decoded = await getCtx().decodeAudioData(buf.slice(0)); }
   catch { throw new Error('瀏覽器無法解碼這個音訊檔（檔案可能損毀，或此瀏覽器不支援該編碼）。'); }
   if (decoded.duration < 5) throw new Error('音樂長度少於 5 秒，無法作為遊戲歌曲。');
-  return { duration: decoded.duration, sampleRate: decoded.sampleRate, channels: decoded.numberOfChannels, mime, ext };
+  return { duration: decoded.duration, sampleRate: decoded.sampleRate, channels: decoded.numberOfChannels, mime, ext, decoded };
 }
 
 async function importSong(file: File, title: string, artist: string, onStage: (stage: string, p?: number) => void): Promise<Song> {
@@ -94,10 +93,11 @@ async function importSong(file: File, title: string, artist: string, onStage: (s
     mime: info.mime, ext: info.ext, fileSize: file.size, duration: info.duration, sampleRate: info.sampleRate, channels: info.channels,
     bpm: null, offsetMs: 0, favorite: false, plays: 0, bestScore: 0,
     audioLocal: true, audioAsset: null,
-    cloudAudio: !Cloud.ready ? 'none' : (file.size > CLOUD_AUDIO_MAX ? 'too_large' : (Cloud.assets ? 'pending' : 'no_permission')),
+    cloudAudio: !Cloud.ready ? 'none' : (file.size > Cloud.maxAudio ? 'too_large' : (Cloud.canUpload ? 'pending' : 'no_permission')),
     coverLocal: false, coverAsset: null, createdAt: t, updatedAt: t,
   };
   await saveSong(song);
+  decodedCache.clear(); decodedCache.set(song.id + '|' + song.updatedAt, info.decoded);   // reused by analysis and LIVE
   return song;
 }
 

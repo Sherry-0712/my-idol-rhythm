@@ -1,59 +1,82 @@
-# MY IDOL RHYTHM — 獨立部署版（Vercel）
+# MY IDOL RHYTHM — 獨立部署版（Vercel + Supabase）
 
-原創日系偶像卡牌節奏遊戲。這個資料夾可以直接部署到 Vercel，部署後就能遊玩 **YouTube 歌曲**（Claude Artifact 的沙盒會封鎖 YouTube，所以 YouTube 功能必須用這個版本）。
+原創日系偶像卡牌節奏遊戲。這個資料夾可以直接部署到 Vercel；接上 Supabase 後即有**帳號、跨裝置同步、抽卡與卡片收藏**。
 
-## 目前狀態（PHASE 3）
+## 目前狀態（PHASE 5）
 
 | 功能 | Artifact 版 | 獨立部署版（Vercel） |
 |---|---|---|
-| 上傳音樂、9 鍵 LIVE、結算 | ✅ | ✅ |
+| 上傳音樂、自動分析譜面、9 鍵 LIVE | ✅ | ✅ |
 | YouTube 歌曲 | ❌ 沙盒封鎖 | ✅ |
-| 跨裝置雲端同步 | ✅（claude.ai 帳號） | ⏳ PHASE 8 接上 Supabase 後才有 |
+| 帳號（Email 註冊／驗證／重設密碼） | claude.ai 身分 | ✅ Supabase |
+| 跨裝置雲端同步 | ✅ | ✅（登入後） |
+| 抽卡、卡片收藏、星晶獎勵 | ❌ 需要後端 | ✅（登入後） |
 
-⚠️ **兩個版本的存檔目前是分開的。** 獨立部署版的資料只存在你當下使用的瀏覽器（IndexedDB）。PHASE 8 接上 Supabase 帳號後才會統一。
+兩個版本的存檔是分開的。
 
-## 部署方式 A：GitHub + Vercel（建議，之後更新最方便）
+---
 
-1. 到 <https://github.com> 註冊或登入，按右上角 **+ → New repository**，名稱例如 `my-idol-rhythm`，選 **Private**，按 **Create repository**。
-2. 在新建好的 repository 頁面按 **uploading an existing file**，把這個資料夾裡的**所有檔案與資料夾**拖進去（`src`、`dist`、`supabase`、`package.json`、`vercel.json`、`tsconfig.json`、`build.mjs`、`README.md`、`.gitignore`），再按 **Commit changes**。
-3. 到 <https://vercel.com> 用 GitHub 帳號登入（免費的 Hobby 方案即可）。
-4. 按 **Add New… → Project**，在清單中找到 `my-idol-rhythm`，按 **Import**。
-5. 設定會自動從 `vercel.json` 讀取（Build Command：`npm run build`，Output Directory：`dist`），**不用改任何設定**，直接按 **Deploy**。
-6. 約 1 分鐘後會得到網址（例如 `https://my-idol-rhythm.vercel.app`），用手機和電腦打開即可遊玩。
+## 第一次設定 Supabase（約 10 分鐘，只需做一次）
 
-之後我給你新版本時，只要在 GitHub 上傳覆蓋檔案，Vercel 就會自動重新部署。
+1. 到 <https://supabase.com> 註冊並按 **New project**（免費方案即可）。地區建議選 **Northeast Asia (Tokyo)** 或 **Southeast Asia (Singapore)**，資料庫密碼自己保存好。
+2. 專案建立後，左側選 **SQL Editor** → **New query**：
+   - 打開本資料夾的 `supabase/schema.sql`，**全部複製貼上**，按 **Run**。
+   - 再開一個 New query，貼上 `supabase/seed.sql`（偶像與卡片資料），按 **Run**。
+   - 兩個檔案都可以重複執行，不會產生重複資料。
+3. 左側選 **Authentication** → **URL Configuration**：
+   - **Site URL** 填你的 Vercel 網址，例如 `https://my-idol-rhythm.vercel.app`
+   - **Redirect URLs** 按 Add URL，加入同一個網址
+   （驗證信與重設密碼信的連結會帶玩家回到這個網址）
+4. 左側選 **Project Settings** → **API Keys**（或 **API**），記下兩個值：
+   - **Project URL**（像 `https://abcdefgh.supabase.co`）
+   - **anon public** 金鑰（在 Legacy API keys 分頁，以 `eyJ` 開頭）；如果只有新版金鑰，使用 **publishable** 金鑰（`sb_publishable_` 開頭）
+   - ⚠️ **絕對不要**使用 `service_role` 或 `secret` 金鑰。這兩把金鑰能繞過所有安全規則；建置程式偵測到會直接停止。
 
-## 部署方式 B：Vercel CLI（會用終端機的話）
+## 把金鑰設定到 Vercel
 
-需要先安裝 Node.js 20 以上，然後在這個資料夾執行：
+1. Vercel 專案 → **Settings** → **Environment Variables**，新增兩個變數（Production、Preview 都勾選）：
+   - `SUPABASE_URL` ＝ 上面的 Project URL
+   - `SUPABASE_ANON_KEY` ＝ 上面的 anon public（或 publishable）金鑰
+2. 到 **Deployments**，在最新一次部署右側的「⋯」選 **Redeploy**（或上傳新檔案到 GitHub 觸發重新部署）。環境變數要重新部署才會生效。
+3. 打開網站 → PROFILE 或 GACHA → 註冊帳號 → 到信箱點驗證連結 → 回到遊戲就會自動登入。
 
-```bash
-npx vercel          # 第一次：登入並建立專案（預覽網址）
-npx vercel --prod   # 發佈正式網址
-```
+> anon / publishable 金鑰本來就設計成放在網頁裡，安全性由資料庫的 RLS 與伺服器函式保證：網頁無法直接修改星晶、免費招募次數或卡片，抽卡結果由伺服器以加密亂數產生。
+
+### 注意
+- Supabase 免費方案內建的寄信服務**每小時只能寄少量信件**（測試足夠）。正式給很多人玩時，請在 Authentication → SMTP Settings 設定自己的寄信服務。
+- 免費方案的專案一段時間沒有人使用會被暫停，回到 Supabase 後台按 Restore 即可恢復。
+
+## 遊戲經濟規則（由伺服器執行）
+
+| 項目 | 規則 |
+|---|---|
+| 新玩家 | 50 星晶、9 次免費招募、每位偶像各 1 張 N 卡 |
+| 每日登入 | +25 星晶（台灣時間每天一次） |
+| 完成 LIVE | +5 星晶，每日最多 20 次，兩次領取需間隔至少 30 秒（依歌曲長度） |
+| 單抽／十連 | 25／250 星晶；免費招募券優先使用 |
+| 機率 | R 80%、SR 15%、SSR 4%、UR 1%；十連保底 SR 以上 |
+
+---
+
+## 部署方式（更新檔案）
+
+把這個資料夾**裡面的**所有檔案上傳覆蓋到 GitHub repository（Add file → Upload files → Commit changes），Vercel 會自動重新部署。
 
 ## 本機開發
 
 ```bash
 npm install
-npm run build       # 產生 dist/index.html
-npm run dev         # 建置後在 http://localhost:5173 開啟
+SUPABASE_URL=... SUPABASE_ANON_KEY=... npm run build   # 不設定時為訪客／本機模式
+npm run dev
 ```
-
-## YouTube 使用說明
-
-- 只使用 YouTube 官方 IFrame Player API，**不會下載或擷取任何音訊**，只保存影片 ID、開始時間與譜面設定。
-- 依 YouTube 規範，遊玩時影片會顯示在畫面上方，不會被音符或介面遮擋。
-- 有些影片禁止嵌入播放（常見於官方 MV、YouTube Music 官方音源）或有年齡、地區限制，遊戲會顯示原因，請換其他上傳版本。
-- 嵌入播放器拿不到音訊波形，YouTube 歌曲使用 **BPM 節拍譜**：請設定 BPM（可用 TAP 測速）、開始時間與第一拍的 Offset。
-- 拖動影片進度條或從影片控制列暫停，遊戲會自動暫停；按「繼續」會回到原本的位置。
 
 ## 專案結構
 
 ```
-src/            TypeScript 原始碼（core / storage / sync / audio / chart / yt / ui / pages / live / main）
-build.mjs       把 TS 與 CSS 打包成單一 dist/index.html
-dist/           已建置好的網站（Vercel 會重新建置）
-supabase/       PHASE 8 使用的資料庫結構（schema.sql）
+src/            TypeScript 原始碼（core / cardart / storage / sync / audio / chart / analysis / yt / ui / pages / live / chartui / auth / gacha / main）
+data/           偶像與卡片資料（cards.json）與卡面插圖（img/<卡片ID>.webp）
+gen-data.mjs    由同一份資料產生 data/cards.json 與 supabase/seed.sql
+build.mjs       打包成單一 dist/index.html（讀取 SUPABASE_URL / SUPABASE_ANON_KEY）
+supabase/       schema.sql（資料表、RLS、抽卡與獎勵函式、Storage）與 seed.sql（卡片資料）
 vercel.json     Vercel 部署設定
 ```

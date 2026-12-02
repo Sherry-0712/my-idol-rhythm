@@ -1,6 +1,6 @@
 // ===== Local storage: IndexedDB (with in-memory fallback when the browser blocks it) =====
 
-type StoreName = 'kv' | 'songs' | 'blobs' | 'plays';
+type StoreName = 'kv' | 'songs' | 'blobs' | 'plays' | 'charts';
 
 const Local = (() => {
   let dbp: Promise<IDBDatabase> | null = null;
@@ -10,13 +10,14 @@ const Local = (() => {
     if (!dbp) {
       dbp = new Promise((res, rej) => {
         try {
-          const r = indexedDB.open('my-idol-rhythm', 2);
+          const r = indexedDB.open('my-idol-rhythm', 3);
           r.onupgradeneeded = () => {
             const d = r.result;
             if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
             if (!d.objectStoreNames.contains('songs')) d.createObjectStore('songs', { keyPath: 'id' });
             if (!d.objectStoreNames.contains('blobs')) d.createObjectStore('blobs');
             if (!d.objectStoreNames.contains('plays')) d.createObjectStore('plays', { keyPath: 'id' });
+            if (!d.objectStoreNames.contains('charts')) d.createObjectStore('charts', { keyPath: 'key' });
           };
           r.onsuccess = () => res(r.result);
           r.onerror = () => rej(r.error);
@@ -40,7 +41,7 @@ const Local = (() => {
   }
 
   function mem(): Record<StoreName, Map<string, any>> {
-    if (!memory) memory = { kv: new Map(), songs: new Map(), blobs: new Map(), plays: new Map() };
+    if (!memory) memory = { kv: new Map(), songs: new Map(), blobs: new Map(), plays: new Map(), charts: new Map() };
     return memory;
   }
 
@@ -56,8 +57,8 @@ const Local = (() => {
       return run(s, 'readonly', o => o.get(k));
     },
     async put(s: StoreName, v: any, k?: string): Promise<void> {
-      if (memory) { memory[s].set(k ?? v.id, v); return; }
-      await run(s, 'readwrite', o => (s === 'songs' || s === 'plays') ? o.put(v) : o.put(v, k));
+      if (memory) { memory[s].set(k ?? v.key ?? v.id, v); return; }
+      await run(s, 'readwrite', o => (s === 'songs' || s === 'plays' || s === 'charts') ? o.put(v) : o.put(v, k));
     },
     async del(s: StoreName, k: string): Promise<void> {
       if (memory) { memory[s].delete(k); return; }
@@ -69,7 +70,7 @@ const Local = (() => {
     },
     async clearAll(): Promise<void> {
       if (memory) { memory = null; mem(); return; }
-      for (const s of ['kv', 'songs', 'blobs', 'plays'] as StoreName[]) await run(s, 'readwrite', o => o.clear());
+      for (const s of ['kv', 'songs', 'blobs', 'plays', 'charts'] as StoreName[]) await run(s, 'readwrite', o => o.clear());
     },
   };
 })();
@@ -80,6 +81,8 @@ const State = {
   settings: defaultSettings(),
   songs: new Map<string, Song>(),
   plays: new Map<string, any>(),
+  charts: new Map<string, any>(),       // `${songId}|${difficulty}` → ChartRecord
+  analyses: new Map<string, any>(),     // songId → Analysis
   sync: 'local' as SyncStatus,
   syncError: '',
   account: null as null | { id: string; name: string },
@@ -105,14 +108,14 @@ function dropBlobUrl(key: string) {
 /** Image source for a song cover, local cache first, cloud asset second */
 async function coverSrc(s: Song): Promise<string | null> {
   if (s.coverLocal) { const u = await blobUrl('cover:' + s.id); if (u) return u; }
-  if (s.coverAsset) return '/_blob/' + s.coverAsset;
+  if (s.coverAsset && Cloud.ready) { try { return await Cloud.be!.url(s.coverAsset); } catch { } }
   if (s.source === 'youtube' && s.ytId && !isArtifact()) return `https://i.ytimg.com/vi/${s.ytId}/hqdefault.jpg`;
   return null;
 }
 async function avatarSrc(): Promise<string | null> {
   const p = State.profile;
   if (p.avatarLocal) { const u = await blobUrl('avatar'); if (u) return u; }
-  if (p.avatarAsset) return '/_blob/' + p.avatarAsset;
+  if (p.avatarAsset && Cloud.ready) { try { return await Cloud.be!.url(p.avatarAsset); } catch { } }
   return null;
 }
 
@@ -125,6 +128,9 @@ async function loadLocalState() {
   State.songs = new Map(songs.map(x => [x.id, x]));
   const plays = await Local.all('plays');
   State.plays = new Map(plays.map(x => [x.id, x]));
+  for (const r of await Local.all('charts')) {
+    if (r.kind === 'analysis') State.analyses.set(r.id, r); else State.charts.set(r.id, r);
+  }
 }
 
 // ---- derived progression (from append-only play records → no cross-device counter conflicts) ----

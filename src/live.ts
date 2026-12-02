@@ -41,8 +41,11 @@ async function decodeSong(s: Song, onStatus: (t: string) => void): Promise<Audio
 }
 
 // ---------------------------------------------------------------------------------------------
-function startLive(song: Song, diff: Difficulty) {
-  const { chart } = getChart(song, diff);
+interface LiveOpts { chart?: Chart; practice?: boolean; }
+function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
+  const got = opts.chart ? { chart: opts.chart } : getChart(song, diff);
+  if (!got) { toast('這個難度還沒有譜面', 'err'); return; }
+  const chart = got.chart, practice = !!opts.practice;
   const notes = chart.notes;
   const N = notes.length;
   if (!N) { toast('這個難度沒有音符，請確認 BPM 與歌曲長度', 'err'); return; }
@@ -92,8 +95,34 @@ function startLive(song: Song, diff: Difficulty) {
   let songDur = song.duration;
   let yt: any = null, ytClock: ReturnType<typeof makeYtClock> | null = null, ytBuffering = false, ytResumePending = false, lastT = -99;
   const ytBox = document.createElement('div');
-  if (isYt) { ytBox.className = 'live-yt'; root.appendChild(ytBox); }
-  let vidBottom = 0;
+  const ytHandle = document.createElement('div');
+  if (isYt) {
+    ytBox.className = 'live-yt'; root.appendChild(ytBox);
+    ytHandle.className = 'yt-handle';
+    ytHandle.innerHTML = `<span class="grip" aria-hidden="true">⠿</span><span>拖曳影片</span><button data-reset aria-label="恢復固定在上方" title="恢復固定在上方">↺</button>`;
+    root.appendChild(ytHandle);
+  }
+  let vidBottom = 0, vidW = 0, vidH = 0;
+  // free-floating video position, remembered per device and per orientation (normalized centre)
+  const posKey = () => 'mir.ytPos.' + (root.clientHeight > root.clientWidth * 1.1 ? 'p' : 'l');
+  const loadPos = (): { x: number; y: number } | null => { try { const v = JSON.parse(localStorage.getItem(posKey()) || 'null'); return v && isFinite(v.x) && isFinite(v.y) ? v : null; } catch { return null; } };
+  const savePos = (v: { x: number; y: number } | null) => { try { v ? localStorage.setItem(posKey(), JSON.stringify(v)) : localStorage.removeItem(posKey()); } catch { } };
+  // the game (arc, HUD, pause button, menus) lives inside `region`, which never overlaps the video or its handle
+  let region = { x: 0, y: 0, w: 0, h: 0 };
+  const placeVideo = (vx: number, vy: number) => {
+    Object.assign(ytBox.style, { left: vx + 'px', top: vy + 'px', width: vidW + 'px', height: vidH + 'px' });
+    const hw = 168, hy = vy >= 46 ? vy - 44 : vy + vidH + 4;
+    Object.assign(ytHandle.style, { left: clamp(vx + vidW / 2 - hw / 2, 4, W - hw - 4) + 'px', top: hy + 'px', width: hw + 'px' });
+  };
+  const obstacle = () => {                       // video + handle + margin, in root coordinates
+    const v = ytBox.getBoundingClientRect(), h = ytHandle.getBoundingClientRect(), r = root.getBoundingClientRect(), m = 8;
+    return { l: Math.min(v.left, h.left) - r.left - m, t: Math.min(v.top, h.top) - r.top - m, r: Math.max(v.right, h.right) - r.left + m, b: Math.max(v.bottom, h.bottom) - r.top + m };
+  };
+  const applyRegion = () => {
+    if (!isYt) { Object.assign(ov.style, { left: '', top: '', width: '', height: '', right: '', bottom: '' }); return; }
+    Object.assign(ov.style, { left: region.x + 'px', top: region.y + 'px', width: region.w + 'px', height: region.h + 'px', right: 'auto', bottom: 'auto' });
+    Object.assign((root.querySelector('.live-pause') as HTMLElement).style, { left: (region.x + region.w - 60) + 'px', top: (region.y + 10) + 'px', right: 'auto' });
+  };
 
   // ---- clock: the audio output is the master clock ----
   const songTime = (perfMs: number): number => {
@@ -107,7 +136,7 @@ function startLive(song: Song, diff: Difficulty) {
   };
 
   // ---- geometry: elliptical arc so the 9 buttons use the whole screen in any aspect ratio ----
-  let W = 0, H = 0, cx = 0, cy = 0, R = 0, Ry = 0, br = 0, hudY = 10, hudW = 320;
+  let W = 0, H = 0, cx = 0, cy = 0, R = 0, Ry = 0, br = 0, hudX = 14, hudY = 10, hudW = 320;
   let pts: number[][] = [];
   const lanePos = (l: number, frac: number) => [cx + (pts[l][0] - cx) * frac, cy + (pts[l][1] - cy) * frac];
   /** 9 points at equal arc length along the lower half-ellipse (left → bottom → right) */
@@ -117,6 +146,24 @@ function startLive(song: Song, diff: Difficulty) {
     pts = [];
     for (let l = 0, j = 0; l < 9; l++) { const target = arc[S] * l / 8; while (j < S && arc[j] < target) j++; pts.push(P[j]); }
   };
+  /** fit the 9-key arc (plus a HUD band on top) inside a rectangle; returns null when it would be too cramped */
+  const arcIn = (rg: { x: number; y: number; w: number; h: number }, ks: number) => {
+    const hudH = 96, ax = rg.x, aw = rg.w;
+    let b: number, rx: number, ry: number, cyy: number;
+    if (rg.h - hudH > aw * 1.1) {                        // tall region (phone portrait)
+      const ay = rg.y + hudH, ah = rg.h - hudH;
+      b = clamp(aw * 0.092 * ks, 22, 50); rx = aw / 2 - b - 8;
+      ry = Math.min(ah - b * 2.7 - 16, rx * 2.0);
+      cyy = ay + b * 1.7 + Math.max(0, (ah - ry - b * 2.7 - 16) / 2);
+    } else {                                             // wide region (desktop, landscape)
+      b = clamp(Math.min(aw, rg.h) * 0.068 * ks, 22, 58);
+      cyy = rg.y + Math.max(b + 140, rg.h * 0.24);
+      ry = rg.y + rg.h - cyy - b - 22;
+      rx = Math.min(aw / 2 - b - 16, ry * 1.45);
+    }
+    if (rx < b * 2.5 || ry < b * 2.5) return null;
+    return { br: b, R: rx, Ry: ry, cx: ax + aw / 2, cy: cyy };
+  };
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     W = root.clientWidth; H = root.clientHeight;
@@ -124,37 +171,70 @@ function startLive(song: Song, diff: Difficulty) {
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const ks = State.settings.keySize;
-    cx = W / 2;
     const portrait = H > W * 1.1;
-    // YouTube policy: the player stays ≥ 200×200-equivalent, unobscured, with its own controls
+    region = { x: 0, y: 0, w: W, h: H };
+    let fit = null as ReturnType<typeof arcIn>;
     if (isYt) {
-      let vw: number, vh: number, vx: number;
-      if (portrait) { vw = W < 380 ? W : Math.min(W - 16, 640); vh = Math.max(200, vw * 9 / 16); vx = (W - vw) / 2; }
-      else { vh = clamp(H * 0.27, 200, 300); vw = vh * 16 / 9; vx = (W - vw) / 2; }
-      const vy = 6;
-      Object.assign(ytBox.style, { left: vx + 'px', top: vy + 'px', width: vw + 'px', height: vh + 'px' });
-      vidBottom = vy + vh;
-      hudY = portrait ? vidBottom + 4 : 10;
-      hudW = portrait ? Math.min(W * 0.5, 320) : Math.max(120, Math.min(320, vx - 40));
-      (root.querySelector('.live-pause') as HTMLElement).style.top = portrait ? (vidBottom + 8) + 'px' : '';
-      ov.style.top = vidBottom + 'px';
-    } else { vidBottom = 0; hudY = 10; hudW = Math.min(W * 0.5, 320); }
-    if (portrait) {                                // portrait (primary)
-      br = clamp(W * 0.092 * ks, 24, 50);
-      R = W / 2 - br - 8;
-      const top = isYt ? hudY + 92 : 130, bottom = H - 24;
-      Ry = Math.max(br * 3, Math.min(bottom - top - br * 2, R * 2.0));
-      const groupH = Ry + br * 2;
-      cy = Math.max(top + br * 1.7, top + (bottom - top - groupH) / 2 + br);
-    } else {                                       // landscape / desktop
-      br = clamp(Math.min(W, H) * 0.068 * ks, 26, 58);
-      cy = Math.max(br + 140, H * 0.24, vidBottom + br * 1.7 + 8);
-      Ry = Math.max(br * 3, H - cy - br - 22);
-      R = Math.min(W / 2 - br - 16, Ry * 1.45);
+      // YouTube policy: the player stays ≥ 200×200-equivalent, unobscured, with its own controls
+      const free = loadPos();
+      if (free) { vidH = 200; vidW = Math.min(356, W); placeVideo(clamp(free.x * W - vidW / 2, 0, W - vidW), clamp(free.y * H - vidH / 2, 0, H - vidH)); }
+      else if (portrait) { vidW = W < 380 ? W : Math.min(W - 16, 640); vidH = Math.max(200, vidW * 9 / 16); placeVideo((W - vidW) / 2, 48); }
+      else if (H >= 560) { vidH = clamp(H * 0.27, 200, 300); vidW = vidH * 16 / 9; placeVideo((W - vidW) / 2, 6); }
+      else { vidH = 200; vidW = Math.min(356, W * 0.45); vidH = Math.max(200, vidW * 9 / 16); placeVideo(8, Math.max(0, (H - vidH) / 2)); }  // short landscape (phone): video on the left
+      const shortLandscape = !portrait && H < 560;
+      const o = obstacle();
+      const cands = [
+        { x: 0, y: o.b, w: W, h: H - o.b },          // below the video
+        { x: 0, y: 0, w: W, h: o.t },                // above
+        { x: o.r, y: 0, w: W - o.r, h: H },          // right
+        { x: 0, y: 0, w: o.l, h: H },                // left
+      ].filter(c => c.w > 120 && c.h > 160);
+      let best = -1;
+      for (const c of (free || shortLandscape ? cands : cands.slice(0, 1))) {
+        const f = arcIn(c, ks);
+        if (!f) continue;
+        const score = f.br * 1000 + Math.min(f.R, f.Ry) + c.w * c.h / 1e6;
+        if (score > best) { best = score; region = c; fit = f; }
+      }
+      if (!fit && free) { savePos(null); resize(); return; }   // nowhere sensible: snap back to the default top layout
     }
+    if (!fit) fit = arcIn(region, ks) || { br: 24, R: W / 2 - 40, Ry: H * 0.4, cx: W / 2, cy: H * 0.3 };
+    ({ br, R, Ry, cx, cy } = fit);
+    hudX = region.x + 14; hudY = region.y + 10; hudW = Math.max(110, Math.min(region.w * 0.5, 320));
     placeLanes();
+    applyRegion();
   };
   const ro = new ResizeObserver(resize); ro.observe(root);
+  if (isYt) {
+    let drag: { dx: number; dy: number } | null = null;
+    ytHandle.querySelector('[data-reset]')!.addEventListener('click', e => { e.stopPropagation(); savePos(null); resize(); });
+    ytHandle.addEventListener('pointerdown', e => {
+      if ((e.target as HTMLElement).closest('[data-reset]')) return;
+      e.preventDefault();
+      try { ytHandle.setPointerCapture(e.pointerId); } catch { }
+      if (!loadPos()) {                              // first drag: switch to floating mode where the player is now
+        const r = ytBox.getBoundingClientRect();
+        savePos({ x: (r.left + r.width / 2) / W, y: (r.top + r.height / 2) / H });
+        resize();
+      }
+      const r = ytBox.getBoundingClientRect();
+      drag = { dx: e.clientX - (r.left + r.width / 2), dy: e.clientY - (r.top + r.height / 2) };
+      root.classList.add('yt-dragging');
+    });
+    ytHandle.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const cxp = clamp(e.clientX - drag.dx, vidW / 2, W - vidW / 2), cyp = clamp(e.clientY - drag.dy, vidH / 2, H - vidH / 2);
+      placeVideo(cxp - vidW / 2, cyp - vidH / 2);
+    });
+    const end = () => {
+      if (!drag) return;
+      drag = null; root.classList.remove('yt-dragging');
+      const r = ytBox.getBoundingClientRect();
+      savePos({ x: (r.left + r.width / 2) / W, y: (r.top + r.height / 2) / H });
+      resize();                                  // re-arrange the game around the new video position
+    };
+    ytHandle.addEventListener('pointerup', end); ytHandle.addEventListener('pointercancel', end);
+  }
   resize();
 
   // ---- judgement ----
@@ -197,6 +277,7 @@ function startLive(song: Song, diff: Difficulty) {
   };
   const autoplay = !!(window as any).__MIR_AUTO;
   let seekBack: number | null = null;
+  let rewardP: Promise<any> | null = null;
   const update = (t: number) => {
     // YouTube: a jump in video time means the user dragged the progress bar → stop before judging anything
     if (isYt) {
@@ -262,7 +343,6 @@ function startLive(song: Song, diff: Difficulty) {
   const onVis = () => { if (document.visibilityState === 'hidden' && running && !paused && !ended) pause(); };
   document.addEventListener('visibilitychange', onVis);
   root.querySelector('.live-pause')!.addEventListener('click', () => { if (!ended) pause(); });
-  if (isYt) (root.querySelector('.live-pause') as HTMLElement).style.right = '12px';
 
   // ---- audio control ----
   const startAudio = (fromSongTime: number) => {
@@ -308,7 +388,7 @@ function startLive(song: Song, diff: Difficulty) {
     document.body.classList.remove('in-live');
     root.remove();
   };
-  const restart = () => { cleanup(); startLive(song, diff); };
+  const restart = () => { cleanup(); startLive(song, diff, opts); };
 
   function showPauseMenu(why = '') {
     ov.hidden = false;
@@ -341,17 +421,19 @@ function startLive(song: Song, diff: Difficulty) {
     };
     const prevBest = bestFor(song.id, diff);
     const before = progress();
-    await savePlay(rec);
+    if (practice) rec.exp = 0; else await savePlay(rec);     // practice runs leave no record and give no EXP
+    rewardP = !practice && !failed && Auth.signedIn ? Auth.claimLive(rec.durationMs).catch(e => ({ granted: false, reason: 'error', message: e.message })) : null;
     const after = progress();
     setTimeout(() => showResult(rec, prevBest, before, after), failed ? 900 : 500);
   }
 
   function showResult(rec: PlayRecord, prev: PlayRecord | null, before: ReturnType<typeof progress>, after: ReturnType<typeof progress>) {
-    const newRec = !rec.failed && (!prev || rec.score > prev.score);
+    const newRec = !practice && !rec.failed && (!prev || rec.score > prev.score);
     const sugg = rec.avgErrMs != null && Math.abs(rec.avgErrMs) >= 12 ? clamp(State.settings.judgeOffset + rec.avgErrMs, -200, 200) : null;
     ov.hidden = false;
     ov.innerHTML = `<div class="live-card result">
       <p class="res-song"></p>
+      ${practice ? `<div class="res-banner">試玩結束・不留紀錄</div>` : ''}
       ${rec.failed ? `<div class="res-banner fail">LIVE FAILED</div>` : rec.pfc ? `<div class="res-banner pfc">PERFECT FULL COMBO</div>` : rec.fc ? `<div class="res-banner fc">FULL COMBO</div>` : `<div class="res-banner">LIVE CLEAR</div>`}
       <div class="res-main"><div class="rank r-${rec.rank}">${rec.rank}</div>
         <div><small>SCORE</small><b class="res-score">${rec.score.toLocaleString()}</b>${newRec ? `<em class="newrec">NEW RECORD</em>` : prev ? `<small>最高 ${prev.score.toLocaleString()}</small>` : ''}</div></div>
@@ -361,7 +443,8 @@ function startLive(song: Song, diff: Difficulty) {
         <li><span>準確率</span><b>${rec.accuracy.toFixed(2)}%</b></li>
         <li><span>遊玩時間</span><b>${fmtTime(rec.durationMs / 1000)}</b></li>
         <li><span>平均時間差</span><b>${rec.avgErrMs == null ? '—' : (rec.avgErrMs > 0 ? `偏慢 ${rec.avgErrMs}` : rec.avgErrMs < 0 ? `偏快 ${-rec.avgErrMs}` : '±0') + ' ms'}</b></li>
-        <li><span>EXP</span><b>+${rec.exp}${after.level > before.level ? ` · LEVEL UP! Lv.${after.level}` : ''}</b></li>
+        ${rewardP ? `<li><span>星晶</span><b data-reward>領取中…</b></li>` : ''}
+        ${practice ? '' : `<li><span>EXP</span><b>+${rec.exp}${after.level > before.level ? ` · LEVEL UP! Lv.${after.level}` : ''}</b></li>`}
       </ul>
       ${sugg != null ? `<div class="sugg"><span>你的點擊平均${rec.avgErrMs! > 0 ? '偏慢' : '偏快'} ${Math.abs(rec.avgErrMs!)} ms，建議判定偏移改為 ${sugg > 0 ? '+' : ''}${sugg} ms</span><button class="btn ghost sm" data-apply>套用</button></div>` : ''}
       <div class="row res-btns"><button class="btn ghost big" data-sel>${icon('back')}選歌</button><button class="btn primary big" data-retry>${icon('live')}再來一次</button></div>
@@ -371,6 +454,8 @@ function startLive(song: Song, diff: Difficulty) {
     ov.querySelector('[data-sel]')!.addEventListener('click', () => { cleanup(); go('live'); });
     ov.querySelector('[data-apply]')?.addEventListener('click', async e => { await saveSettings({ judgeOffset: sugg! }); (e.currentTarget as HTMLElement).replaceWith(document.createTextNode('已套用')); });
     (window as any).__MIR_LAST = rec;
+    rewardP?.then(r => { const el = ov.querySelector('[data-reward]'); if (!el) return;
+      el.textContent = r && r.granted ? `+${r.amount}（今天還有 ${r.remaining_today} 次）` : r && r.reason === 'daily_cap' ? '今日 LIVE 獎勵已達上限' : r && r.reason === 'too_soon' ? '間隔太短，這次沒有獎勵' : '無法領取（' + ((r && r.message) || '網路錯誤') + '）'; });
   }
 
   // ---- rendering ----
@@ -486,9 +571,9 @@ function startLive(song: Song, diff: Difficulty) {
     }
 
     // HUD
-    const pad = 14, top = hudY;
+    const pad = hudX, top = hudY;
     const prog = songDur ? clamp(t / songDur, 0, 1) : 0;
-    g.fillStyle = '#ffffff22'; g.fillRect(0, isYt ? vidBottom + 1 : 0, W, 4); g.fillStyle = '#ffd1e6'; g.fillRect(0, isYt ? vidBottom + 1 : 0, W * prog, 4);
+    g.fillStyle = '#ffffff22'; g.fillRect(region.x, region.y, region.w, 4); g.fillStyle = '#ffd1e6'; g.fillRect(region.x, region.y, region.w * prog, 4);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = '#fff'; g.font = `800 ${W < 500 ? 22 : 28}px "M PLUS Rounded 1c",sans-serif`;
     g.fillText(Math.round(score).toLocaleString(), pad, top + 30);
@@ -558,7 +643,7 @@ function startLive(song: Song, diff: Difficulty) {
     });
   }
 
-  (window as any).__MIR_LIVE = { songTime: () => songTime(performance.now()), pause: () => pause(), resume: () => resumeWithCountdown() };
+  (window as any).__MIR_LIVE = { lanes: () => ({ pts: pts.map(p => [...p]), br, region: { ...region } }), songTime: () => songTime(performance.now()), pause: () => pause(), resume: () => resumeWithCountdown() };
   // ---- boot ----
   (async () => {
     try {
@@ -593,7 +678,7 @@ function pageLive() {
     const ok = canPlay(s);
     return `<li class="song ${ok ? '' : 'dim'}"><button class="song-m row-sel" data-pick="${esc(s.id)}">${coverBox(s)}
       <span class="sm-t"><b>${esc(s.title)}</b><small>${esc(s.artist || '未填寫歌手')}</small>
-      <span class="meta"><i>${fmtTime(s.duration)}</i><i>${s.bpm ? s.bpm + ' BPM' : 'BPM 未設定'}</i>${s.source === 'youtube' ? `<i class="src yt">YOUTUBE</i>` : ''}${!ok ? `<i class="cb warn">${icon('alert')}${s.source === 'youtube' ? '此環境無法播放 YouTube' : '此裝置沒有音訊'}</i>` : ''}</span>
+      <span class="meta"><i>${fmtTime(s.duration)}</i><i>${s.bpm ? s.bpm + ' BPM' : 'BPM 未設定'}</i>${State.charts.get(s.id + '|normal') && !State.charts.get(s.id + '|normal').deleted ? `<i class="cb ok">${icon('check')}${State.charts.get(s.id + '|normal').origin === 'audio' ? '自動譜面' : '已存譜面'}</i>` : ''}${s.source === 'youtube' ? `<i class="src yt">YOUTUBE</i>` : ''}${!ok ? `<i class="cb warn">${icon('alert')}${s.source === 'youtube' ? '此環境無法播放 YouTube' : '此裝置沒有音訊'}</i>` : ''}</span>
       <span class="dmarks">${DIFFS.map(d => { const b = bestFor(s.id, d); return `<i class="dm d-${d} ${b ? 'has' : ''}" title="${DIFF_LABEL[d]}">${b ? esc(b.rank) : '·'}</i>`; }).join('')}</span></span>
       ${icon('play', 'go')}</button></li>`;
   }).join('')}</ul>`
@@ -606,39 +691,54 @@ function pageLive() {
 }
 function fineHint() { return matchMedia('(pointer:fine)').matches ? `鍵盤：${keyLayout().name.replace(/（.*）/, '')} 對應 9 個按鍵（左到右），數字鍵 1–9 也可以用，Esc 暫停。鍵位可在設定中切換。` : '觸控：點擊或長按畫面上的 9 個圓形按鍵，兩指可同時操作。'; }
 
+function chartOriginText(s: Song, g: { chart: Chart; saved: boolean } | null): string {
+  if (!g) return '';
+  if (g.chart.origin === 'audio') return `<b>自動分析譜面</b>：依音訊的節拍、Onset（音頭）與段落能量產生。這是演算法推估的結果，並非百分之百準確，若覺得對不準可到「管理譜面」調整或重新生成。`;
+  if (g.chart.origin === 'manual') return `<b>人工製作譜面</b>`;
+  return `<b>BPM 節拍譜</b>：依 BPM 與 Offset 排列音符，不分析音訊內容。${s.source === 'youtube' ? 'YouTube 歌曲只能使用這種譜面。' : '可到「管理譜面」分析音樂，產生跟著真實節奏的自動譜面。'}`;
+}
 function openLiveSetup(id: string) {
   const s = State.songs.get(id);
   if (!s) return;
-  if (!s.bpm) {
-    openSheet('需要 BPM', `<p class="lead">「${esc(s.title)}」還沒有設定 BPM。目前的譜面是依照 BPM 節拍產生，請先在歌曲資訊中輸入 BPM，或播放音樂並用 TAP 測速。</p>
-      <button class="btn primary block big" data-set>${icon('music')}設定 BPM</button>`, (root, close) => root.querySelector('[data-set]')!.addEventListener('click', () => { close(); openSongDetail(id); }));
+  if (!hasAnyChart(s)) {
+    openSheet('需要譜面', `<p class="lead">「${esc(s.title)}」還沒有譜面。${s.source === 'upload' ? '可以讓系統分析音樂，自動產生四種難度的譜面；或手動設定 BPM 使用節拍譜。' : 'YouTube 歌曲需要設定 BPM 才能產生節拍譜。'}</p>
+      ${s.source === 'upload' ? `<button class="btn primary block big" data-ana>${icon('star')}分析音樂並產生譜面</button>` : ''}
+      <button class="btn ghost block big" data-set style="margin-top:10px">${icon('music')}手動設定 BPM</button>`, (root, close) => {
+      root.querySelector('[data-set]')!.addEventListener('click', () => { close(); openSongDetail(id); });
+      root.querySelector('[data-ana]')?.addEventListener('click', () => { close(); openChartManager(id, true); });
+    });
     return;
   }
   let sel: Difficulty = (localStorageGet('mir.lastDiff') as Difficulty) || 'normal';
+  if (!getChart(s, sel)) sel = DIFFS.find(d => getChart(s, d))!;
   const cards = DIFFS.map(d => {
-    const { chart, check } = getChart(s, d);
+    const g = getChart(s, d);
     const b = bestFor(s.id, d);
-    return `<button class="dcard d-${d}" data-d="${d}"><b>${DIFF_LABEL[d]}</b><span class="stars">${'★'.repeat(Math.min(check.stars, 12))}</span>
-      <small>${chart.totalNotes} 音符 · 長按 ${check.holds} · 雙押 ${check.doubles}</small>
+    if (!g) return `<button class="dcard d-${d}" data-d="${d}" disabled><b>${DIFF_LABEL[d]}</b><small>沒有譜面</small></button>`;
+    return `<button class="dcard d-${d}" data-d="${d}"><b>${DIFF_LABEL[d]}</b><span class="stars">${'★'.repeat(Math.min(g.check.stars, 12))}</span>
+      <small>${g.chart.totalNotes} 音符 · 長按 ${g.check.holds} · 雙押 ${g.check.doubles}</small>
       <small class="best">${b ? `${esc(b.rank)} · ${b.score.toLocaleString()}${b.pfc ? ' · PFC' : b.fc ? ' · FC' : ''}` : '尚未遊玩'}</small></button>`;
   }).join('');
+  const bpmLine = (() => { const g = getChart(s, sel)!; return `${g.chart.bpm} BPM · ${fmtTime(s.duration)}`; })();
   openSheet('LIVE 準備', `
-    <div class="setup-top">${coverBox(s, 'sm')}<div><b class="st-title"></b><small>${s.bpm} BPM · Offset ${s.offsetMs} ms · ${fmtTime(s.duration)}</small></div></div>
+    <div class="setup-top">${coverBox(s, 'sm')}<div><b class="st-title"></b><small>${bpmLine}</small></div><button class="btn ghost sm" data-mgr style="margin-left:auto">${icon('editor')}管理譜面</button></div>
     <div class="dgrid">${cards}</div>
-    <div class="chart-note">${icon('star')}<span><b>BPM 節拍譜（基礎）</b>：依 BPM 與 Offset 排列音符，尚未分析音訊內容。${s.source === 'youtube' ? 'YouTube 歌曲會一直使用這種譜面。' : 'PHASE 4 會為上傳的音樂加入 Beat/Onset 分析的自動譜面。'}</span></div>
+    <div class="chart-note" data-origin></div>
     <div class="chk" data-chk></div>
     ${s.source === 'youtube' ? `<div class="chart-note">${icon('yt')}<span><b>YouTube 模式</b>：影片會顯示在畫面上方（依 YouTube 規範不可遮擋）。嵌入播放器無法取得音訊波形，因此只能使用 BPM 節拍譜。</span></div>` : ''}
     ${canPlay(s) ? '' : `<div class="err">${s.source === 'youtube' ? esc(YTApi.reason()) : '這台裝置沒有此歌曲的音訊檔，且雲端沒有副本，無法開始。'}</div>`}
-    <button class="btn primary block big" data-go ${canPlay(s) ? '' : 'disabled'}>${icon('live')}LIVE START</button>`, (root) => {
+    <button class="btn primary block big" data-go ${canPlay(s) ? '' : 'disabled'}>${icon('live')}LIVE START</button>`, (root, close) => {
     (root.querySelector('.st-title') as HTMLElement).textContent = s.title;
     const paint = () => {
       root.querySelectorAll<HTMLElement>('[data-d]').forEach(b => b.classList.toggle('on', b.dataset.d === sel));
-      const { check } = getChart(s, sel);
-      (root.querySelector('[data-chk]') as HTMLElement).innerHTML = check.ok ? `<span class="okc">${icon('check')}譜面檢查通過</span> · 平均 ${check.nps.toFixed(1)} 音符/秒`
-        : `<span class="bad">${icon('alert')}譜面檢查發現 ${check.issues.length} 個問題</span>：${check.issues.slice(0, 3).map(esc).join('、')}`;
+      const g = getChart(s, sel)!;
+      (root.querySelector('[data-origin]') as HTMLElement).innerHTML = icon(g.chart.origin === 'audio' ? 'music' : 'star') + `<span>${chartOriginText(s, g)}</span>`;
+      (root.querySelector('[data-chk]') as HTMLElement).innerHTML = g.check.ok ? `<span class="okc">${icon('check')}譜面檢查通過</span> · 平均 ${g.check.nps.toFixed(1)} 音符/秒`
+        : `<span class="bad">${icon('alert')}譜面檢查發現 ${g.check.issues.length} 個問題</span>：${g.check.issues.slice(0, 3).map(esc).join('、')}`;
     };
     root.querySelectorAll<HTMLElement>('[data-d]').forEach(b => b.addEventListener('click', () => { sel = b.dataset.d as Difficulty; localStorageSet('mir.lastDiff', sel); paint(); }));
     root.querySelector('[data-go]')!.addEventListener('click', () => startLive(s, sel));
+    root.querySelector('[data-mgr]')!.addEventListener('click', () => { close(); openChartManager(s.id); });
     paint();
     hydrateCovers(root);
   });

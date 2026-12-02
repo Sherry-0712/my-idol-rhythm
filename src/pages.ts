@@ -27,6 +27,9 @@ function renderRoute(soft = false) {
   if (r === 'home') pageHome();
   else if (r === 'music') pageMusic();
   else if (r === 'live') pageLive();
+  else if (r === 'login') pageLogin();
+  else if (r === 'gacha') pageGacha();
+  else if (r === 'cards') pageCards();
   else if (r === 'profile') pageProfile();
   else if (r === 'prefs') pagePrefs();
   else pageSoon(r);
@@ -63,8 +66,8 @@ function pageHome() {
   const plays = playStats().plays;
   const recent = [...songs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
   const phases = [
-    [1, '基礎架構・音樂匯入・本機/雲端存檔', 'done'], [2, '9 鍵音遊核心・判定・結算', 'done'], [3, 'YouTube 歌曲（獨立部署版）', 'next'],
-    [4, '自動音訊分析與四難度譜面', ''], [5, '角色・抽卡・卡片收藏', ''], [6, '卡片編輯器', ''], [7, '自創角色・隊伍・技能', ''], [8, 'Supabase 帳號與雲端', ''], [9, '成就・效能・完善', ''],
+    [1, '基礎架構・音樂匯入・本機/雲端存檔', 'done'], [2, '9 鍵音遊核心・判定・結算', 'done'], [3, 'YouTube 歌曲（獨立部署版）', 'done'],
+    [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'next'], [7, '自創角色・隊伍・技能', ''], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・效能・完善', ''],
   ];
   view().innerHTML = `
   <section class="hero">
@@ -220,9 +223,9 @@ function openUpload() {
       const est = await (navigator.storage as any)?.estimate?.().catch(() => null);
       const free = est && est.quota ? est.quota - est.usage : null;
       const cloudLine = !Cloud.ready ? '未啟用（僅保存在本機）'
-        : !Cloud.assets ? '你在此 Artifact 沒有上傳檔案的權限，音訊只保存在本機'
-        : f.size > CLOUD_AUDIO_MAX ? `超過雲端單檔上限 ${fmtBytes(CLOUD_AUDIO_MAX)}，音訊只保存在本機（歌曲資訊仍會同步）`
-        : `約 ${fmtBytes(Math.ceil(f.size * 4 / 3))}（以文字容器保存）`;
+        : !Cloud.canUpload ? '你在此 Artifact 沒有上傳檔案的權限，音訊只保存在本機'
+        : f.size > Cloud.maxAudio ? `超過雲端單檔上限 ${fmtBytes(Cloud.maxAudio)}，音訊只保存在本機（歌曲資訊仍會同步）`
+        : Cloud.be!.kind === 'claude' ? `約 ${fmtBytes(Math.ceil(f.size * 4 / 3))}（以文字容器保存）` : `${fmtBytes(f.size)}（私人雲端空間）`;
       finfo.hidden = false;
       finfo.innerHTML = `<div class="file-row">${icon('music')}<b></b></div>
         <ul class="kv"><li><span>檔案大小</span><b>${fmtBytes(f.size)}</b></li>
@@ -245,7 +248,7 @@ function openUpload() {
     goBtn.addEventListener('click', async () => {
       if (!file) return;
       goBtn.disabled = true; err.hidden = true; stages.hidden = false;
-      const steps: Record<string, string> = { read: '讀取檔案', decode: '解碼並驗證音訊', save: '保存到本機', cloud: '上傳到個人雲端' };
+      const steps: Record<string, string> = { read: '讀取檔案', decode: '解碼並驗證音訊', save: '保存到本機', analyze: '分析節拍與段落', chart: '產生四種難度譜面', cloud: '上傳到個人雲端' };
       const drawStage = (cur: string, p?: number) => {
         const order = Object.keys(steps).filter(k => k !== 'cloud' || Cloud.ready);
         const ci = order.indexOf(cur);
@@ -255,6 +258,12 @@ function openUpload() {
       };
       try {
         const song = await importSong(file, title.value, artist.value, drawStage);
+        let anaNote = '';
+        try {
+          drawStage('analyze', 0);
+          await autoAnalyzeAndChart(song, (p, label) => drawStage(p >= 1 ? 'chart' : 'analyze', p >= 1 ? undefined : p));
+        } catch (ae: any) { anaNote = '自動分析失敗：' + (ae.message || ae) + '。可稍後在「分析與譜面」重試，或手動設定 BPM。'; }
+        if (anaNote) toast(anaNote, 'err');
         if (Cloud.ready && song.cloudAudio === 'pending') {
           drawStage('cloud');
           stages.insertAdjacentHTML('beforeend', '<p class="hint">雲端平台不回報位元組進度，完成後會自動標示「雲端」。可以先關閉此視窗。</p>');
@@ -307,10 +316,11 @@ function openSongDetail(id: string) {
       <li><span>儲存位置</span><b>${s.audioLocal ? '此裝置' : ''}${s.audioLocal && s.audioAsset ? ' + ' : ''}${s.audioAsset ? '個人雲端' : ''}${!s.audioLocal && !s.audioAsset ? '無音訊副本' : ''}</b></li>`}
       <li><span>遊玩次數</span><b>${songPlays(s.id)} 次</b></li>
       <li><span>最高分</span><b>${DIFFS.map(d => { const b = bestFor(s.id, d); return b ? `${DIFF_LABEL[d]} ${b.score.toLocaleString()}` : ''; }).filter(Boolean).join('・') || '—'}</b></li>
-      <li><span>譜面</span><b>${s.bpm ? 'BPM 節拍譜（4 難度）' : '設定 BPM 後產生'}</b></li>
+      <li><span>譜面</span><b>${(() => { const g = getChart(s, 'normal'); return !g ? '尚無（可分析音樂或設定 BPM）' : g.saved ? (g.chart.origin === 'audio' ? '自動分析譜面（已保存）' : '已保存譜面') : 'BPM 節拍譜'; })()}</b></li>
     </ul>
     <div class="row wrap">
       <button class="btn primary" data-pv>${icon('play')}試聽</button>
+      <button class="btn ghost" data-cm>${icon('editor')}分析與譜面</button>
       <button class="btn ghost ${s.favorite ? 'on' : ''}" data-fv>${icon('heart')}${s.favorite ? '已收藏' : '收藏'}</button>
       <span class="grow"></span>
       <button class="btn danger" data-del>${icon('trash')}刪除</button>
@@ -338,6 +348,7 @@ function openSongDetail(id: string) {
       const t = root.querySelector('[data-tap] b') as HTMLElement;
       if (b) { val('bpm').value = String(b); t.textContent = b + ' BPM'; } else t.textContent = `TAP ${tap.count()}/4`;
     });
+    root.querySelector('[data-cm]')!.addEventListener('click', () => { close(); openChartManager(s.id); });
     root.querySelector('[data-pv]')!.addEventListener('click', () => { if (!isYtSong) { Player.play(s); return; } try { ytp ? ytp.playVideo() : st.textContent = YTApi.reason(); } catch { } });
     root.querySelector('[data-fv]')!.addEventListener('click', async e => {
       s.favorite = !s.favorite; await saveSong(s);
@@ -353,7 +364,7 @@ function openSongDetail(id: string) {
         const jpg = await squareImage(f, 512);
         await Local.put('blobs', jpg, 'cover:' + s.id);
         dropBlobUrl('cover:' + s.id);
-        if (s.coverAsset && Cloud.assets) { try { await Cloud.assets.delete(s.coverAsset); } catch { } }
+        if (s.coverAsset && Cloud.canUpload) { try { await Cloud.be!.remove(s.coverAsset); } catch { } }
         s.coverLocal = true; s.coverAsset = null;
         await saveSong(s);
         const box = root.querySelector('.det-cover .cover') as HTMLElement;
@@ -411,14 +422,33 @@ async function pageProfile() {
   </section>
   <section class="panel">
     <header class="panel-h"><h2>帳號與存檔</h2></header>
-    <ul class="kv">
+    ${Auth.configured() ? (Auth.signedIn ? `<ul class="kv">
+      <li><span>帳號</span><b class="acct-email"></b></li>
+      <li><span>電子郵件驗證</span><b>${Auth.user.email_confirmed_at ? '已驗證' : '未驗證'}</b></li>
+      <li><span>星晶</span><b>${Auth.profile ? Auth.profile.gems : '—'}</b></li>
+      <li><span>免費招募</span><b>${Auth.profile ? Auth.profile.free_pulls : '—'} 次</b></li>
+      <li><span>持有卡片</span><b>${Auth.inventory.length} 張</b></li>
+      <li><span>同步狀態</span><b>${SYNC_LABEL[State.sync]}</b></li>
+    </ul>
+    <div class="row"><button class="btn ghost" data-pw>變更密碼</button><button class="btn danger" data-logout>登出</button></div>
+    <p class="hint">登出時會清除這台裝置上的遊戲資料（雲端帳號的資料不受影響），適合在共用裝置上使用。</p>`
+    : `<p class="lead">目前以訪客身分遊玩，資料只保存在這台裝置。登入後可以跨裝置同步、抽卡收集偶像，訪客資料會自動合併到帳號。</p>
+    <div class="row"><a class="btn primary" href="#login">${icon('profile')}登入／註冊</a></div>${Auth.status === 'error' ? `<div class="err">${esc(Auth.error)}</div>` : ''}`)
+    : `<ul class="kv">
       <li><span>帳號</span><b>${State.account ? 'claude.ai 帳號（已登入）' : '訪客（僅本機存檔）'}</b></li>
       <li><span>玩家 ID</span><b class="mono">${esc(State.account ? State.account.id.slice(0, 12) : 'LOCAL')}</b></li>
       <li><span>同步狀態</span><b>${SYNC_LABEL[State.sync]}</b></li>
       <li><span>建立日期</span><b>${fmtDate(p.createdAt)}</b></li>
     </ul>
-    <p class="hint">${isArtifact() ? 'Artifact 版使用 claude.ai 登入身分做為帳號。' : '獨立部署版目前沒有帳號系統，資料只存在這個瀏覽器。'}電子郵件註冊、驗證與密碼重設會在 PHASE 8 的 Supabase 版本提供。</p>
+    <p class="hint">${isArtifact() ? 'Artifact 版使用 claude.ai 登入身分做為帳號；抽卡與卡片收藏請在獨立部署版（Vercel）登入使用。' : '帳號系統尚未設定（需要在 Vercel 設定 Supabase，見 README）。'}</p>`}
   </section>`;
+  const ae = view().querySelector('.acct-email'); if (ae) ae.textContent = Auth.user.email || '';
+  view().querySelector('[data-pw]')?.addEventListener('click', openNewPasswordSheet);
+  view().querySelector('[data-logout]')?.addEventListener('click', async () => {
+    const pending = Sync.outbox.length;
+    if (!await confirmDialog('登出？', (pending ? `還有 ${pending} 筆資料尚未同步到雲端，登出後會遺失。` : '') + '登出會清除這台裝置上的遊戲資料，雲端帳號的資料會保留。', '登出')) return;
+    await Auth.signOut();
+  });
   const v = view();
   (v.querySelector('[data-name]') as HTMLInputElement).value = p.name;
   const av = await avatarSrc();
@@ -435,7 +465,7 @@ async function pageProfile() {
     try {
       const jpg = await squareImage(f, 256);
       await Local.put('blobs', jpg, 'avatar'); dropBlobUrl('avatar');
-      if (p.avatarAsset && Cloud.assets) { try { await Cloud.assets.delete(p.avatarAsset); } catch { } }
+      if (p.avatarAsset && Cloud.canUpload) { try { await Cloud.be!.remove(p.avatarAsset); } catch { } }
       await saveProfile({ avatarLocal: true, avatarAsset: null });
       toast('頭像已更新', 'ok'); pageProfile();
     } catch (er: any) { toast('頭像處理失敗：' + (er.message || er), 'err'); }
@@ -498,8 +528,8 @@ async function pagePrefs() {
   const st = v.querySelector('[data-storage]') as HTMLElement;
   const est = await (navigator.storage as any)?.estimate?.().catch(() => null);
   let html = `<li><span>本機已用</span><b>${est ? fmtBytes(est.usage) + ' / ' + fmtBytes(est.quota) : '瀏覽器未提供'}</b></li>`;
-  if (Cloud.assets) {
-    try { const r = await Cloud.assets.list(); html += `<li><span>雲端檔案</span><b>${r.usage.files} 個 · ${fmtBytes(r.usage.bytes)} / ${fmtBytes(r.usage.maxBytes)}</b></li>`; }
+  if (Cloud.canUpload) {
+    try { const u = await Cloud.be!.usage(); html += `<li><span>雲端檔案</span><b>${u ? esc(u) : Cloud.be!.kind === 'supabase' ? 'Supabase 私人空間（單檔上限 50 MB）' : '—'}</b></li>`; }
     catch { html += `<li><span>雲端檔案</span><b>無法讀取</b></li>`; }
   } else html += `<li><span>雲端檔案</span><b>${Cloud.ready ? '沒有上傳權限' : '未啟用'}</b></li>`;
   if (st.isConnected) st.innerHTML = html;
@@ -516,8 +546,6 @@ function playTapSE() {
 
 // ---------------- coming-soon pages (honest status, no fake controls) ----------------
 const SOON: Record<string, { title: string; what: string[] }> = {
-  gacha: { title: '角色抽卡', what: ['單抽／十連抽與稀有度演出', '公開機率表', '由可信任後端產生結果與扣除星晶'] },
-  cards: { title: '卡片收藏', what: ['N～UR 五種稀有度與框架', 'Smile・Pure・Cool 屬性', '依稀有度／屬性／角色篩選'] },
   team: { title: '隊伍編輯', what: ['最多 9 張卡片、多組隊伍', '隊長技能與屬性加成', '技能實際影響 LIVE 分數與生命'] },
   editor: { title: '卡片編輯器', what: ['圖層、文字、裝飾與稀有度模板', 'Undo／Redo', 'PNG 高解析度匯出'] },
   achievements: { title: '成就', what: ['第一次完成歌曲、Full Combo', '上傳第一首歌、抽到第一張 UR', '收藏與創作成就'] },
