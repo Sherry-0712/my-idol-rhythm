@@ -87,7 +87,7 @@ async function importSong(file: File, title: string, artist: string, onStage: (s
   const t = Date.now();
   const blob = new Blob([file], { type: info.mime });
   try { await Local.put('blobs', blob, 'audio:' + id); }
-  catch { throw new Error('本機儲存空間不足，無法保存音樂檔。'); }
+  catch (e: any) { console.warn('save audio failed', e); throw new Error(await storageErrorText(e, '音樂檔')); }
   const song: Song = {
     id, title: title.trim() || file.name.replace(/\.[^.]+$/, ''), artist: artist.trim(), source: 'upload',
     mime: info.mime, ext: info.ext, fileSize: file.size, duration: info.duration, sampleRate: info.sampleRate, channels: info.channels,

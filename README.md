@@ -2,7 +2,7 @@
 
 原創日系偶像卡牌節奏遊戲。這個資料夾可以直接部署到 Vercel；接上 Supabase 後即有**帳號、跨裝置同步、抽卡與卡片收藏**。
 
-## 目前狀態（PHASE 9）
+## 目前狀態（PHASE 10）
 
 | 功能 | Artifact 版 | 獨立部署版（Vercel） |
 |---|---|---|
@@ -26,6 +26,7 @@
    - 打開本資料夾的 `supabase/schema.sql`，**全部複製貼上**，按 **Run**。
    - 再開一個 New query，貼上 `supabase/seed.sql`（偶像與卡片資料），按 **Run**。
    - 再執行 `supabase/phase7.sql`（隊伍、養成、自創角色）與 `supabase/phase9.sql`（成就）；兩者都已包含在 schema.sql 末尾，跑過完整 schema.sql 就不用再跑。
+   - 再執行 `supabase/phase10.sql`（同一張卡不能重複編入隊伍）；已包含在 schema.sql 末尾，跑過完整 schema.sql 就不用再跑。
    - （已在舊版 schema 註冊過帳號、或出現「沒有權限」時）再執行 `supabase/fix-grants.sql`：補上資料表權限並補發新手禮。若抽卡出現 `gen_random_bytes does not exist`，執行 `supabase/fix-random.sql`。
    - 兩個檔案都可以重複執行，不會產生重複資料。
 3. 左側選 **Authentication** → **URL Configuration**：
@@ -62,7 +63,7 @@
 | 覺醒／技能升級 | 消耗 1 張相同卡片；覺醒：等級上限 +10、能力 +10%；技能等級最高 8（每級機率 +3%、效果 +15%） |
 | 自創角色 | 最多 12 位；每位得到 1 張 R 級卡（能力由規則決定） |
 | 成就 | 27 個；有星晶獎勵的 12 個由伺服器重新檢查條件才發放（claim_achievement） |
-| 隊伍 | 最多 5 組、每組 9 張；同屬性卡 +10%，隊長技能加成該屬性；戰力每 400 點 LIVE 分數 +1% |
+| 隊伍 | 最多 5 組、每組 9 張；同一張卡片的複本只能編入 1 張（伺服器檢查）；同屬性卡 +10%，隊長技能加成該屬性；戰力每 400 點 LIVE 分數 +1% |
 | 單抽／十連 | 25／250 星晶；免費招募券優先使用 |
 | 機率 | R 80%、SR 15%、SSR 4%、UR 1%；十連保底 SR 以上 |
 

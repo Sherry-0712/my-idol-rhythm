@@ -159,7 +159,8 @@ const Teams = {
     const ranked = [...Auth.inventory].map(inv => ({ inv, def: defOfInv(inv) })).filter(x => x.def)
       .map(x => ({ ...x, v: cardStats(x.def, x.inv)[attr] * (x.def.attribute === attr ? 1.1 : 1) })).sort((a, b) => b.v - a.v);
     const pick: any[] = [];
-    for (const x of ranked) { if (pick.length >= 9) break; pick.push(x); }
+    const seen = new Set<string>();                         // one copy of each card per team
+    for (const x of ranked) { if (pick.length >= 9) break; if (seen.has(x.def.id)) continue; seen.add(x.def.id); pick.push(x); }
     const lead = [...pick].sort((a, b) => ((b.def.leader && b.def.leader.attribute === attr ? b.def.leader.percent : 0) - (a.def.leader && a.def.leader.attribute === attr ? a.def.leader.percent : 0)) || b.v - a.v)[0];
     const order = [4, 3, 5, 2, 6, 1, 7, 0, 8];               // strongest in the middle, like a real formation
     const rest = pick.filter(x => x !== lead);
@@ -303,14 +304,16 @@ function pickCard(t: Team, slot: number) {
   const draw = (root: HTMLElement) => {
     const list = Auth.inventory.map(inv => ({ inv, def: defOfInv(inv) })).filter(x => x.def)
       .map(x => ({ ...x, v: Math.round(cardStats(x.def, x.inv)[attr] * (x.def.attribute === attr ? 1.1 : 1)) })).sort((a, b) => b.v - a.v);
-    root.querySelector('[data-plist]')!.innerHTML = list.map(x => { const at = t.members.indexOf(x.inv.id);
-      return `<button class="ed-pk ${at >= 0 ? 'tg' : ''}" data-inv="${x.inv.id}"><img src="${cardFace(x.def.id)}" data-face="${esc(x.def.id)}" alt="" loading="lazy"><small>${ATTR_ZH[attr]} ${x.v.toLocaleString()}・Lv.${x.inv.level}</small>${at >= 0 ? `<em class="o">${at + 1} 號位</em>` : ''}</button>`; }).join('') || '<p class="hint">還沒有卡片。</p>';
-    root.querySelectorAll<HTMLElement>('[data-inv]').forEach(b => b.addEventListener('click', async () => {
+    // another copy of the same card already in a different slot → cannot be added
+    const sameAt = (x: any) => t.members.findIndex((id, s) => s !== slot && id && id !== x.inv.id && defOfInv(invById(id))?.id === x.def.id);
+    root.querySelector('[data-plist]')!.innerHTML = list.map(x => { const at = t.members.indexOf(x.inv.id), same = at < 0 ? sameAt(x) : -1;
+      return `<button class="ed-pk ${at >= 0 ? 'tg' : ''} ${same >= 0 ? 'off' : ''}" data-inv="${x.inv.id}" ${same >= 0 ? 'disabled' : ''}><img src="${cardFace(x.def.id)}" data-face="${esc(x.def.id)}" alt="" loading="lazy"><small>${ATTR_ZH[attr]} ${x.v.toLocaleString()}・Lv.${x.inv.level}</small>${at >= 0 ? `<em class="o">${at + 1} 號位</em>` : same >= 0 ? `<em class="o">同卡在 ${same + 1} 號位</em>` : ''}</button>`; }).join('') || '<p class="hint">還沒有卡片。</p>';
+    root.querySelectorAll<HTMLElement>('[data-inv]:not([disabled])').forEach(b => b.addEventListener('click', async () => {
       sheetClose?.(); try { await Teams.setMember(t, slot, b.dataset.inv!); renderTeam(); } catch (e: any) { toast(e.message, 'err'); }
     }));
   };
   openSheet(`選擇 ${slot + 1} 號位的卡片`, `<div class="seg wide">${['smile', 'pure', 'cool'].map(a => `<button data-pa="${a}" class="${a === attr ? 'on' : ''}">依 ${ATTR_ZH[a]} 排序</button>`).join('')}</div>
-    <p class="hint">數字是該屬性能力（同屬性 +10%）。已在隊伍中的卡片會與這個位置交換。</p><div class="ed-pick" data-plist></div>`, root => {
+    <p class="hint">數字是該屬性能力（同屬性 +10%）。已在隊伍中的卡片會與這個位置交換；同一張卡片的複本不能同時編入。</p><div class="ed-pick" data-plist></div>`, root => {
     root.querySelectorAll<HTMLElement>('[data-pa]').forEach(b => b.addEventListener('click', () => { attr = b.dataset.pa!; root.querySelectorAll('[data-pa]').forEach(x => x.classList.toggle('on', x === b)); draw(root); }));
     draw(root);
   }, true);

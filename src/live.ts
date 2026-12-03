@@ -95,6 +95,35 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   const keyDown = new Set<string>();
   const fx: { kind: 'judge' | 'burst'; j: number; lane: number; at: number }[] = [];
   const lastNoteEnd = notes.reduce((a, n) => Math.max(a, n.endTime), 0);
+  // team cards on the 9 lane buttons (slot n → lane n, leader in the middle), pre-cut into round icons
+  const ATTR_RING: Record<string, string> = { smile: '#ff6fae', pure: '#3fcf8e', cool: '#5b9bff' };
+  const laneIcon: (HTMLCanvasElement | null)[] = new Array(9).fill(null), laneSrc: string[] = new Array(9).fill('');
+  const laneRing: (string | null)[] = new Array(9).fill(null);
+  const cutIcon = (im: HTMLImageElement, focusY: number) => {
+    const S = 192, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d')!; x.beginPath(); x.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); x.clip();
+    const sw = Math.min(im.width, im.height) * 0.66, sx = (im.width - sw) / 2, sy = Math.max(0, Math.min(im.height - sw, im.height * focusY - sw / 2));
+    x.drawImage(im, sx, sy, sw, sw, 0, 0, S, S);
+    return c;
+  };
+  const loadLaneIcons = () => tctx && tctx.power.perCard.forEach((c, l) => {
+    if (!c || l > 8) return; laneRing[l] = ATTR_RING[c.def.attribute] || '#ffffff';
+    // the illustration without the card frame: a custom skin or custom idol uses its rendered face,
+    // official art uses the raw picture, program-drawn N cards use the frameless drawing
+    const d = c.def, skinned = !!(Skins[d.id] && Skins[d.id].designId) || d.id.startsWith('custom:');
+    let u = '', fy = 0.27;
+    if (skinned) u = cardFace(d.id);
+    else if (d.image) u = CardImgData.get(d.image) || '';
+    else { u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardSvg(d, true)); fy = 0.36; }
+    if (!u || u === laneSrc[l]) return; laneSrc[l] = u;
+    const im = new Image(); im.onload = () => { if (laneSrc[l] === u) laneIcon[l] = cutIcon(im, fy); }; im.src = u;
+  });
+  if (tctx) {
+    loadLaneIcons();
+    ensureCardArt(tctx.power.perCard.filter(Boolean).map(c => c!.def.id), 6000).then(loadLaneIcons);
+    // card art and custom skins arrive asynchronously: pick up the final image when it is ready
+    const iv = setInterval(loadLaneIcons, 1200); setTimeout(() => clearInterval(iv), 10000);
+  }
   let coverImg: HTMLImageElement | null = null;
   coverSrc(song).then(u => { if (u) { const im = new Image(); im.onload = () => coverImg = im; im.src = u; } });
   const fine = matchMedia('(pointer:fine)').matches;
@@ -554,11 +583,25 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     for (let l = 0; l < 9; l++) {
       const [x, y] = lanePos(l, 1);
       const on = lanePress[l] > 0 || laneHold[l] >= 0;
-      g.beginPath(); g.arc(x, y, br * (on ? 1.06 : 1), 0, Math.PI * 2);
-      g.fillStyle = on ? '#ffffff55' : '#ffffff1c'; g.fill();
-      g.lineWidth = on ? 5 : 3.5; g.strokeStyle = on ? '#ffd1e6' : '#ffffffaa'; g.stroke();
-      g.beginPath(); g.arc(x, y, br * 0.62, 0, Math.PI * 2); g.lineWidth = 1.5; g.strokeStyle = '#ffffff55'; g.stroke();
-      if (fine) { g.fillStyle = '#ffffffaa'; g.font = `800 ${Math.round(br * 0.42)}px "M PLUS Rounded 1c",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(KEYLABEL[l], x, y + 1); }
+      const rr = br * (on ? 1.06 : 1), ic = laneIcon[l];
+      if (ic) {
+        g.globalAlpha = on ? 1 : 0.9; g.drawImage(ic, x - rr, y - rr, rr * 2, rr * 2); g.globalAlpha = 1;
+        if (on) { g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fillStyle = '#ffffff40'; g.fill(); }
+        g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2);
+        g.lineWidth = on ? 6 : 4; g.strokeStyle = on ? '#ffffff' : laneRing[l] || '#ffffffaa'; g.stroke();
+        if (l === 4 && tctx) { g.beginPath(); g.arc(x, y, rr + 4, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = '#ffd75ecc'; g.stroke(); }
+      } else {
+        g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2);
+        g.fillStyle = on ? '#ffffff55' : '#ffffff1c'; g.fill();
+        g.lineWidth = on ? 5 : 3.5; g.strokeStyle = on ? '#ffd1e6' : '#ffffffaa'; g.stroke();
+        g.beginPath(); g.arc(x, y, br * 0.62, 0, Math.PI * 2); g.lineWidth = 1.5; g.strokeStyle = '#ffffff55'; g.stroke();
+      }
+      if (fine) {
+        g.font = `800 ${Math.round(br * (ic ? 0.3 : 0.42))}px "M PLUS Rounded 1c",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const ky = ic ? y + rr * 0.97 : y + 1;
+        if (ic) { g.fillStyle = '#2a1b4acc'; g.beginPath(); g.arc(x, ky, br * 0.22, 0, Math.PI * 2); g.fill(); }
+        g.fillStyle = ic ? '#ffffff' : '#ffffffaa'; g.fillText(KEYLABEL[l], x, ky + 1);
+      }
     }
 
     // notes (visible window)
@@ -809,15 +852,25 @@ function openLiveSetup(id: string) {
       const chips = `<div class="st-attr"><span>歌曲屬性</span><div class="seg">${['smile', 'pure', 'cool'].map(a => `<button data-sa="${a}" class="${a === attr ? 'on' : ''}">${ATTR_ZH[a]}</button>`).join('')}</div></div>`;
       if (isArtifact() || !Auth.configured()) { box.innerHTML = ''; return; }
       if (!Auth.signedIn) { box.innerHTML = `<p class="hint">${icon('team')} 登入後可以帶著隊伍上場：隊伍能力會加成分數，技能會在 LIVE 中發動。</p>`; return; }
+      if (!teamsLoaded) { box.innerHTML = chips + `<div class="st-team"><span class="spin"></span><small>正在載入隊伍…</small></div>`; return; }
       const t = Teams.active(); const pw = teamPower(t, attr);
-      box.innerHTML = chips + (t && t.members.some(Boolean)
-        ? `<div class="st-team"><span>${icon('team')}<b data-tn></b></span><small>${ATTR_ZH[attr]} 戰力 ${pw.appeal.toLocaleString()}・分數 +${Math.round((pw.mult - 1) * 100)}%・技能 ${pw.perCard.filter(c => c && c.def.skill).length} 張</small><button class="btn ghost sm" data-et>編輯隊伍</button></div>`
+      // one button per team: tap to choose which team goes on stage
+      const pick = Teams.list.length ? `<div class="st-tpick">${Teams.list.map(x => { const p = teamPower(x, attr);
+        return `<button data-tp="${x.id}" class="${t && x.id === t.id ? 'on' : ''}" ${x.members.some(Boolean) ? '' : 'disabled'}><b></b><small>${x.members.some(Boolean) ? `戰力 ${p.appeal.toLocaleString()}` : '空隊伍'}</small></button>`; }).join('')}</div>` : '';
+      box.innerHTML = chips + pick + (t && t.members.some(Boolean)
+        ? `<div class="st-faces">${t.members.map((id, k) => { const d = id ? defOfInv(invById(id)) : null;
+            return `<span class="${k === t.leader_slot ? 'lead' : ''} ${d ? 'a-' + d.attribute : ''}">${d ? `<img src="${cardFace(d.id)}" data-face="${esc(d.id)}" alt="">` : ''}</span>`; }).join('')}</div>
+          <div class="st-team"><span>${icon('team')}<b data-tn></b></span><small>${ATTR_ZH[attr]} 戰力 ${pw.appeal.toLocaleString()}・分數 +${Math.round((pw.mult - 1) * 100)}%・技能 ${pw.perCard.filter(c => c && c.def.skill).length} 張</small><button class="btn ghost sm" data-et>編輯隊伍</button></div>`
         : `<div class="st-team"><span>${icon('team')}還沒有隊伍</span><button class="btn ghost sm" data-et>編成隊伍</button></div>`);
       const tn = box.querySelector('[data-tn]'); if (tn && t) tn.textContent = t.name;
+      box.querySelectorAll<HTMLElement>('[data-tp]').forEach(b => { b.querySelector('b')!.textContent = Teams.list.find(x => x.id === b.dataset.tp)?.name || '';
+        b.addEventListener('click', async () => { await Teams.setActive(b.dataset.tp!); paintTeam(); }); });
       box.querySelectorAll<HTMLElement>('[data-sa]').forEach(b => b.addEventListener('click', async () => { s.attribute = b.dataset.sa as any; await saveSong(s); paintTeam(); }));
       box.querySelector('[data-et]')?.addEventListener('click', () => { close(); go('team'); });
     };
+    let teamsLoaded = !Auth.econReady;
     paintTeam();
+    if (Auth.econReady) Auth.econReady.then(() => { teamsLoaded = true; if (root.isConnected) paintTeam(); });
     root.querySelector('[data-mgr]')!.addEventListener('click', () => { close(); openChartManager(s.id); });
     paint();
     hydrateCovers(root);

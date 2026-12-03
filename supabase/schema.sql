@@ -202,7 +202,16 @@ begin
   if not exists (select 1 from public.player_inventory i where i.id = new.inventory_id and i.player_id = new.player_id)
      or not exists (select 1 from public.player_teams t where t.id = new.team_id and t.player_id = new.player_id) then
     raise exception 'team member must belong to player';
-  end if; return new;
+  end if;
+  -- the same card (another copy of it) may appear only once per team
+  if exists (select 1 from public.team_members m
+               join public.player_inventory a on a.id = m.inventory_id
+               join public.player_inventory b on b.id = new.inventory_id
+              where m.team_id = new.team_id and m.slot <> new.slot and m.inventory_id <> new.inventory_id
+                and coalesce(a.card_def_id, 'cc:' || a.custom_character_id::text) = coalesce(b.card_def_id, 'cc:' || b.custom_character_id::text)) then
+    raise exception 'same_card_in_team: 同一張卡片不能重複編入隊伍';
+  end if;
+  return new;
 end $$;
 drop trigger if exists trg_check_team_member on public.team_members;
 create trigger trg_check_team_member before insert or update on public.team_members for each row execute function public.check_team_member();
@@ -562,3 +571,9 @@ end $$;
 revoke all on function public.achievement_progress(uuid, text) from public, anon, authenticated;
 revoke all on function public.claim_achievement(text), public.my_achievement_progress() from public, anon;
 grant execute on function public.claim_achievement(text), public.my_achievement_progress() to authenticated;
+
+-- ===== PHASE 10 (also in phase10.sql) =====
+-- remove copies of the same card already sitting together in one team (keeps the lowest slot)
+delete from public.team_members m using public.team_members k, public.player_inventory a, public.player_inventory b
+ where m.team_id = k.team_id and k.slot < m.slot and a.id = m.inventory_id and b.id = k.inventory_id
+   and coalesce(a.card_def_id, 'cc:' || a.custom_character_id::text) = coalesce(b.card_def_id, 'cc:' || b.custom_character_id::text);

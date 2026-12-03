@@ -2,6 +2,17 @@
 
 type StoreName = 'kv' | 'songs' | 'blobs' | 'plays' | 'charts';
 
+function unpackBlob(v: any): any {
+  return v && !(v instanceof Blob) && v.__ab instanceof ArrayBuffer ? new Blob([v.__ab], { type: v.type || '' }) : v;
+}
+/** a readable reason for a failed local write */
+async function storageErrorText(e: any, what: string): Promise<string> {
+  let usage = '';
+  try { const est = await navigator.storage?.estimate?.(); if (est?.quota) usage = `（目前使用 ${fmtBytes(est.usage || 0)}／可用 ${fmtBytes(est.quota)}）`; } catch { }
+  if (e?.name === 'QuotaExceededError') return `本機儲存空間不足，無法保存${what}${usage}。可以到「設定」刪除不用的歌曲；iPhone 若使用「私密瀏覽」，請改用一般分頁。`;
+  return `無法寫入本機資料庫，${what}沒有保存${usage}。請重新整理頁面再試；若仍失敗，iPhone 請確認沒有使用「私密瀏覽」。（${e?.name || 'Error'}：${e?.message || e}）`;
+}
+
 const Local = (() => {
   let dbp: Promise<IDBDatabase> | null = null;
   let memory: Record<StoreName, Map<string, any>> | null = null;
@@ -54,11 +65,19 @@ const Local = (() => {
     },
     async get<T = any>(s: StoreName, k: string): Promise<T | undefined> {
       if (memory) return memory[s].get(k);
-      return run(s, 'readonly', o => o.get(k));
+      const v: any = await run(s, 'readonly', o => o.get(k));
+      return (s === 'blobs' ? unpackBlob(v) : v) as T;
     },
     async put(s: StoreName, v: any, k?: string): Promise<void> {
       if (memory) { memory[s].set(k ?? v.key ?? v.id, v); return; }
-      await run(s, 'readwrite', o => (s === 'songs' || s === 'plays' || s === 'charts') ? o.put(v) : o.put(v, k));
+      try { await run(s, 'readwrite', o => (s === 'songs' || s === 'plays' || s === 'charts') ? o.put(v) : o.put(v, k)); }
+      catch (e: any) {
+        // iOS Safari often refuses to store File-backed Blobs ("Error preparing Blob/File data").
+        // Retry with the raw bytes; reads turn them back into a Blob.
+        if (s !== 'blobs' || !(v instanceof Blob) || e?.name === 'QuotaExceededError') throw e;
+        const packed = { __ab: await v.arrayBuffer(), type: v.type };
+        await run(s, 'readwrite', o => o.put(packed, k));
+      }
     },
     async del(s: StoreName, k: string): Promise<void> {
       if (memory) { memory[s].delete(k); return; }
@@ -66,7 +85,8 @@ const Local = (() => {
     },
     async all<T = any>(s: StoreName): Promise<T[]> {
       if (memory) return [...memory[s].values()];
-      return run(s, 'readonly', o => o.getAll());
+      const list: any[] = await run(s, 'readonly', o => o.getAll());
+      return (s === 'blobs' ? list.map(unpackBlob) : list) as T[];
     },
     async clearAll(): Promise<void> {
       if (memory) { memory = null; mem(); return; }
