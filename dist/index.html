@@ -705,6 +705,26 @@ h3.sub{font-size:15px;margin:6px 0 8px}.seg.wrap{flex-wrap:wrap;border-radius:18
 .st-faces span.a-smile{box-shadow:0 0 0 2px #ff6fae}.st-faces span.a-pure{box-shadow:0 0 0 2px #3fcf8e}.st-faces span.a-cool{box-shadow:0 0 0 2px #5b9bff}
 .st-faces span.lead::after{content:'★';position:absolute;right:0;top:-2px;font-size:11px;color:#ffb800;text-shadow:0 0 2px #fff}
 
+/* background art (img/bg): menu backdrop and home key visual */
+body.has-bg::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(#fff8fcc4,#f4efffd0),var(--bg-wide) center/cover no-repeat}
+@media (orientation:portrait){body.has-bg::before{background:linear-gradient(#fff8fcc4,#f4efffd0),var(--bg-tall) center/cover no-repeat}}
+.hero-art img.kv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+
+/* skill chips: a corner list that never takes a tap; duration skills show a bar until they end */
+.skill-chips{position:absolute;z-index:5;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.skill-chips.row{flex-direction:row;flex-wrap:wrap}
+.skill-chip{position:relative;display:flex;align-items:center;gap:8px;min-width:0;max-width:220px;padding:5px 12px 7px 5px;border-radius:14px;background:#2a1b4acc;color:#fff;box-shadow:0 6px 16px -8px #000;animation:chipIn .25s ease-out;transition:opacity .3s,transform .3s;overflow:hidden}
+.skill-chip.out{opacity:0;transform:translateX(-12px)}
+.skill-chip .face{flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:#fff3;box-shadow:0 0 0 2px #ff6fae}
+.skill-chip.a-pure .face{box-shadow:0 0 0 2px #3fcf8e}.skill-chip.a-cool .face{box-shadow:0 0 0 2px #5b9bff}
+.skill-chip .face canvas{width:100%;height:100%;display:block}
+.skill-chip div{display:grid;min-width:0;line-height:1.25}
+.skill-chip b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill-chip small{font-size:11px;font-weight:800;color:#ffd1e6;white-space:nowrap}
+.skill-chip .bar{position:absolute;left:8px;right:8px;bottom:3px;height:3px;border-radius:2px;background:#ffffff26}
+.skill-chip .bar span{display:block;height:100%;border-radius:2px;background:#ffd75e}
+@keyframes chipIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
 #topbar{padding-top:max(10px,env(safe-area-inset-top))}
 </style>
 </head>
@@ -723,7 +743,7 @@ h3.sub{font-size:15px;margin:6px 0 8px}.seg.wrap{flex-wrap:wrap;border-radius:18
 <script>
 {
 const MIR_CONFIG = {"supabaseUrl":"","supabaseAnonKey":""};
-const MIR_DATA = {"version":4,"characters":[{"id":"hinata","name":"星宮ひなた","kana":"ほしみや ひなた","attribute":"smile","color":"#ff8fc0","intro":"像太陽一樣元氣滿滿的隊長，最喜歡大海和旅行，口頭禪是「今天也要閃閃發光！」。","art":{"hair":"twintails","hairColor":"#ff9fca","eye":"#ff6fa8","skin":"#ffe8dc","acc":"star","accColor":"#ffd75e"},"group":"idol"},{"id":"ringo","name":"桃瀬りんご","kana":"ももせ りんご","attribute":"smile","color":"#ffb3c9","intro":"溫柔又愛笑的女孩，喜歡花束和甜點，總是提醒大家「要好好珍惜可愛的自己」。","art":{"hair":"wavybob","hairColor":"#f9a9c4","eye":"#e86f93","skin":"#ffeade","acc":"ribbon","accColor":"#ff8fb1"},"group":"idol"},{"id":"koharu","name":"朝日奈こはる","kana":"あさひな こはる","attribute":"smile","color":"#ff8aa0","intro":"活力爆表的運動系少女，夏天一定泡在水上樂園，笑聲能讓整間教室亮起來。","art":{"hair":"sidetails","hairColor":"#ff7d98","eye":"#e8506f","skin":"#ffe8d6","acc":"ribbon","accColor":"#6cb6ff"},"group":"idol"},{"id":"shizuku","name":"白雪しずく","kana":"しらゆき しずく","attribute":"pure","color":"#8fcfe8","intro":"溫柔的圖書委員，最愛推理小說。理想的星期天是穿著條紋睡衣窩在沙發上，配著貓咪和一杯熱可可看完一整本書。","art":{"hair":"wavy","hairColor":"#7a5038","eye":"#6b4430","skin":"#fff0e8","acc":"none","accColor":"#8fcfe8"},"group":"idol"},{"id":"kotone","name":"若葉ことね","kana":"わかば ことね","attribute":"pure","color":"#f2a65a","intro":"喜歡一個人旅行的少女，背著相機走遍各地溫泉街。口頭禪是「出發前的心跳，就是最好的前奏」。","art":{"hair":"wavy","hairColor":"#c06a34","eye":"#7a4426","skin":"#ffeede","acc":"flower","accColor":"#ff9fbf"},"group":"idol"},{"id":"aoi","name":"水瀨あおい","kana":"みなせ あおい","attribute":"pure","color":"#ffc46b","intro":"有點沒自信、卻比誰都努力的女孩。正在學著稱讚自己，每天睡前都會在日記寫下「今天的我也是 100 分」。","art":{"hair":"twintails","hairColor":"#cf9a5e","eye":"#8a5a32","skin":"#ffe9da","acc":"flower","accColor":"#ffd75e"},"group":"idol"},{"id":"reika","name":"月城れいか","kana":"つきしろ れいか","attribute":"cool","color":"#8f7bea","intro":"冷靜可靠的學生會長，其實私下很怕寂寞。","art":{"hair":"hime","hairColor":"#5b4a9e","eye":"#9b7bff","skin":"#fff0ea","acc":"moon","accColor":"#ffe27a"},"group":"idol"},{"id":"runa","name":"黒羽ルナ","kana":"くろば るな","attribute":"cool","color":"#6a5acd","intro":"自稱「黑夜的歌姬」的吉他手，中二台詞多但很照顧後輩。","art":{"hair":"wavy","hairColor":"#3b3355","eye":"#ff4f9c","skin":"#fff1ee","acc":"catears","accColor":"#3b3355"},"group":"idol"},{"id":"sena","name":"氷室セナ","kana":"ひむろ せな","attribute":"cool","color":"#5b9bff","intro":"天才舞者，話不多，但每個動作都精準又優雅。","art":{"hair":"short","hairColor":"#9fb8ff","eye":"#3c6fe0","skin":"#fff0e6","acc":"pin","accColor":"#c9e2ff"},"group":"idol"},{"id":"hikari","name":"金城ひかり","kana":"きんじょう ひかり","attribute":"smile","color":"#ffc94a","intro":"放送社社長，聲音超有精神，學校的大小消息都是她播報的。","art":{"hair":"twintails","hairColor":"#ffd75e","eye":"#ff9a3c","skin":"#ffeade","acc":"clip","accColor":"#ff5f6d"},"group":"classmate"},{"id":"marin","name":"橘まりん","kana":"たちばな まりん","attribute":"smile","color":"#ff9a4a","intro":"田徑社短跑選手，直來直往，最討厭輸。","art":{"hair":"short","hairColor":"#ff9a4a","eye":"#d98a2b","skin":"#f6d2b8","acc":"headband","accColor":"#ffffff"},"group":"classmate"},{"id":"cocoa","name":"茶屋ここあ","kana":"ちゃや ここあ","attribute":"smile","color":"#c9a27e","intro":"在咖啡廳打工的同學，拉花超厲害，熟客都叫她「ここあ店長」。","art":{"hair":"wavybob","hairColor":"#c9a27e","eye":"#a0652e","skin":"#ffeade","acc":"clip","accColor":"#6b4226"},"group":"classmate"},{"id":"mei","name":"緑川めい","kana":"みどりかわ めい","attribute":"pure","color":"#7fd6b0","intro":"園藝社，跟植物說話比跟人說話還自在，種的花在校內很有名。","art":{"hair":"short","hairColor":"#9fe3c8","eye":"#3fa77a","skin":"#ffeede","acc":"flower","accColor":"#ffb3cf"},"group":"classmate"},{"id":"amane","name":"銀河あまね","kana":"ぎんが あまね","attribute":"pure","color":"#a9cdf5","intro":"合唱團，身體有點虛弱但歌聲很透明，大家叫她「音樂教室的天使」。","art":{"hair":"long","hairColor":"#e8ecf5","eye":"#8fc3ff","skin":"#fff3ee","acc":"none","accColor":"#ffffff"},"group":"classmate"},{"id":"sumire","name":"藤宮すみれ","kana":"ふじみや すみれ","attribute":"pure","color":"#c9b3ea","intro":"美術社，作品得過獎，專注起來會忘記吃飯。","art":{"hair":"ponytail","hairColor":"#c9b3ea","eye":"#8a7aa6","skin":"#ffeede","acc":"ribbon","accColor":"#8f7bea"},"group":"classmate"},{"id":"rin","name":"黒崎りん","kana":"くろさき りん","attribute":"cool","color":"#5a5a72","intro":"劍道社主將，寡言可靠，其實看到可愛的東西會臉紅。","art":{"hair":"short","hairColor":"#2b2b3a","eye":"#4a4a5a","skin":"#fff0e6","acc":"none","accColor":"#ffffff"},"group":"classmate"},{"id":"yuu","name":"紺野ゆう","kana":"こんの ゆう","attribute":"cool","color":"#3f5bb5","intro":"電玩社，排行榜常駐高手，白天在上課打瞌睡。","art":{"hair":"long","hairColor":"#2f3e7a","eye":"#4a7bd8","skin":"#fff0e6","acc":"pin","accColor":"#9fb8ff"},"group":"classmate"},{"id":"karen","name":"緋村かれん","kana":"ひむら かれん","attribute":"cool","color":"#a83a52","intro":"弓道社的大小姐，嘴上高傲但很會照顧學妹。","art":{"hair":"wavy","hairColor":"#8a2c3e","eye":"#d8334a","skin":"#fff1ee","acc":"ribbon","accColor":"#222222"},"group":"classmate"}],"cards":[{"id":"hinata_r","characterId":"hinata","rarity":"R","attribute":"smile","title":"閃閃發光的約定","smile":1423,"pure":474,"cool":474,"maxLevel":60,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容加分","trigger":"notes","every":22,"chance":0.3,"value":220,"duration":0},"leader":null,"image":"hinata_r","full":"img/full/hinata_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"hinata_sr","characterId":"hinata","rarity":"SR","attribute":"smile","title":"晨練的約定","smile":2165,"pure":722,"cool":722,"maxLevel":80,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容爆發","trigger":"notes","every":20,"chance":0.33,"value":450,"duration":0},"leader":{"attribute":"smile","percent":3},"image":"hinata_sr","full":"img/full/hinata_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"hinata_ssr","characterId":"hinata","rarity":"SSR","attribute":"smile","title":"放學後的冰淇淋","smile":2667,"pure":889,"cool":889,"maxLevel":90,"gachaWeight":1,"skill":{"type":"score_up","name":"閃耀之心","trigger":"seconds","every":14,"chance":0.36,"value":900,"duration":0},"leader":{"attribute":"smile","percent":6},"image":"hinata_ssr","full":"img/full/hinata_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"hinata_ur","characterId":"hinata","rarity":"UR","attribute":"smile","title":"可愛的海邊旅行","smile":3125,"pure":1042,"cool":1042,"maxLevel":100,"gachaWeight":1,"skill":{"type":"score_up","name":"超新星笑容","trigger":"notes","every":18,"chance":0.42,"value":1500,"duration":0},"leader":{"attribute":"smile","percent":9},"image":"hinata_ur","full":"img/full/hinata_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"ringo_r","characterId":"ringo","rarity":"R","attribute":"smile","title":"甜點時光","smile":1476,"pure":492,"cool":492,"maxLevel":60,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容加分","trigger":"notes","every":22,"chance":0.3,"value":220,"duration":0},"leader":null,"image":"ringo_r","full":"img/full/ringo_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"ringo_sr","characterId":"ringo","rarity":"SR","attribute":"smile","title":"家政課的蛋糕","smile":2105,"pure":702,"cool":702,"maxLevel":80,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容爆發","trigger":"notes","every":20,"chance":0.33,"value":450,"duration":0},"leader":{"attribute":"smile","percent":3},"image":"ringo_sr","full":"img/full/ringo_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"ringo_ssr","characterId":"ringo","rarity":"SSR","attribute":"smile","title":"戀愛是草莓沙瓦","smile":2594,"pure":865,"cool":865,"maxLevel":90,"gachaWeight":1,"skill":{"type":"score_up","name":"閃耀之心","trigger":"seconds","every":14,"chance":0.36,"value":900,"duration":0},"leader":{"attribute":"smile","percent":6},"image":"ringo_ssr","full":"img/full/ringo_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"ringo_ur","characterId":"ringo","rarity":"UR","attribute":"smile","title":"珍惜可愛的自己","smile":3063,"pure":1021,"cool":1021,"maxLevel":100,"gachaWeight":1,"skill":{"type":"score_up","name":"超新星笑容","trigger":"notes","every":18,"chance":0.42,"value":1500,"duration":0},"leader":{"attribute":"smile","percent":9},"image":"ringo_ur","full":"img/full/ringo_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"koharu_r","characterId":"koharu","rarity":"R","attribute":"smile","title":"向日葵田","smile":1402,"pure":467,"cool":467,"maxLevel":60,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容加分","trigger":"notes","every":22,"chance":0.3,"value":220,"duration":0},"leader":null,"art":{"tier":1,"wink":false,"open":false}},{"id":"koharu_sr","characterId":"koharu","rarity":"SR","attribute":"smile","title":"放學後的社團","smile":2145,"pure":715,"cool":715,"maxLevel":80,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容爆發","trigger":"notes","every":20,"chance":0.33,"value":450,"duration":0},"leader":{"attribute":"smile","percent":3},"image":"koharu_sr","full":"img/full/koharu_sr.webp","art":{"tier":2,"wink":true,"open":true}},{"id":"koharu_ssr","characterId":"koharu","rarity":"SSR","attribute":"smile","title":"陽光少女","smile":2572,"pure":857,"cool":857,"maxLevel":90,"gachaWeight":1,"skill":{"type":"score_up","name":"閃耀之心","trigger":"seconds","every":14,"chance":0.36,"value":900,"duration":0},"leader":{"attribute":"smile","percent":6},"image":"koharu_ssr","full":"img/full/koharu_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"koharu_ur","characterId":"koharu","rarity":"UR","attribute":"smile","title":"水花飛濺樂園","smile":3153,"pure":1051,"cool":1051,"maxLevel":100,"gachaWeight":1,"skill":{"type":"combo","name":"無限連擊","trigger":"notes","every":18,"chance":0.42,"value":0.12,"duration":6},"leader":{"attribute":"smile","percent":9},"image":"koharu_ur","full":"img/full/koharu_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"shizuku_r","characterId":"shizuku","rarity":"R","attribute":"pure","title":"書籤與紅茶","smile":489,"pure":1467,"cool":489,"maxLevel":60,"gachaWeight":1,"skill":{"type":"heal","name":"治癒微風","trigger":"notes","every":22,"chance":0.3,"value":3,"duration":0},"leader":null,"art":{"tier":1,"wink":false,"open":false}},{"id":"shizuku_sr","characterId":"shizuku","rarity":"SR","attribute":"pure","title":"圖書室的午後","smile":730,"pure":2191,"cool":730,"maxLevel":80,"gachaWeight":1,"skill":{"type":"heal","name":"溫柔旋律","trigger":"notes","every":20,"chance":0.33,"value":5,"duration":0},"leader":{"attribute":"pure","percent":3},"image":"shizuku_sr","full":"img/full/shizuku_sr.webp","art":{"tier":2,"wink":true,"open":true}},{"id":"shizuku_ssr","characterId":"shizuku","rarity":"SSR","attribute":"pure","title":"懶洋洋的星期天","smile":886,"pure":2659,"cool":886,"maxLevel":90,"gachaWeight":1,"skill":{"type":"heal","name":"純淨祈禱","trigger":"seconds","every":14,"chance":0.36,"value":8,"duration":0},"leader":{"attribute":"pure","percent":6},"image":"shizuku_ssr","full":"img/full/shizuku_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"shizuku_ur","characterId":"shizuku","rarity":"UR","attribute":"pure","title":"故事裡的主角","smile":1040,"pure":3119,"cool":1040,"maxLevel":100,"gachaWeight":1,"skill":{"type":"heal","name":"女神的祝福","trigger":"notes","every":18,"chance":0.42,"value":12,"duration":0},"leader":{"attribute":"pure","percent":9},"image":"shizuku_ur","full":"img/full/shizuku_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"kotone_r","characterId":"kotone","rarity":"R","attribute":"pure","title":"出發前的行李","smile":491,"pure":1474,"cool":491,"maxLevel":60,"gachaWeight":1,"skill":{"type":"heal","name":"治癒微風","trigger":"notes","every":22,"chance":0.3,"value":3,"duration":0},"leader":null,"art":{"tier":1,"wink":false,"open":false}},{"id":"kotone_sr","characterId":"kotone","rarity":"SR","attribute":"pure","title":"校外教學","smile":701,"pure":2104,"cool":701,"maxLevel":80,"gachaWeight":1,"skill":{"type":"heal","name":"溫柔旋律","trigger":"notes","every":20,"chance":0.33,"value":5,"duration":0},"leader":{"attribute":"pure","percent":3},"image":"kotone_sr","full":"img/full/kotone_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"kotone_ssr","characterId":"kotone","rarity":"SSR","attribute":"pure","title":"充飽電的一人旅行","smile":861,"pure":2584,"cool":861,"maxLevel":90,"gachaWeight":1,"skill":{"type":"heal","name":"純淨祈禱","trigger":"seconds","every":14,"chance":0.36,"value":8,"duration":0},"leader":{"attribute":"pure","percent":6},"image":"kotone_ssr","full":"img/full/kotone_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"kotone_ur","characterId":"kotone","rarity":"UR","attribute":"pure","title":"環遊世界的歌聲","smile":1010,"pure":3031,"cool":1010,"maxLevel":100,"gachaWeight":1,"skill":{"type":"combo","name":"無限連擊","trigger":"notes","every":18,"chance":0.42,"value":0.12,"duration":6},"leader":{"attribute":"pure","percent":9},"image":"kotone_ur","full":"img/full/kotone_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"aoi_r","characterId":"aoi","rarity":"R","attribute":"pure","title":"房間裡的小練習","smile":487,"pure":1461,"cool":487,"maxLevel":60,"gachaWeight":1,"skill":{"type":"heal","name":"治癒微風","trigger":"notes","every":22,"chance":0.3,"value":3,"duration":0},"leader":null,"art":{"tier":1,"wink":false,"open":false}},{"id":"aoi_sr","characterId":"aoi","rarity":"SR","attribute":"pure","title":"夕陽下的日記","smile":736,"pure":2207,"cool":736,"maxLevel":80,"gachaWeight":1,"skill":{"type":"heal","name":"溫柔旋律","trigger":"notes","every":20,"chance":0.33,"value":5,"duration":0},"leader":{"attribute":"pure","percent":3},"image":"aoi_sr","full":"img/full/aoi_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"aoi_ssr","characterId":"aoi","rarity":"SSR","attribute":"pure","title":"100 分滿分的我","smile":898,"pure":2693,"cool":898,"maxLevel":90,"gachaWeight":1,"skill":{"type":"heal","name":"純淨祈禱","trigger":"seconds","every":14,"chance":0.36,"value":8,"duration":0},"leader":{"attribute":"pure","percent":6},"image":"aoi_ssr","full":"img/full/aoi_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"aoi_ur","characterId":"aoi","rarity":"UR","attribute":"pure","title":"世界第一喜歡自己","smile":1055,"pure":3165,"cool":1055,"maxLevel":100,"gachaWeight":1,"skill":{"type":"heal","name":"女神的祝福","trigger":"notes","every":18,"chance":0.42,"value":12,"duration":0},"leader":{"attribute":"pure","percent":9},"image":"aoi_ur","full":"img/full/aoi_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"reika_r","characterId":"reika","rarity":"R","attribute":"cool","title":"雨天的紫傘","smile":475,"pure":475,"cool":1426,"maxLevel":60,"gachaWeight":1,"skill":{"type":"judgement","name":"專注","trigger":"notes","every":22,"chance":0.3,"value":0,"duration":2},"leader":null,"art":{"tier":1,"wink":false,"open":false}},{"id":"reika_sr","characterId":"reika","rarity":"SR","attribute":"cool","title":"學生會的早晨","smile":705,"pure":705,"cool":2115,"maxLevel":80,"gachaWeight":1,"skill":{"type":"judgement","name":"完美專注","trigger":"notes","every":20,"chance":0.33,"value":0,"duration":3},"leader":{"attribute":"cool","percent":3},"image":"reika_sr","full":"img/full/reika_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"reika_ssr","characterId":"reika","rarity":"SSR","attribute":"cool","title":"紫羅蘭之夜","smile":874,"pure":874,"cool":2621,"maxLevel":90,"gachaWeight":1,"skill":{"type":"judgement","name":"冷靜之眼","trigger":"seconds","every":14,"chance":0.36,"value":0,"duration":4.5},"leader":{"attribute":"cool","percent":6},"image":"reika_ssr","full":"img/full/reika_ssr.webp","art":{"tier":3,"wink":true,"open":true}},{"id":"reika_ur","characterId":"reika","rarity":"UR","attribute":"cool","title":"月之女王","smile":1027,"pure":1027,"cool":3082,"maxLevel":100,"gachaWeight":1,"skill":{"type":"judgement","name":"絕對判定","trigger":"notes","every":18,"chance":0.42,"value":0,"duration":6},"leader":{"attribute":"cool","percent":9},"image":"reika_ur","full":"img/full/reika_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"runa_r","characterId":"runa","rarity":"R","attribute":"cool","title":"唱片行的寶藏","smile":475,"pure":475,"cool":1424,"maxLevel":60,"gachaWeight":1,"skill":{"type":"judgement","name":"專注","trigger":"notes","every":22,"chance":0.3,"value":0,"duration":2},"leader":null,"art":{"tier":1,"wink":false,"open":false}},{"id":"runa_sr","characterId":"runa","rarity":"SR","attribute":"cool","title":"輕音社的練習","smile":736,"pure":736,"cool":2209,"maxLevel":80,"gachaWeight":1,"skill":{"type":"judgement","name":"完美專注","trigger":"notes","every":20,"chance":0.33,"value":0,"duration":3},"leader":{"attribute":"cool","percent":3},"image":"runa_sr","full":"img/full/runa_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"runa_ssr","characterId":"runa","rarity":"SSR","attribute":"cool","title":"午夜的歌姬","smile":864,"pure":864,"cool":2593,"maxLevel":90,"gachaWeight":1,"skill":{"type":"judgement","name":"冷靜之眼","trigger":"seconds","every":14,"chance":0.36,"value":0,"duration":4.5},"leader":{"attribute":"cool","percent":6},"image":"runa_ssr","full":"img/full/runa_ssr.webp","art":{"tier":3,"wink":true,"open":true}},{"id":"runa_ur","characterId":"runa","rarity":"UR","attribute":"cool","title":"漆黑之翼的覺醒","smile":1038,"pure":1038,"cool":3113,"maxLevel":100,"gachaWeight":1,"skill":{"type":"judgement","name":"絕對判定","trigger":"notes","every":18,"chance":0.42,"value":0,"duration":6},"leader":{"attribute":"cool","percent":9},"image":"runa_ur","full":"img/full/runa_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"sena_r","characterId":"sena","rarity":"R","attribute":"cool","title":"初雪","smile":478,"pure":478,"cool":1433,"maxLevel":60,"gachaWeight":1,"skill":{"type":"judgement","name":"專注","trigger":"notes","every":22,"chance":0.3,"value":0,"duration":2},"leader":null,"art":{"tier":1,"wink":false,"open":false}},{"id":"sena_sr","characterId":"sena","rarity":"SR","attribute":"cool","title":"頂樓的舞步","smile":711,"pure":711,"cool":2134,"maxLevel":80,"gachaWeight":1,"skill":{"type":"judgement","name":"完美專注","trigger":"notes","every":20,"chance":0.33,"value":0,"duration":3},"leader":{"attribute":"cool","percent":3},"image":"sena_sr","full":"img/full/sena_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"sena_ssr","characterId":"sena","rarity":"SSR","attribute":"cool","title":"鏡前的芭蕾","smile":885,"pure":885,"cool":2656,"maxLevel":90,"gachaWeight":1,"skill":{"type":"judgement","name":"冷靜之眼","trigger":"seconds","every":14,"chance":0.36,"value":0,"duration":4.5},"leader":{"attribute":"cool","percent":6},"image":"sena_ssr","full":"img/full/sena_ssr.webp","art":{"tier":3,"wink":true,"open":true}},{"id":"sena_ur","characterId":"sena","rarity":"UR","attribute":"cool","title":"絕對零度的舞姬","smile":1031,"pure":1031,"cool":3093,"maxLevel":100,"gachaWeight":1,"skill":{"type":"combo","name":"無限連擊","trigger":"notes","every":18,"chance":0.42,"value":0.12,"duration":6},"leader":{"attribute":"cool","percent":9},"image":"sena_ur","full":"img/full/sena_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"hikari_n","characterId":"hikari","rarity":"N","attribute":"smile","title":"午休廣播時間","smile":729,"pure":243,"cool":243,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}},{"id":"marin_n","characterId":"marin","rarity":"N","attribute":"smile","title":"最後一圈","smile":716,"pure":239,"cool":239,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}},{"id":"cocoa_n","characterId":"cocoa","rarity":"N","attribute":"smile","title":"打工的咖啡店","smile":709,"pure":236,"cool":236,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":true}},{"id":"mei_n","characterId":"mei","rarity":"N","attribute":"pure","title":"花壇的約定","smile":241,"pure":724,"cool":241,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}},{"id":"amane_n","characterId":"amane","rarity":"N","attribute":"pure","title":"放學後的合唱","smile":239,"pure":718,"cool":239,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":true}},{"id":"sumire_n","characterId":"sumire","rarity":"N","attribute":"pure","title":"黃昏的美術室","smile":239,"pure":718,"cool":239,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":true}},{"id":"rin_n","characterId":"rin","rarity":"N","attribute":"cool","title":"道場的一閃","smile":244,"pure":244,"cool":732,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":true}},{"id":"yuu_n","characterId":"yuu","rarity":"N","attribute":"cool","title":"通宵電玩之夜","smile":235,"pure":235,"cool":704,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}},{"id":"karen_n","characterId":"karen","rarity":"N","attribute":"cool","title":"弓道場的晨光","smile":241,"pure":241,"cool":724,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}}],"rates":{"R":0.8,"SR":0.15,"SSR":0.04,"UR":0.01},"legacy":{"hinata_n":"hikari_n","ringo_n":"marin_n","koharu_n":"cocoa_n","shizuku_n":"mei_n","kotone_n":"amane_n","aoi_n":"sumire_n","reika_n":"rin_n","runa_n":"yuu_n","sena_n":"karen_n"},"achievements":[{"id":"first_clear","group":"play","title":"初次登台","desc":"第一次完成一首歌曲","reward":0,"goal":1,"sort":1},{"id":"first_fc","group":"play","title":"一個都沒漏","desc":"第一次 Full Combo","reward":0,"goal":1,"sort":2},{"id":"first_pfc","group":"play","title":"完美演出","desc":"第一次 Perfect Full Combo","reward":0,"goal":1,"sort":3},{"id":"rank_s","group":"play","title":"S 級偶像","desc":"第一次拿到 S 評價","reward":0,"goal":1,"sort":4},{"id":"expert_clear","group":"play","title":"高手之路","desc":"通關一首 EXPERT 譜面","reward":0,"goal":1,"sort":5},{"id":"plays_10","group":"play","title":"熱身完畢","desc":"遊玩 10 次","reward":0,"goal":10,"sort":6},{"id":"plays_50","group":"play","title":"每天都在舞台上","desc":"遊玩 50 次","reward":0,"goal":50,"sort":7},{"id":"plays_200","group":"play","title":"舞台常駐","desc":"遊玩 200 次","reward":0,"goal":200,"sort":8},{"id":"songs_5","group":"play","title":"多才多藝","desc":"遊玩 5 首不同的歌曲","reward":0,"goal":5,"sort":9},{"id":"score_10m","group":"play","title":"千萬巨星","desc":"累計分數 10,000,000","reward":0,"goal":10000000,"sort":10},{"id":"first_upload","group":"music","title":"第一首歌","desc":"上傳第一首歌曲","reward":0,"goal":1,"sort":11},{"id":"first_youtube","group":"music","title":"YouTube 歌單","desc":"加入第一首 YouTube 歌曲","reward":0,"goal":1,"sort":12},{"id":"songs_10","group":"music","title":"歌單豐富","desc":"收錄 10 首歌曲","reward":0,"goal":10,"sort":13},{"id":"lives_10","group":"live","title":"LIVE 新星","desc":"登入帳號完成 10 次 LIVE","reward":20,"goal":10,"sort":14},{"id":"lives_100","group":"live","title":"LIVE 傳說","desc":"登入帳號完成 100 次 LIVE","reward":80,"goal":100,"sort":15},{"id":"daily_7","group":"live","title":"每天見面","desc":"領取 7 次每日登入獎勵","reward":30,"goal":7,"sort":16},{"id":"first_ur","group":"cards","title":"命運的相遇","desc":"第一次抽到 UR","reward":50,"goal":1,"sort":17},{"id":"cards_10","group":"cards","title":"收藏家","desc":"收集 10 張卡片","reward":20,"goal":10,"sort":18},{"id":"cards_30","group":"cards","title":"大收藏家","desc":"收集 30 張卡片","reward":40,"goal":30,"sort":19},{"id":"catalog_18","group":"cards","title":"半本圖鑑","desc":"圖鑑收集 18 種卡片","reward":60,"goal":18,"sort":20},{"id":"first_awaken","group":"cards","title":"覺醒","desc":"第一次覺醒卡片","reward":30,"goal":1,"sort":21},{"id":"first_skill_up","group":"cards","title":"技能磨練","desc":"第一次提升技能等級","reward":20,"goal":1,"sort":22},{"id":"card_lv_max","group":"cards","title":"練到滿等","desc":"讓一張卡片達到等級上限","reward":50,"goal":1,"sort":23},{"id":"full_team","group":"cards","title":"全員集合","desc":"編成 9 人的完整隊伍","reward":10,"goal":9,"sort":24},{"id":"first_design","group":"create","title":"我的卡面","desc":"在卡片編輯器建立第一個設計","reward":0,"goal":1,"sort":25},{"id":"first_skin","group":"create","title":"換上新衣","desc":"把自己的設計套用到卡片上","reward":0,"goal":1,"sort":26},{"id":"first_custom","group":"create","title":"原創偶像誕生","desc":"建立第一位自創角色","reward":20,"goal":1,"sort":27}],"costs":{"single":25,"ten":250},"images":{},"imgv":{"aoi_sr":"77198c7b","aoi_ssr":"0183ca41","aoi_ur":"f3c2dd2c","hinata_r":"a27e35cb","hinata_sr":"9184b3fe","hinata_ssr":"2d6b10b6","hinata_ur":"bee2fa63","koharu_sr":"e3af1ac3","koharu_ssr":"98b2d739","koharu_ur":"f75658c8","kotone_sr":"76ccf57d","kotone_ssr":"b890e531","kotone_ur":"9e5221cd","reika_sr":"01dc0c50","reika_ssr":"aa884cd6","reika_ur":"b4bc925d","ringo_r":"0a33ccf7","ringo_sr":"ef143500","ringo_ssr":"75e02bf7","ringo_ur":"1cd062ed","runa_sr":"6fe68530","runa_ssr":"a5c37305","runa_ur":"8d4a378a","sena_sr":"dc0d5c64","sena_ssr":"e7b6aab2","sena_ur":"4280d2fd","shizuku_sr":"3c040215","shizuku_ssr":"61f42be0","shizuku_ur":"0a58f68d"}};
+const MIR_DATA = {"version":4,"characters":[{"id":"hinata","name":"星宮ひなた","kana":"ほしみや ひなた","attribute":"smile","color":"#ff8fc0","intro":"像太陽一樣元氣滿滿的隊長，最喜歡大海和旅行，口頭禪是「今天也要閃閃發光！」。","art":{"hair":"twintails","hairColor":"#ff9fca","eye":"#ff6fa8","skin":"#ffe8dc","acc":"star","accColor":"#ffd75e"},"group":"idol"},{"id":"ringo","name":"桃瀬りんご","kana":"ももせ りんご","attribute":"smile","color":"#ffb3c9","intro":"溫柔又愛笑的女孩，喜歡花束和甜點，總是提醒大家「要好好珍惜可愛的自己」。","art":{"hair":"wavybob","hairColor":"#f9a9c4","eye":"#e86f93","skin":"#ffeade","acc":"ribbon","accColor":"#ff8fb1"},"group":"idol"},{"id":"koharu","name":"朝日奈こはる","kana":"あさひな こはる","attribute":"smile","color":"#ff8aa0","intro":"活力爆表的運動系少女，夏天一定泡在水上樂園，笑聲能讓整間教室亮起來。","art":{"hair":"sidetails","hairColor":"#ff7d98","eye":"#e8506f","skin":"#ffe8d6","acc":"ribbon","accColor":"#6cb6ff"},"group":"idol"},{"id":"shizuku","name":"白雪しずく","kana":"しらゆき しずく","attribute":"pure","color":"#8fcfe8","intro":"溫柔的圖書委員，最愛推理小說。理想的星期天是穿著條紋睡衣窩在沙發上，配著貓咪和一杯熱可可看完一整本書。","art":{"hair":"wavy","hairColor":"#7a5038","eye":"#6b4430","skin":"#fff0e8","acc":"none","accColor":"#8fcfe8"},"group":"idol"},{"id":"kotone","name":"若葉ことね","kana":"わかば ことね","attribute":"pure","color":"#f2a65a","intro":"喜歡一個人旅行的少女，背著相機走遍各地溫泉街。口頭禪是「出發前的心跳，就是最好的前奏」。","art":{"hair":"wavy","hairColor":"#c06a34","eye":"#7a4426","skin":"#ffeede","acc":"flower","accColor":"#ff9fbf"},"group":"idol"},{"id":"aoi","name":"水瀨あおい","kana":"みなせ あおい","attribute":"pure","color":"#ffc46b","intro":"有點沒自信、卻比誰都努力的女孩。正在學著稱讚自己，每天睡前都會在日記寫下「今天的我也是 100 分」。","art":{"hair":"twintails","hairColor":"#cf9a5e","eye":"#8a5a32","skin":"#ffe9da","acc":"flower","accColor":"#ffd75e"},"group":"idol"},{"id":"reika","name":"月城れいか","kana":"つきしろ れいか","attribute":"cool","color":"#8f7bea","intro":"冷靜可靠的學生會長，其實私下很怕寂寞。","art":{"hair":"hime","hairColor":"#5b4a9e","eye":"#9b7bff","skin":"#fff0ea","acc":"moon","accColor":"#ffe27a"},"group":"idol"},{"id":"runa","name":"黒羽ルナ","kana":"くろば るな","attribute":"cool","color":"#6a5acd","intro":"自稱「黑夜的歌姬」的吉他手，中二台詞多但很照顧後輩。","art":{"hair":"wavy","hairColor":"#3b3355","eye":"#ff4f9c","skin":"#fff1ee","acc":"catears","accColor":"#3b3355"},"group":"idol"},{"id":"sena","name":"氷室セナ","kana":"ひむろ せな","attribute":"cool","color":"#5b9bff","intro":"天才舞者，話不多，但每個動作都精準又優雅。","art":{"hair":"short","hairColor":"#9fb8ff","eye":"#3c6fe0","skin":"#fff0e6","acc":"pin","accColor":"#c9e2ff"},"group":"idol"},{"id":"hikari","name":"金城ひかり","kana":"きんじょう ひかり","attribute":"smile","color":"#ffc94a","intro":"放送社社長，聲音超有精神，學校的大小消息都是她播報的。","art":{"hair":"twintails","hairColor":"#ffd75e","eye":"#ff9a3c","skin":"#ffeade","acc":"clip","accColor":"#ff5f6d"},"group":"classmate"},{"id":"marin","name":"橘まりん","kana":"たちばな まりん","attribute":"smile","color":"#ff9a4a","intro":"田徑社短跑選手，直來直往，最討厭輸。","art":{"hair":"short","hairColor":"#ff9a4a","eye":"#d98a2b","skin":"#f6d2b8","acc":"headband","accColor":"#ffffff"},"group":"classmate"},{"id":"cocoa","name":"茶屋ここあ","kana":"ちゃや ここあ","attribute":"smile","color":"#c9a27e","intro":"在咖啡廳打工的同學，拉花超厲害，熟客都叫她「ここあ店長」。","art":{"hair":"wavybob","hairColor":"#c9a27e","eye":"#a0652e","skin":"#ffeade","acc":"clip","accColor":"#6b4226"},"group":"classmate"},{"id":"mei","name":"緑川めい","kana":"みどりかわ めい","attribute":"pure","color":"#7fd6b0","intro":"園藝社，跟植物說話比跟人說話還自在，種的花在校內很有名。","art":{"hair":"short","hairColor":"#9fe3c8","eye":"#3fa77a","skin":"#ffeede","acc":"flower","accColor":"#ffb3cf"},"group":"classmate"},{"id":"amane","name":"銀河あまね","kana":"ぎんが あまね","attribute":"pure","color":"#a9cdf5","intro":"合唱團，身體有點虛弱但歌聲很透明，大家叫她「音樂教室的天使」。","art":{"hair":"long","hairColor":"#e8ecf5","eye":"#8fc3ff","skin":"#fff3ee","acc":"none","accColor":"#ffffff"},"group":"classmate"},{"id":"sumire","name":"藤宮すみれ","kana":"ふじみや すみれ","attribute":"pure","color":"#c9b3ea","intro":"美術社，作品得過獎，專注起來會忘記吃飯。","art":{"hair":"ponytail","hairColor":"#c9b3ea","eye":"#8a7aa6","skin":"#ffeede","acc":"ribbon","accColor":"#8f7bea"},"group":"classmate"},{"id":"rin","name":"黒崎りん","kana":"くろさき りん","attribute":"cool","color":"#5a5a72","intro":"劍道社主將，寡言可靠，其實看到可愛的東西會臉紅。","art":{"hair":"short","hairColor":"#2b2b3a","eye":"#4a4a5a","skin":"#fff0e6","acc":"none","accColor":"#ffffff"},"group":"classmate"},{"id":"yuu","name":"紺野ゆう","kana":"こんの ゆう","attribute":"cool","color":"#3f5bb5","intro":"電玩社，排行榜常駐高手，白天在上課打瞌睡。","art":{"hair":"long","hairColor":"#2f3e7a","eye":"#4a7bd8","skin":"#fff0e6","acc":"pin","accColor":"#9fb8ff"},"group":"classmate"},{"id":"karen","name":"緋村かれん","kana":"ひむら かれん","attribute":"cool","color":"#a83a52","intro":"弓道社的大小姐，嘴上高傲但很會照顧學妹。","art":{"hair":"wavy","hairColor":"#8a2c3e","eye":"#d8334a","skin":"#fff1ee","acc":"ribbon","accColor":"#222222"},"group":"classmate"}],"cards":[{"id":"hinata_r","characterId":"hinata","rarity":"R","attribute":"smile","title":"閃閃發光的約定","smile":1423,"pure":474,"cool":474,"maxLevel":60,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容加分","trigger":"notes","every":22,"chance":0.3,"value":220,"duration":0},"leader":null,"image":"hinata_r","full":"img/full/hinata_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"hinata_sr","characterId":"hinata","rarity":"SR","attribute":"smile","title":"晨練的約定","smile":2165,"pure":722,"cool":722,"maxLevel":80,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容爆發","trigger":"notes","every":20,"chance":0.33,"value":450,"duration":0},"leader":{"attribute":"smile","percent":3},"image":"hinata_sr","full":"img/full/hinata_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"hinata_ssr","characterId":"hinata","rarity":"SSR","attribute":"smile","title":"放學後的冰淇淋","smile":2667,"pure":889,"cool":889,"maxLevel":90,"gachaWeight":1,"skill":{"type":"score_up","name":"閃耀之心","trigger":"seconds","every":14,"chance":0.36,"value":900,"duration":0},"leader":{"attribute":"smile","percent":6},"image":"hinata_ssr","full":"img/full/hinata_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"hinata_ur","characterId":"hinata","rarity":"UR","attribute":"smile","title":"可愛的海邊旅行","smile":3125,"pure":1042,"cool":1042,"maxLevel":100,"gachaWeight":1,"skill":{"type":"score_up","name":"超新星笑容","trigger":"notes","every":18,"chance":0.42,"value":1500,"duration":0},"leader":{"attribute":"smile","percent":9},"image":"hinata_ur","full":"img/full/hinata_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"ringo_r","characterId":"ringo","rarity":"R","attribute":"smile","title":"甜點時光","smile":1476,"pure":492,"cool":492,"maxLevel":60,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容加分","trigger":"notes","every":22,"chance":0.3,"value":220,"duration":0},"leader":null,"image":"ringo_r","full":"img/full/ringo_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"ringo_sr","characterId":"ringo","rarity":"SR","attribute":"smile","title":"家政課的蛋糕","smile":2105,"pure":702,"cool":702,"maxLevel":80,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容爆發","trigger":"notes","every":20,"chance":0.33,"value":450,"duration":0},"leader":{"attribute":"smile","percent":3},"image":"ringo_sr","full":"img/full/ringo_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"ringo_ssr","characterId":"ringo","rarity":"SSR","attribute":"smile","title":"戀愛是草莓沙瓦","smile":2594,"pure":865,"cool":865,"maxLevel":90,"gachaWeight":1,"skill":{"type":"score_up","name":"閃耀之心","trigger":"seconds","every":14,"chance":0.36,"value":900,"duration":0},"leader":{"attribute":"smile","percent":6},"image":"ringo_ssr","full":"img/full/ringo_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"ringo_ur","characterId":"ringo","rarity":"UR","attribute":"smile","title":"珍惜可愛的自己","smile":3063,"pure":1021,"cool":1021,"maxLevel":100,"gachaWeight":1,"skill":{"type":"score_up","name":"超新星笑容","trigger":"notes","every":18,"chance":0.42,"value":1500,"duration":0},"leader":{"attribute":"smile","percent":9},"image":"ringo_ur","full":"img/full/ringo_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"koharu_r","characterId":"koharu","rarity":"R","attribute":"smile","title":"放學後的飾品店","smile":1402,"pure":467,"cool":467,"maxLevel":60,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容加分","trigger":"notes","every":22,"chance":0.3,"value":220,"duration":0},"leader":null,"image":"koharu_r","full":"img/full/koharu_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"koharu_sr","characterId":"koharu","rarity":"SR","attribute":"smile","title":"游泳社的課後練習","smile":2145,"pure":715,"cool":715,"maxLevel":80,"gachaWeight":1,"skill":{"type":"score_up","name":"笑容爆發","trigger":"notes","every":20,"chance":0.33,"value":450,"duration":0},"leader":{"attribute":"smile","percent":3},"image":"koharu_sr","full":"img/full/koharu_sr.webp","art":{"tier":2,"wink":true,"open":true}},{"id":"koharu_ssr","characterId":"koharu","rarity":"SSR","attribute":"smile","title":"夏日海灘漫步","smile":2572,"pure":857,"cool":857,"maxLevel":90,"gachaWeight":1,"skill":{"type":"score_up","name":"閃耀之心","trigger":"seconds","every":14,"chance":0.36,"value":900,"duration":0},"leader":{"attribute":"smile","percent":6},"image":"koharu_ssr","full":"img/full/koharu_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"koharu_ur","characterId":"koharu","rarity":"UR","attribute":"smile","title":"水花飛濺樂園","smile":3153,"pure":1051,"cool":1051,"maxLevel":100,"gachaWeight":1,"skill":{"type":"combo","name":"無限連擊","trigger":"notes","every":18,"chance":0.42,"value":0.12,"duration":6},"leader":{"attribute":"smile","percent":9},"image":"koharu_ur","full":"img/full/koharu_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"shizuku_r","characterId":"shizuku","rarity":"R","attribute":"pure","title":"書籤與紅茶","smile":489,"pure":1467,"cool":489,"maxLevel":60,"gachaWeight":1,"skill":{"type":"heal","name":"治癒微風","trigger":"notes","every":22,"chance":0.3,"value":3,"duration":0},"leader":null,"image":"shizuku_r","full":"img/full/shizuku_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"shizuku_sr","characterId":"shizuku","rarity":"SR","attribute":"pure","title":"圖書室的午後","smile":730,"pure":2191,"cool":730,"maxLevel":80,"gachaWeight":1,"skill":{"type":"heal","name":"溫柔旋律","trigger":"notes","every":20,"chance":0.33,"value":5,"duration":0},"leader":{"attribute":"pure","percent":3},"image":"shizuku_sr","full":"img/full/shizuku_sr.webp","art":{"tier":2,"wink":true,"open":true}},{"id":"shizuku_ssr","characterId":"shizuku","rarity":"SSR","attribute":"pure","title":"懶洋洋的星期天","smile":886,"pure":2659,"cool":886,"maxLevel":90,"gachaWeight":1,"skill":{"type":"heal","name":"純淨祈禱","trigger":"seconds","every":14,"chance":0.36,"value":8,"duration":0},"leader":{"attribute":"pure","percent":6},"image":"shizuku_ssr","full":"img/full/shizuku_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"shizuku_ur","characterId":"shizuku","rarity":"UR","attribute":"pure","title":"故事裡的主角","smile":1040,"pure":3119,"cool":1040,"maxLevel":100,"gachaWeight":1,"skill":{"type":"heal","name":"女神的祝福","trigger":"notes","every":18,"chance":0.42,"value":12,"duration":0},"leader":{"attribute":"pure","percent":9},"image":"shizuku_ur","full":"img/full/shizuku_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"kotone_r","characterId":"kotone","rarity":"R","attribute":"pure","title":"地圖上的下一站","smile":491,"pure":1474,"cool":491,"maxLevel":60,"gachaWeight":1,"skill":{"type":"heal","name":"治癒微風","trigger":"notes","every":22,"chance":0.3,"value":3,"duration":0},"leader":null,"image":"kotone_r","full":"img/full/kotone_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"kotone_sr","characterId":"kotone","rarity":"SR","attribute":"pure","title":"校外教學","smile":701,"pure":2104,"cool":701,"maxLevel":80,"gachaWeight":1,"skill":{"type":"heal","name":"溫柔旋律","trigger":"notes","every":20,"chance":0.33,"value":5,"duration":0},"leader":{"attribute":"pure","percent":3},"image":"kotone_sr","full":"img/full/kotone_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"kotone_ssr","characterId":"kotone","rarity":"SSR","attribute":"pure","title":"充飽電的一人旅行","smile":861,"pure":2584,"cool":861,"maxLevel":90,"gachaWeight":1,"skill":{"type":"heal","name":"純淨祈禱","trigger":"seconds","every":14,"chance":0.36,"value":8,"duration":0},"leader":{"attribute":"pure","percent":6},"image":"kotone_ssr","full":"img/full/kotone_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"kotone_ur","characterId":"kotone","rarity":"UR","attribute":"pure","title":"環遊世界的歌聲","smile":1010,"pure":3031,"cool":1010,"maxLevel":100,"gachaWeight":1,"skill":{"type":"combo","name":"無限連擊","trigger":"notes","every":18,"chance":0.42,"value":0.12,"duration":6},"leader":{"attribute":"pure","percent":9},"image":"kotone_ur","full":"img/full/kotone_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"aoi_r","characterId":"aoi","rarity":"R","attribute":"pure","title":"房間裡的小練習","smile":487,"pure":1461,"cool":487,"maxLevel":60,"gachaWeight":1,"skill":{"type":"heal","name":"治癒微風","trigger":"notes","every":22,"chance":0.3,"value":3,"duration":0},"leader":null,"image":"aoi_r","full":"img/full/aoi_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"aoi_sr","characterId":"aoi","rarity":"SR","attribute":"pure","title":"夕陽下的日記","smile":736,"pure":2207,"cool":736,"maxLevel":80,"gachaWeight":1,"skill":{"type":"heal","name":"溫柔旋律","trigger":"notes","every":20,"chance":0.33,"value":5,"duration":0},"leader":{"attribute":"pure","percent":3},"image":"aoi_sr","full":"img/full/aoi_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"aoi_ssr","characterId":"aoi","rarity":"SSR","attribute":"pure","title":"100 分滿分的我","smile":898,"pure":2693,"cool":898,"maxLevel":90,"gachaWeight":1,"skill":{"type":"heal","name":"純淨祈禱","trigger":"seconds","every":14,"chance":0.36,"value":8,"duration":0},"leader":{"attribute":"pure","percent":6},"image":"aoi_ssr","full":"img/full/aoi_ssr.webp","art":{"tier":3,"wink":false,"open":true}},{"id":"aoi_ur","characterId":"aoi","rarity":"UR","attribute":"pure","title":"世界第一喜歡自己","smile":1055,"pure":3165,"cool":1055,"maxLevel":100,"gachaWeight":1,"skill":{"type":"heal","name":"女神的祝福","trigger":"notes","every":18,"chance":0.42,"value":12,"duration":0},"leader":{"attribute":"pure","percent":9},"image":"aoi_ur","full":"img/full/aoi_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"reika_r","characterId":"reika","rarity":"R","attribute":"cool","title":"紫傘下的放學路","smile":475,"pure":475,"cool":1426,"maxLevel":60,"gachaWeight":1,"skill":{"type":"judgement","name":"專注","trigger":"notes","every":22,"chance":0.3,"value":0,"duration":2},"leader":null,"image":"reika_r","full":"img/full/reika_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"reika_sr","characterId":"reika","rarity":"SR","attribute":"cool","title":"學生會的早晨","smile":705,"pure":705,"cool":2115,"maxLevel":80,"gachaWeight":1,"skill":{"type":"judgement","name":"完美專注","trigger":"notes","every":20,"chance":0.33,"value":0,"duration":3},"leader":{"attribute":"cool","percent":3},"image":"reika_sr","full":"img/full/reika_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"reika_ssr","characterId":"reika","rarity":"SSR","attribute":"cool","title":"紫羅蘭之夜","smile":874,"pure":874,"cool":2621,"maxLevel":90,"gachaWeight":1,"skill":{"type":"judgement","name":"冷靜之眼","trigger":"seconds","every":14,"chance":0.36,"value":0,"duration":4.5},"leader":{"attribute":"cool","percent":6},"image":"reika_ssr","full":"img/full/reika_ssr.webp","art":{"tier":3,"wink":true,"open":true}},{"id":"reika_ur","characterId":"reika","rarity":"UR","attribute":"cool","title":"月之女王","smile":1027,"pure":1027,"cool":3082,"maxLevel":100,"gachaWeight":1,"skill":{"type":"judgement","name":"絕對判定","trigger":"notes","every":18,"chance":0.42,"value":0,"duration":6},"leader":{"attribute":"cool","percent":9},"image":"reika_ur","full":"img/full/reika_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"runa_r","characterId":"runa","rarity":"R","attribute":"cool","title":"唱片行的寶藏","smile":475,"pure":475,"cool":1424,"maxLevel":60,"gachaWeight":1,"skill":{"type":"judgement","name":"專注","trigger":"notes","every":22,"chance":0.3,"value":0,"duration":2},"leader":null,"image":"runa_r","full":"img/full/runa_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"runa_sr","characterId":"runa","rarity":"SR","attribute":"cool","title":"輕音社的練習","smile":736,"pure":736,"cool":2209,"maxLevel":80,"gachaWeight":1,"skill":{"type":"judgement","name":"完美專注","trigger":"notes","every":20,"chance":0.33,"value":0,"duration":3},"leader":{"attribute":"cool","percent":3},"image":"runa_sr","full":"img/full/runa_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"runa_ssr","characterId":"runa","rarity":"SSR","attribute":"cool","title":"午夜的歌姬","smile":864,"pure":864,"cool":2593,"maxLevel":90,"gachaWeight":1,"skill":{"type":"judgement","name":"冷靜之眼","trigger":"seconds","every":14,"chance":0.36,"value":0,"duration":4.5},"leader":{"attribute":"cool","percent":6},"image":"runa_ssr","full":"img/full/runa_ssr.webp","art":{"tier":3,"wink":true,"open":true}},{"id":"runa_ur","characterId":"runa","rarity":"UR","attribute":"cool","title":"漆黑之翼的覺醒","smile":1038,"pure":1038,"cool":3113,"maxLevel":100,"gachaWeight":1,"skill":{"type":"judgement","name":"絕對判定","trigger":"notes","every":18,"chance":0.42,"value":0,"duration":6},"leader":{"attribute":"cool","percent":9},"image":"runa_ur","full":"img/full/runa_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"sena_r","characterId":"sena","rarity":"R","attribute":"cool","title":"初雪","smile":478,"pure":478,"cool":1433,"maxLevel":60,"gachaWeight":1,"skill":{"type":"judgement","name":"專注","trigger":"notes","every":22,"chance":0.3,"value":0,"duration":2},"leader":null,"image":"sena_r","full":"img/full/sena_r.webp","art":{"tier":1,"wink":false,"open":false}},{"id":"sena_sr","characterId":"sena","rarity":"SR","attribute":"cool","title":"頂樓的舞步","smile":711,"pure":711,"cool":2134,"maxLevel":80,"gachaWeight":1,"skill":{"type":"judgement","name":"完美專注","trigger":"notes","every":20,"chance":0.33,"value":0,"duration":3},"leader":{"attribute":"cool","percent":3},"image":"sena_sr","full":"img/full/sena_sr.webp","art":{"tier":2,"wink":false,"open":true}},{"id":"sena_ssr","characterId":"sena","rarity":"SSR","attribute":"cool","title":"鏡前的芭蕾","smile":885,"pure":885,"cool":2656,"maxLevel":90,"gachaWeight":1,"skill":{"type":"judgement","name":"冷靜之眼","trigger":"seconds","every":14,"chance":0.36,"value":0,"duration":4.5},"leader":{"attribute":"cool","percent":6},"image":"sena_ssr","full":"img/full/sena_ssr.webp","art":{"tier":3,"wink":true,"open":true}},{"id":"sena_ur","characterId":"sena","rarity":"UR","attribute":"cool","title":"絕對零度的舞姬","smile":1031,"pure":1031,"cool":3093,"maxLevel":100,"gachaWeight":1,"skill":{"type":"combo","name":"無限連擊","trigger":"notes","every":18,"chance":0.42,"value":0.12,"duration":6},"leader":{"attribute":"cool","percent":9},"image":"sena_ur","full":"img/full/sena_ur.webp","art":{"tier":4,"wink":false,"open":true}},{"id":"hikari_n","characterId":"hikari","rarity":"N","attribute":"smile","title":"午休廣播時間","smile":729,"pure":243,"cool":243,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}},{"id":"marin_n","characterId":"marin","rarity":"N","attribute":"smile","title":"最後一圈","smile":716,"pure":239,"cool":239,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}},{"id":"cocoa_n","characterId":"cocoa","rarity":"N","attribute":"smile","title":"打工的咖啡店","smile":709,"pure":236,"cool":236,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":true}},{"id":"mei_n","characterId":"mei","rarity":"N","attribute":"pure","title":"花壇的約定","smile":241,"pure":724,"cool":241,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}},{"id":"amane_n","characterId":"amane","rarity":"N","attribute":"pure","title":"放學後的合唱","smile":239,"pure":718,"cool":239,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":true}},{"id":"sumire_n","characterId":"sumire","rarity":"N","attribute":"pure","title":"黃昏的美術室","smile":239,"pure":718,"cool":239,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":true}},{"id":"rin_n","characterId":"rin","rarity":"N","attribute":"cool","title":"道場的一閃","smile":244,"pure":244,"cool":732,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":true}},{"id":"yuu_n","characterId":"yuu","rarity":"N","attribute":"cool","title":"通宵電玩之夜","smile":235,"pure":235,"cool":704,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}},{"id":"karen_n","characterId":"karen","rarity":"N","attribute":"cool","title":"弓道場的晨光","smile":241,"pure":241,"cool":724,"maxLevel":40,"gachaWeight":0,"skill":null,"leader":null,"art":{"tier":0,"wink":false,"open":false}}],"rates":{"R":0.8,"SR":0.15,"SSR":0.04,"UR":0.01},"legacy":{"hinata_n":"hikari_n","ringo_n":"marin_n","koharu_n":"cocoa_n","shizuku_n":"mei_n","kotone_n":"amane_n","aoi_n":"sumire_n","reika_n":"rin_n","runa_n":"yuu_n","sena_n":"karen_n"},"achievements":[{"id":"first_clear","group":"play","title":"初次登台","desc":"第一次完成一首歌曲","reward":0,"goal":1,"sort":1},{"id":"first_fc","group":"play","title":"一個都沒漏","desc":"第一次 Full Combo","reward":0,"goal":1,"sort":2},{"id":"first_pfc","group":"play","title":"完美演出","desc":"第一次 Perfect Full Combo","reward":0,"goal":1,"sort":3},{"id":"rank_s","group":"play","title":"S 級偶像","desc":"第一次拿到 S 評價","reward":0,"goal":1,"sort":4},{"id":"expert_clear","group":"play","title":"高手之路","desc":"通關一首 EXPERT 譜面","reward":0,"goal":1,"sort":5},{"id":"plays_10","group":"play","title":"熱身完畢","desc":"遊玩 10 次","reward":0,"goal":10,"sort":6},{"id":"plays_50","group":"play","title":"每天都在舞台上","desc":"遊玩 50 次","reward":0,"goal":50,"sort":7},{"id":"plays_200","group":"play","title":"舞台常駐","desc":"遊玩 200 次","reward":0,"goal":200,"sort":8},{"id":"songs_5","group":"play","title":"多才多藝","desc":"遊玩 5 首不同的歌曲","reward":0,"goal":5,"sort":9},{"id":"score_10m","group":"play","title":"千萬巨星","desc":"累計分數 10,000,000","reward":0,"goal":10000000,"sort":10},{"id":"first_upload","group":"music","title":"第一首歌","desc":"上傳第一首歌曲","reward":0,"goal":1,"sort":11},{"id":"first_youtube","group":"music","title":"YouTube 歌單","desc":"加入第一首 YouTube 歌曲","reward":0,"goal":1,"sort":12},{"id":"songs_10","group":"music","title":"歌單豐富","desc":"收錄 10 首歌曲","reward":0,"goal":10,"sort":13},{"id":"lives_10","group":"live","title":"LIVE 新星","desc":"登入帳號完成 10 次 LIVE","reward":20,"goal":10,"sort":14},{"id":"lives_100","group":"live","title":"LIVE 傳說","desc":"登入帳號完成 100 次 LIVE","reward":80,"goal":100,"sort":15},{"id":"daily_7","group":"live","title":"每天見面","desc":"領取 7 次每日登入獎勵","reward":30,"goal":7,"sort":16},{"id":"first_ur","group":"cards","title":"命運的相遇","desc":"第一次抽到 UR","reward":50,"goal":1,"sort":17},{"id":"cards_10","group":"cards","title":"收藏家","desc":"收集 10 張卡片","reward":20,"goal":10,"sort":18},{"id":"cards_30","group":"cards","title":"大收藏家","desc":"收集 30 張卡片","reward":40,"goal":30,"sort":19},{"id":"catalog_18","group":"cards","title":"半本圖鑑","desc":"圖鑑收集 18 種卡片","reward":60,"goal":18,"sort":20},{"id":"first_awaken","group":"cards","title":"覺醒","desc":"第一次覺醒卡片","reward":30,"goal":1,"sort":21},{"id":"first_skill_up","group":"cards","title":"技能磨練","desc":"第一次提升技能等級","reward":20,"goal":1,"sort":22},{"id":"card_lv_max","group":"cards","title":"練到滿等","desc":"讓一張卡片達到等級上限","reward":50,"goal":1,"sort":23},{"id":"full_team","group":"cards","title":"全員集合","desc":"編成 9 人的完整隊伍","reward":10,"goal":9,"sort":24},{"id":"first_design","group":"create","title":"我的卡面","desc":"在卡片編輯器建立第一個設計","reward":0,"goal":1,"sort":25},{"id":"first_skin","group":"create","title":"換上新衣","desc":"把自己的設計套用到卡片上","reward":0,"goal":1,"sort":26},{"id":"first_custom","group":"create","title":"原創偶像誕生","desc":"建立第一位自創角色","reward":20,"goal":1,"sort":27}],"backgrounds":{"bg_home_tall":"abf70073","bg_home_wide":"d18cc9d5","bg_live_cool_tall":"b55a2aa5","bg_live_cool_wide":"fa9fa69e","bg_live_pure_tall":"cb97ea81","bg_live_pure_wide":"283451e7","bg_live_smile_tall":"268befa2","bg_live_smile_wide":"a854ae1a","home_keyvisual":"2ea504fb"},"costs":{"single":25,"ten":250},"images":{},"imgv":{"aoi_r":"3207350b","aoi_sr":"77198c7b","aoi_ssr":"0183ca41","aoi_ur":"f3c2dd2c","hinata_r":"a27e35cb","hinata_sr":"9184b3fe","hinata_ssr":"2d6b10b6","hinata_ur":"bee2fa63","koharu_r":"f6f302cd","koharu_sr":"8c4de15c","koharu_ssr":"39d8f513","koharu_ur":"f75658c8","kotone_r":"fb1a7b2d","kotone_sr":"76ccf57d","kotone_ssr":"b890e531","kotone_ur":"9e5221cd","reika_r":"246b2d36","reika_sr":"01dc0c50","reika_ssr":"aa884cd6","reika_ur":"b4bc925d","ringo_r":"0a33ccf7","ringo_sr":"ef143500","ringo_ssr":"75e02bf7","ringo_ur":"1cd062ed","runa_r":"9eae6b5b","runa_sr":"6fe68530","runa_ssr":"a5c37305","runa_ur":"8d4a378a","sena_r":"e9ef6c5b","sena_sr":"dc0d5c64","sena_ssr":"e7b6aab2","sena_ur":"4280d2fd","shizuku_r":"73af6682","shizuku_sr":"3c040215","shizuku_ssr":"61f42be0","shizuku_ur":"0a58f68d"}};
 const STAMINA_MAX = 25;
 const STAMINA_MS = 6 * 60 * 1000;
 const LOCAL_AUDIO_MAX = 80 * 1024 * 1024;
@@ -1064,6 +1084,21 @@ function skillText(sk) {
     return `${trig}有 ${Math.round(sk.chance * 100)}% 機率：${eff}`;
 }
 function leaderText(ld) { return ld ? `${ATTR_LABEL[ld.attribute]} 屬性 +${ld.percent}%` : '無隊長技能'; }
+const BG = CARD_DATA.backgrounds || {};
+function bgUrl(name) { return BG[name] ? `img/bg/${name}.webp?v=${BG[name]}` : ''; }
+function liveBgUrl(attr, wide) {
+    const a = ['smile', 'pure', 'cool'].includes(attr) ? attr : 'smile', o = wide ? ['wide', 'tall'] : ['tall', 'wide'];
+    return bgUrl(`bg_live_${a}_${o[0]}`) || bgUrl(`bg_live_${a}_${o[1]}`);
+}
+function applyHomeBackdrop() {
+    const w = bgUrl('bg_home_wide') || bgUrl('bg_home_tall'), t = bgUrl('bg_home_tall') || w;
+    if (!w)
+        return;
+    const r = document.documentElement.style;
+    r.setProperty('--bg-wide', `url("${w}")`);
+    r.setProperty('--bg-tall', `url("${t}")`);
+    document.body.classList.add('has-bg');
+}
 
 function unpackBlob(v) {
     return v && !(v instanceof Blob) && v.__ab instanceof ArrayBuffer ? new Blob([v.__ab], { type: v.type || '' }) : v;
@@ -3165,11 +3200,11 @@ function pageHome() {
     const recent = [...songs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
     const phases = [
         [1, '基礎架構・音樂匯入・本機/雲端存檔', 'done'], [2, '9 鍵音遊核心・判定・結算', 'done'], [3, 'YouTube 歌曲（獨立部署版）', 'done'],
-        [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'done'], [7, '自創角色・隊伍・技能・養成', 'done'], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・成績紀錄・效能・完善', 'done'],
+        [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'done'], [7, '自創角色・隊伍・技能・養成', 'done'], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・成績紀錄・效能・完善', 'done'], [10, '隊伍編成規則・LIVE 隊伍頭像・背景圖系統', 'done'],
     ];
     view().innerHTML = `
   <section class="hero">
-    <div class="hero-art">${STAGE_SVG}</div>
+    <div class="hero-art">${bgUrl('home_keyvisual') ? `<img class="kv" src="${bgUrl('home_keyvisual')}" alt="MY IDOL RHYTHM 主視覺">` : STAGE_SVG}</div>
     <div class="hero-c">
       <p class="kicker">${icon('star')} 今日的舞台</p>
       <h1>${songs.length ? '舞台準備完成' : '先匯入第一首歌吧'}</h1>
@@ -3708,11 +3743,14 @@ async function pagePrefs() {
     <div class="row cal-row"><button class="btn ghost sm" data-cal>${icon('music')}節拍校準（自動測量判定偏移）</button></div>
     <div class="fld"><span>打擊音效</span><div class="seg wide">${[['tap', '按下時'], ['guide', '跟著譜面'], ['off', '關閉']].map(([k, l]) => `<button data-hs="${k}" class="${(s.hitSound || 'tap') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <small class="hint">「按下時」：點擊的瞬間發聲，會受裝置音訊延遲影響（藍牙耳機特別明顯）。「跟著譜面」：每個音符準時發出節拍聲，和音樂完全同步，可用來確認譜面有沒有對到拍子（YouTube 歌曲不支援）。</small></div>
+    <div class="fld"><span>LIVE 背景</span><div class="seg wide">${[['stage', '舞台背景'], ['cover', '歌曲封面']].map(([k, l]) => `<button data-lbg="${k}" class="${(s.liveBg || 'stage') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <small class="hint">舞台背景會依歌曲屬性（Smile／Pure／Cool）切換；還沒有舞台圖時會自動使用歌曲封面。</small></div>
     ${rng('bgDim', '背景亮度', 0, 1, 0.05, v => Math.round((1 - v) * 100) + '%')}
     ${rng('keySize', '按鍵大小', 0.8, 1.3, 0.05, v => Math.round(v * 100) + '%')}
     <div class="fld"><span>音符樣式</span><div class="seg wide">${[['candy', '糖果'], ['star', '星星'], ['simple', '簡約']].map(([k, l]) => `<button data-style="${k}" class="${s.noteStyle === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="fld"><span>鍵盤配置</span><div class="seg wide">${[['row', 'A S D F G H J K L'], ['osu', 'ASDF 空白 JKL;']].map(([k, l]) => `<button data-kl="${k}" class="${s.keyLayout === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <label class="sw"><span>判定特效</span><input type="checkbox" data-b="judgeFx" ${s.judgeFx ? 'checked' : ''}><i></i></label>
+    <label class="sw"><span>技能演出（角色立繪）</span><input type="checkbox" data-b="skillArt" ${s.skillArt !== false ? 'checked' : ''}><i></i></label>
     <label class="sw"><span>觸控震動${'vibrate' in navigator ? '' : '（此裝置不支援）'}</span><input type="checkbox" data-b="vibrate" ${s.vibrate ? 'checked' : ''} ${'vibrate' in navigator ? '' : 'disabled'}><i></i></label>
   </section>
   <section class="panel">
@@ -3740,6 +3778,7 @@ async function pagePrefs() {
     v.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteSpeed: Number(b.dataset.speed) }); v.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b)); }));
     v.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteStyle: b.dataset.style }); v.querySelectorAll('[data-style]').forEach(x => x.classList.toggle('on', x === b)); }));
     v.querySelectorAll('[data-hs]').forEach(b => b.addEventListener('click', () => { saveSettings({ hitSound: b.dataset.hs }); v.querySelectorAll('[data-hs]').forEach(x => x.classList.toggle('on', x === b)); }));
+    v.querySelectorAll('[data-lbg]').forEach(b => b.addEventListener('click', () => { saveSettings({ liveBg: b.dataset.lbg }); v.querySelectorAll('[data-lbg]').forEach(x => x.classList.toggle('on', x === b)); }));
     v.querySelector('[data-cal]')?.addEventListener('click', () => openCalibration(() => { if (currentRoute() === 'prefs')
         renderRoute(true); }));
     v.querySelectorAll('[data-kl]').forEach(b => b.addEventListener('click', () => { saveSettings({ keyLayout: b.dataset.kl }); v.querySelectorAll('[data-kl]').forEach(x => x.classList.toggle('on', x === b)); }));
@@ -4165,6 +4204,7 @@ function startLive(song, diff, opts = {}) {
     const lastNoteEnd = notes.reduce((a, n) => Math.max(a, n.endTime), 0);
     const ATTR_RING = { smile: '#ff6fae', pure: '#3fcf8e', cool: '#5b9bff' };
     const laneIcon = new Array(9).fill(null), laneSrc = new Array(9).fill('');
+    const laneArt = new Array(9).fill(null);
     const laneRing = new Array(9).fill(null);
     const cutIcon = (im, focusY) => {
         const S = 192, c = document.createElement('canvas');
@@ -4195,8 +4235,10 @@ function startLive(song, diff, opts = {}) {
             return;
         laneSrc[l] = u;
         const im = new Image();
-        im.onload = () => { if (laneSrc[l] === u)
-            laneIcon[l] = cutIcon(im, fy); };
+        im.onload = () => { if (laneSrc[l] === u) {
+            laneIcon[l] = cutIcon(im, fy);
+            laneArt[l] = im;
+        } };
         im.src = u;
     });
     if (tctx) {
@@ -4211,6 +4253,23 @@ function startLive(song, diff, opts = {}) {
         im.onload = () => coverImg = im;
         im.src = u;
     } });
+    const stageAttr = song.attribute || 'smile';
+    const stageImg = {};
+    const stageFor = (wide) => {
+        if (State.settings.liveBg === 'cover')
+            return null;
+        const u = liveBgUrl(stageAttr, wide);
+        if (!u)
+            return null;
+        if (!(u in stageImg)) {
+            stageImg[u] = null;
+            const im = new Image();
+            im.onload = () => stageImg[u] = im;
+            im.src = u;
+        }
+        return stageImg[u];
+    };
+    stageFor(innerWidth >= innerHeight);
     const fine = matchMedia('(pointer:fine)').matches;
     const KEYMAP = keyMap(), KEYLABEL = keyLayout().labels;
     const isYt = song.source === 'youtube';
@@ -4238,7 +4297,13 @@ function startLive(song, diff, opts = {}) {
         v ? localStorage.setItem(posKey(), JSON.stringify(v)) : localStorage.removeItem(posKey());
     }
     catch { } };
+    let cutIn = null;
+    const chips = [];
+    const chipBox = document.createElement('div');
+    chipBox.className = 'skill-chips';
+    root.appendChild(chipBox);
     let region = { x: 0, y: 0, w: 0, h: 0 };
+    let ovRect = null, pausePos = null;
     const placeVideo = (vx, vy) => {
         Object.assign(ytBox.style, { left: vx + 'px', top: vy + 'px', width: vidW + 'px', height: vidH + 'px' });
         const hw = 168, hy = vy >= 46 ? vy - 44 : vy + vidH + 4;
@@ -4253,8 +4318,9 @@ function startLive(song, diff, opts = {}) {
             Object.assign(ov.style, { left: '', top: '', width: '', height: '', right: '', bottom: '' });
             return;
         }
-        Object.assign(ov.style, { left: region.x + 'px', top: region.y + 'px', width: region.w + 'px', height: region.h + 'px', right: 'auto', bottom: 'auto' });
-        Object.assign(root.querySelector('.live-pause').style, { left: (region.x + region.w - 60) + 'px', top: (region.y + 10) + 'px', right: 'auto' });
+        const o = ovRect || region, pp = pausePos || { x: region.x + region.w - 60, y: region.y + 10 };
+        Object.assign(ov.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', right: 'auto', bottom: 'auto' });
+        Object.assign(root.querySelector('.live-pause').style, { left: pp.x + 'px', top: pp.y + 'px', right: 'auto' });
     };
     const songTime = (perfMs) => {
         if (!running || paused)
@@ -4282,8 +4348,8 @@ function startLive(song, diff, opts = {}) {
             pts.push(P[j]);
         }
     };
-    const arcIn = (rg, ks) => {
-        const hudH = 96, ax = rg.x, aw = rg.w;
+    const arcIn = (rg, ks, hudH = 96) => {
+        const ax = rg.x, aw = rg.w;
         let b, rx, ry, cyy;
         if (rg.h - hudH > aw * 1.1) {
             const ay = rg.y + hudH, ah = rg.h - hudH;
@@ -4314,7 +4380,9 @@ function startLive(song, diff, opts = {}) {
         const ks = State.settings.keySize;
         const portrait = H > W * 1.1;
         region = { x: 0, y: 0, w: W, h: H };
-        let fit = null;
+        ovRect = null;
+        pausePos = null;
+        let fit = null, docked = false;
         if (isYt) {
             const free = loadPos();
             if (free) {
@@ -4323,9 +4391,9 @@ function startLive(song, diff, opts = {}) {
                 placeVideo(clamp(free.x * W - vidW / 2, 0, W - vidW), clamp(free.y * H - vidH / 2, 0, H - vidH));
             }
             else if (portrait) {
-                vidW = W < 380 ? W : Math.min(W - 16, 640);
-                vidH = Math.max(200, vidW * 9 / 16);
-                placeVideo((W - vidW) / 2, 48);
+                docked = true;
+                vidW = vidH = 200;
+                placeVideo(W - vidW - 8, 8);
             }
             else if (H >= 560) {
                 vidH = clamp(H * 0.27, 200, 300);
@@ -4333,13 +4401,66 @@ function startLive(song, diff, opts = {}) {
                 placeVideo((W - vidW) / 2, 6);
             }
             else {
-                vidH = 200;
-                vidW = Math.min(356, W * 0.45);
-                vidH = Math.max(200, vidW * 9 / 16);
-                placeVideo(8, Math.max(0, (H - vidH) / 2));
+                const base = arcIn(region, ks);
+                vidW = vidH = 200;
+                let best = null;
+                if (base) {
+                    const hud = { l: 14, t: 10, r: 14 + Math.max(110, Math.min(W * 0.5, 320)), b: 104 }, pz = { l: W - 62, t: 8, r: W - 10, b: 60 };
+                    const hit = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+                    for (const [vx, vy, dir] of [[8, H - 208, 1], [W - 208, H - 208, -1], [8, (H - 200) / 2, 1], [W - 208, (H - 200) / 2, -1]]) {
+                        placeVideo(vx, vy);
+                        const ob = obstacle();
+                        if (hit(ob, hud) || hit(ob, pz))
+                            continue;
+                        for (let dx = 0; dx <= base.R * 0.7; dx += 4) {
+                            ({ br, Ry, cy } = base);
+                            R = base.R - dx / 2;
+                            cx = base.cx + dir * dx / 2;
+                            placeLanes();
+                            if (pts.every(([x, y]) => !hit({ l: x - br - 4, t: y - br - 4, r: x + br + 4, b: y + br + 4 }, ob))) {
+                                if (!best || dx < best.dx)
+                                    best = { vx, vy, dx: dx * dir };
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (best && base) {
+                    placeVideo(best.vx, best.vy);
+                    fit = { ...base, cx: base.cx + best.dx / 2, R: base.R - Math.abs(best.dx) / 2 };
+                    docked = true;
+                    const ob = obstacle();
+                    ovRect = best.vx < W / 2 ? { x: ob.r, y: 0, w: W - ob.r, h: H } : { x: 0, y: 0, w: ob.l, h: H };
+                }
+                else {
+                    vidW = Math.min(356, W * 0.45);
+                    vidH = Math.max(200, vidW * 9 / 16);
+                    placeVideo(8, Math.max(0, (H - vidH) / 2));
+                }
             }
             const shortLandscape = !portrait && H < 560;
             const o = obstacle();
+            if (docked && portrait) {
+                const full = arcIn(region, ks);
+                if (full) {
+                    const f = { ...full }, need = o.b + f.br + 6 - f.cy;
+                    if (need > 0) {
+                        f.cy += need;
+                        f.Ry = Math.min(f.Ry, H - 12 - f.br - f.cy);
+                    }
+                    if (f.Ry >= f.br * 2.5)
+                        fit = f;
+                }
+                if (!fit) {
+                    const below = { x: 0, y: o.b, w: W, h: H - o.b }, fb = arcIn(below, ks, 8);
+                    if (fb) {
+                        region = below;
+                        fit = fb;
+                    }
+                }
+                ovRect = { x: 0, y: o.b, w: W, h: H - o.b };
+                pausePos = { x: 14, y: 8 + 96 };
+            }
             const cands = [
                 { x: 0, y: o.b, w: W, h: H - o.b },
                 { x: 0, y: 0, w: W, h: o.t },
@@ -4347,7 +4468,7 @@ function startLive(song, diff, opts = {}) {
                 { x: 0, y: 0, w: o.l, h: H },
             ].filter(c => c.w > 120 && c.h > 160);
             let best = -1;
-            for (const c of (free || shortLandscape ? cands : cands.slice(0, 1))) {
+            for (const c of (docked ? [] : free || shortLandscape ? cands : cands.slice(0, 1))) {
                 const f = arcIn(c, ks);
                 if (!f)
                     continue;
@@ -4370,6 +4491,12 @@ function startLive(song, diff, opts = {}) {
         hudX = region.x + 14;
         hudY = region.y + 10;
         hudW = Math.max(110, Math.min(region.w * 0.5, 320));
+        if (docked && portrait) {
+            hudX = 14;
+            hudY = 10;
+            hudW = clamp(W - vidW - 8 - 14 - 46, 100, 320);
+        }
+        placeChips(docked && portrait);
         placeLanes();
         applyRegion();
     };
@@ -4482,18 +4609,97 @@ function startLive(song, diff, opts = {}) {
         }
         s.fired++;
         fireCount.set(s.slot, s.fired);
-        skillPop(s, line);
+        skillPop(s, line, t, s.sk.type === 'judgement' || s.sk.type === 'combo' ? s.sk.duration * p : 0);
     }
-    let popN = 0;
-    function skillPop(s, line) {
+    function skillPop(s, line, t, dur) {
+        if (State.settings.skillArt !== false && laneArt[s.slot])
+            cutIn = { img: softEdges(laneArt[s.slot]), at: performance.now(), attr: s.def.attribute };
         const el = document.createElement('div');
-        el.className = 'skill-pop';
-        el.style.setProperty('--i', String(popN++ % 3));
-        el.innerHTML = `<img src="${cardFace(s.def.id)}" alt=""><div><b></b><small></small></div>`;
+        el.className = 'skill-chip a-' + (s.def.attribute || 'smile');
+        const icon = laneIcon[s.slot];
+        el.innerHTML = `<i class="face"></i><div><b></b><small></small></div>${dur > 0 ? '<span class="bar"><span></span></span>' : ''}`;
+        if (icon) {
+            const c = document.createElement('canvas');
+            c.width = c.height = 64;
+            c.getContext('2d').drawImage(icon, 0, 0, 64, 64);
+            el.querySelector('.face').appendChild(c);
+        }
         el.querySelector('b').textContent = s.sk.name;
         el.querySelector('small').textContent = line;
-        root.appendChild(el);
-        setTimeout(() => el.remove(), 1500);
+        chipBox.prepend(el);
+        while (chipBox.children.length > 4)
+            chipBox.lastElementChild.remove();
+        chips.push({ el, until: dur > 0 ? t + dur : -1, dur, born: performance.now() });
+    }
+    function placeChips(docked) {
+        const strip = W - (hudX + hudW) - 90;
+        if (!docked && strip >= 240)
+            Object.assign(chipBox.style, { left: (hudX + hudW + 24) + 'px', top: (hudY) + 'px', width: Math.min(strip, 520) + 'px' }), chipBox.classList.add('row');
+        else
+            Object.assign(chipBox.style, { left: hudX + 'px', top: (hudY + 92 + (docked ? 56 : 0)) + 'px', width: Math.min(220, W - hudX - 12) + 'px' }), chipBox.classList.remove('row');
+    }
+    function tickChips(t, now) {
+        for (let i = chips.length - 1; i >= 0; i--) {
+            const c = chips[i];
+            const left = c.until > 0 ? c.until - t : 2.2 - (now - c.born) / 1000;
+            if (c.until > 0)
+                c.el.querySelector('.bar > span').style.width = clamp(left / c.dur, 0, 1) * 100 + '%';
+            if (left <= 0 || !c.el.isConnected) {
+                c.el.classList.add('out');
+                const el = c.el;
+                setTimeout(() => el.remove(), 300);
+                chips.splice(i, 1);
+            }
+        }
+    }
+    const softCache = new Map();
+    function softEdges(im) {
+        let c = softCache.get(im);
+        if (c)
+            return c;
+        c = document.createElement('canvas');
+        const w = c.width = 480, h = c.height = Math.round(480 * im.height / im.width);
+        const x = c.getContext('2d');
+        x.drawImage(im, 0, 0, w, h);
+        x.globalCompositeOperation = 'destination-in';
+        const v = x.createLinearGradient(0, 0, 0, h);
+        v.addColorStop(0, 'rgba(0,0,0,0)');
+        v.addColorStop(0.22, '#000');
+        v.addColorStop(0.8, '#000');
+        v.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = v;
+        x.fillRect(0, 0, w, h);
+        const hz = x.createLinearGradient(0, 0, w, 0);
+        hz.addColorStop(0, 'rgba(0,0,0,0)');
+        hz.addColorStop(0.32, '#000');
+        hz.addColorStop(0.68, '#000');
+        hz.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = hz;
+        x.fillRect(0, 0, w, h);
+        softCache.set(im, c);
+        return c;
+    }
+    function drawCutIn(now) {
+        if (!cutIn)
+            return;
+        const k = (now - cutIn.at) / 1000, D = 1.8;
+        if (k > D) {
+            cutIn = null;
+            return;
+        }
+        const a = k < 0.18 ? k / 0.18 : k > D - 0.5 ? (D - k) / 0.5 : 1;
+        const im = cutIn.img, h = H * (W > H ? 1.0 : 0.86), w = h * im.width / im.height;
+        const x = (W > H ? W * 0.5 : cx) - w / 2 + (1 - Math.min(1, k / 0.35)) * 40, y = H - h + h * 0.06;
+        g.save();
+        const glow = g.createRadialGradient(x + w / 2, y + h * 0.45, 0, x + w / 2, y + h * 0.45, h * 0.6);
+        glow.addColorStop(0, { smile: '#ff6fae', pure: '#3fcf8e', cool: '#5b9bff' }[cutIn.attr] + '55');
+        glow.addColorStop(1, '#00000000');
+        g.globalAlpha = a;
+        g.fillStyle = glow;
+        g.fillRect(0, 0, W, H);
+        g.globalAlpha = a * 0.55;
+        g.drawImage(im, x, y, w, h);
+        g.restore();
     }
     const press = (lane, t, feedback = true) => {
         let best = -1, bestAbs = 9;
@@ -4913,19 +5119,28 @@ function startLive(song, diff, opts = {}) {
     function draw(t, now) {
         g.fillStyle = '#251a45';
         g.fillRect(0, 0, W, H);
-        if (coverImg) {
-            const s = Math.max(W / coverImg.width, H / coverImg.height);
-            g.globalAlpha = 0.55;
-            g.drawImage(coverImg, (W - coverImg.width * s) / 2, (H - coverImg.height * s) / 2, coverImg.width * s, coverImg.height * s);
+        const stage = stageFor(W >= H), bgImg = stage || coverImg;
+        if (bgImg) {
+            const s = Math.max(W / bgImg.width, H / bgImg.height);
+            g.globalAlpha = stage ? 1 : 0.55;
+            g.drawImage(bgImg, (W - bgImg.width * s) / 2, (H - bgImg.height * s) / 2, bgImg.width * s, bgImg.height * s);
             g.globalAlpha = 1;
         }
         const bgr = g.createLinearGradient(0, 0, 0, H);
-        bgr.addColorStop(0, '#3a2470cc');
-        bgr.addColorStop(1, '#ff6fae44');
+        if (stage) {
+            bgr.addColorStop(0, '#2a1b4a66');
+            bgr.addColorStop(1, '#2a1b4a22');
+        }
+        else {
+            bgr.addColorStop(0, '#3a2470cc');
+            bgr.addColorStop(1, '#ff6fae44');
+        }
         g.fillStyle = bgr;
         g.fillRect(0, 0, W, H);
         g.fillStyle = `rgba(20,12,40,${State.settings.bgDim})`;
         g.fillRect(0, 0, W, H);
+        drawCutIn(now);
+        tickChips(t, now);
         g.strokeStyle = '#ffffff1f';
         g.lineWidth = 2;
         for (let l = 0; l < 9; l++) {
@@ -8935,6 +9150,7 @@ function openFullArt(src, title) {
     renderShell();
     await Local.init();
     await loadLocalState();
+    applyHomeBackdrop();
     await loadDesignsLocal();
     await Ach.loadLocal();
     Player.init();
