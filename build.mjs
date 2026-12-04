@@ -21,7 +21,7 @@ fs.mkdirSync('dist',{recursive:true}); fs.copyFileSync('build/index.html','dist/
 console.log('built', fs.statSync('build/index.html').size, 'bytes', cfg.supabaseUrl ? 'with Supabase: ' + cfg.supabaseUrl : '(no Supabase config: local/artifact mode)');
 // full-size illustrations and card art are served as separate files, not embedded in the page
 for (const out of ['build', 'dist']) {
-  for (const [dir, sub] of [['data/full', 'img/full'], ['data/img', 'img/card']]) {
+  for (const [dir, sub] of [['data/full', 'img/full'], ['data/img', 'img/card'], ['data/bg', 'img/bg']]) {
     fs.mkdirSync(out + '/' + sub, { recursive: true });
     for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) if (f.endsWith('.webp')) fs.copyFileSync(dir + '/' + f, out + '/' + sub + '/' + f);
   }
