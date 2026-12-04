@@ -221,6 +221,7 @@ function leaderText(ld: any): string { return ld ? `${ATTR_LABEL[ld.attribute]} 
 
 // ===== background art (img/bg) =====
 const BG: Record<string, string> = (CARD_DATA as any).backgrounds || {};
+const BG_SIZE: Record<string, [number, number]> = (CARD_DATA as any).bgSize || {};
 /** URL of a background image, or '' when that file was not shipped */
 function bgUrl(name: string): string { return BG[name] ? `img/bg/${name}.webp?v=${BG[name]}` : ''; }
 /** LIVE stage background for an attribute, preferring the orientation of the screen */
@@ -235,4 +236,9 @@ function applyHomeBackdrop() {
   const r = document.documentElement.style;
   r.setProperty('--bg-wide', `url("${w}")`); r.setProperty('--bg-tall', `url("${t}")`);
   document.body.classList.add('has-bg');
+}
+/** the key visual's own width/height, so its box never crops it */
+function applyKeyVisualRatio() {
+  const s = BG_SIZE['home_keyvisual'];
+  if (s) document.documentElement.style.setProperty('--kv-ar', `${s[0]}/${s[1]}`);
 }

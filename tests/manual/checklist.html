@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MY IDOL RHYTHM — 人工測試清單</title>
+<style>
+:root{
+  --pink:#ff6fae; --pink-soft:#ffe3f0; --purple:#8f7bea; --ink:#2c2740; --muted:#7b7490;
+  --bg:#fdf7fb; --card:#fff; --line:#efe6f3; --ok:#2faa72; --ok-soft:#e4f6ed;
+  --ng:#e4466b; --ng-soft:#ffe8ee; --skip:#9a93ad; --skip-soft:#f0edf5;
+  --shadow:0 2px 10px rgba(130,110,170,.09);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color:var(--ink);background:var(--bg);padding-bottom:88px}
+header{background:linear-gradient(135deg,#ff8fc0,#8f7bea);color:#fff;padding:20px 16px 16px;
+  padding-top:max(20px,env(safe-area-inset-top))}
+header h1{margin:0 0 2px;font-size:19px;letter-spacing:.3px}
+header p{margin:0;font-size:13px;opacity:.9}
+.wrap{max-width:860px;margin:0 auto;padding:0 14px}
+.env{background:var(--card);border-radius:14px;padding:14px;margin:14px 0;box-shadow:var(--shadow)}
+.env h2{margin:0 0 10px;font-size:14px;color:var(--muted);font-weight:700}
+.env-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.env label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+input[type=text],textarea{width:100%;font:inherit;font-size:14px;padding:9px 11px;border:1.5px solid var(--line);
+  border-radius:9px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--pink)}
+textarea{resize:vertical;min-height:62px}
+.bar{position:sticky;top:0;z-index:20;background:rgba(253,247,251,.96);backdrop-filter:blur(8px);
+  padding:10px 0 9px;border-bottom:1px solid var(--line)}
+.bar-in{max-width:860px;margin:0 auto;padding:0 14px;display:flex;align-items:center;gap:10px}
+.track{flex:1;height:9px;background:var(--line);border-radius:99px;overflow:hidden;display:flex}
+.track i{height:100%;display:block;transition:width .25s}
+.track .i-ok{background:var(--ok)} .track .i-ng{background:var(--ng)}
+.count{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:9px 0 2px;-webkit-overflow-scrolling:touch}
+.filters button{flex:none;font:inherit;font-size:12.5px;padding:5px 12px;border-radius:99px;border:1.5px solid var(--line);
+  background:#fff;color:var(--muted);cursor:pointer}
+.filters button.on{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+section{background:var(--card);border-radius:14px;margin:12px 0;box-shadow:var(--shadow);overflow:hidden}
+section>h2{margin:0;padding:13px 15px;font-size:15px;display:flex;align-items:center;gap:9px;cursor:pointer;
+  background:var(--pink-soft)}
+section>h2 .n{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+section>h2 .caret{font-size:11px;color:var(--muted);transition:transform .2s}
+section.closed>h2 .caret{transform:rotate(-90deg)}
+section.closed .items{display:none}
+.item{padding:12px 15px;border-top:1px solid var(--line)}
+.item-top{display:flex;gap:11px;align-items:flex-start}
+.item p{margin:0;flex:1;font-size:14.5px}
+.item .id{display:block;font-size:11px;color:var(--skip);margin-top:2px;font-family:ui-monospace,monospace}
+.seg{display:flex;gap:4px;flex:none}
+.seg button{font:inherit;font-size:13px;font-weight:600;width:38px;height:34px;border-radius:9px;cursor:pointer;
+  border:1.5px solid var(--line);background:#fff;color:var(--skip);transition:.12s}
+.seg button[data-v=ok].on{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button[data-v=ng].on{background:var(--ng);border-color:var(--ng);color:#fff}
+.seg button[data-v=na].on{background:var(--skip);border-color:var(--skip);color:#fff}
+.item.ok{background:var(--ok-soft)} .item.ng{background:var(--ng-soft)} .item.na{background:var(--skip-soft)}
+.note{margin-top:10px;display:none}
+.item.ng .note{display:block}
+.note textarea{border-color:#f3b9c8;background:#fff}
+.hide{display:none!important}
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);
+  border-top:1px solid var(--line);padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));z-index:30}
+.foot-in{max-width:860px;margin:0 auto;display:flex;gap:8px}
+.btn{flex:1;font:inherit;font-size:14.5px;font-weight:700;padding:12px 10px;border-radius:11px;border:none;cursor:pointer}
+.btn-main{background:var(--pink);color:#fff}
+.btn-sub{background:#fff;border:1.5px solid var(--line);color:var(--muted);flex:0 0 auto;padding:12px 15px}
+.out{position:fixed;inset:0;background:rgba(40,32,60,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.out.on{display:flex}
+.out-box{background:var(--card);width:100%;max-width:860px;border-radius:18px 18px 0 0;padding:18px 16px;
+  padding-bottom:max(18px,env(safe-area-inset-bottom));max-height:88vh;display:flex;flex-direction:column;gap:9px}
+.out-box h3{margin:0;font-size:16px}
+.out-hint{margin:0;font-size:12.5px;color:var(--muted)}
+#outText{flex:1;min-height:200px;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto}
+.out-btns{display:flex;gap:8px}
+.out-btns .btn{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.out-btns .btn-sub{flex:0 0 auto;padding:12px 14px}
+@media(min-width:700px){.out{align-items:center}.out-box{border-radius:18px;margin:20px}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:88px;background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:40}
+.toast.on{opacity:1}
+.hint{font-size:12.5px;color:var(--muted);margin:10px 2px 0;line-height:1.6}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171424;--card:#211d33;--ink:#f0ecfa;--muted:#a79fc0;--line:#332c4a;--pink-soft:#3a2740;
+    --ok-soft:#1d3a2c;--ng-soft:#3d2030;--skip-soft:#272239;--shadow:0 2px 10px rgba(0,0,0,.25)}
+  input[type=text],textarea{background:#1a1728;color:var(--ink)}
+  .seg button{background:#1a1728}
+  .bar{background:rgba(23,20,36,.96)} footer{background:rgba(33,29,51,.97)}
+  .btn-sub{background:#1a1728}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>MY IDOL RHYTHM — 人工測試清單</h1>
+    <p>共 89 項・v0.3.0・2026-12-04</p>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="track"><i class="i-ok" id="barOk" style="width:0"></i><i class="i-ng" id="barNg" style="width:0"></i></div>
+    <span class="count" id="count">0 / 89</span>
+  </div>
+  <div class="wrap"><div class="filters">
+    <button data-f="all" class="on">全部</button>
+    <button data-f="todo">未測</button>
+    <button data-f="ng">有問題</button>
+    <button data-f="ok">通過</button>
+  </div></div>
+</div>
+
+<div class="wrap">
+  <div class="env">
+    <h2>測試環境</h2>
+    <div class="env-grid">
+      <div><label>裝置</label><input type="text" id="envDevice" placeholder="例：iPhone 15 Pro"></div>
+      <div><label>系統</label><input type="text" id="envOs" placeholder="例：iOS 18.2"></div>
+      <div><label>瀏覽器</label><input type="text" id="envBrowser" placeholder="例：Safari"></div>
+      <div><label>網址／版本</label><input type="text" id="envUrl" placeholder="例：phase10k"></div>
+    </div>
+  </div>
+
+  <section data-g="start">
+    <h2><span class="caret">▾</span>啟動與帳號<span class="n" data-gn="start">0/7</span></h2>
+    <div class="items">
+      <div class="item" data-id="start-load">
+        <div class="item-top">
+          <p>開啟網址，首頁正常顯示，沒有空白或錯誤訊息<span class="id">start-load</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="start-kv">
+        <div class="item-top">
+          <p>首頁主視覺（9 位偶像合照）有顯示，沒有破圖<span class="id">start-kv</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="start-bg">
+        <div class="item-top">
+          <p>首頁背景（練舞室）有顯示<span class="id">start-bg</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="start-register">
+        <div class="item-top">
+          <p>可以註冊新帳號，收到驗證信後能登入<span class="id">start-register</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="start-login">
+        <div class="item-top">
+          <p>登出後可以用同一組帳密重新登入<span class="id">start-login</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="start-reload">
+        <div class="item-top">
+          <p>重新整理後仍保持登入，星晶與卡片沒有歸零<span class="id">start-reload</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="start-nav">
+        <div class="item-top">
+          <p>左側（手機為底部）每個頁籤都點得開，沒有卡住<span class="id">start-nav</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="music">
+    <h2><span class="caret">▾</span>音樂匯入<span class="n" data-gn="music">0/8</span></h2>
+    <div class="items">
+      <div class="item" data-id="music-import">
+        <div class="item-top">
+          <p>可以匯入一首 MP3，匯入後出現在歌曲清單<span class="id">music-import</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="music-iphone">
+        <div class="item-top">
+          <p>iPhone Safari 匯入不再出現「儲存空間不足」<span class="id">music-iphone</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="music-cover">
+        <div class="item-top">
+          <p>可以設定歌曲封面，封面正確顯示<span class="id">music-cover</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="music-bpm">
+        <div class="item-top">
+          <p>BPM 自動偵測結果接近實際值（誤差可接受）<span class="id">music-bpm</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="music-chart">
+        <div class="item-top">
+          <p>四個難度都產生了譜面，星級由 EASY 到 EXPERT 遞增<span class="id">music-chart</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="music-reload">
+        <div class="item-top">
+          <p>重新整理後歌曲和譜面都還在，可以直接開始遊玩<span class="id">music-reload</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="music-delete">
+        <div class="item-top">
+          <p>刪除歌曲後清單正確更新，沒有殘留<span class="id">music-delete</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="music-yt">
+        <div class="item-top">
+          <p>YouTube 歌曲可以新增並正常播放<span class="id">music-yt</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="live">
+    <h2><span class="caret">▾</span>LIVE 遊玩<span class="n" data-gn="live">0/11</span></h2>
+    <div class="items">
+      <div class="item" data-id="live-start">
+        <div class="item-top">
+          <p>選歌→選難度→開始，倒數後音樂與音符同時開始<span class="id">live-start</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-sync">
+        <div class="item-top">
+          <p>PERFECT 判定與音樂節拍吻合，不會整體偏快或偏慢<span class="id">live-sync</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-9key">
+        <div class="item-top">
+          <p>9 個圓形按鍵都能正常點擊，兩指同時點也有反應<span class="id">live-9key</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-hold">
+        <div class="item-top">
+          <p>長按音符能正確判定，提早放開會斷<span class="id">live-hold</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-judge">
+        <div class="item-top">
+          <p>判定文字（PERFECT/GREAT/GOOD/BAD/MISS）顯示正常<span class="id">live-judge</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-combo">
+        <div class="item-top">
+          <p>COMBO 數正確累加，MISS 後歸零<span class="id">live-combo</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-life">
+        <div class="item-top">
+          <p>生命值會隨 MISS 減少，歸零時正確結束<span class="id">live-life</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-pause">
+        <div class="item-top">
+          <p>暫停鍵隨時點得到，暫停後可以繼續或退出<span class="id">live-pause</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-result">
+        <div class="item-top">
+          <p>結算畫面分數、評價、各判定數量都正確<span class="id">live-result</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-reward">
+        <div class="item-top">
+          <p>結算後星晶有增加，卡片經驗值有成長<span class="id">live-reward</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="live-keyboard">
+        <div class="item-top">
+          <p>電腦版鍵盤（A S D F G H J K L）操作正常<span class="id">live-keyboard</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="liveart">
+    <h2><span class="caret">▾</span>LIVE 畫面與演出<span class="n" data-gn="liveart">0/9</span></h2>
+    <div class="items">
+      <div class="item" data-id="liveart-bg-attr">
+        <div class="item-top">
+          <p>歌曲屬性不同，舞台背景會跟著換（Smile 愛心／Pure 花園／Cool 夜空）<span class="id">liveart-bg-attr</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="liveart-bg-rotate">
+        <div class="item-top">
+          <p>手機打橫用橫式背景，直立用直式背景，切換時不會變形<span class="id">liveart-bg-rotate</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="liveart-cover">
+        <div class="item-top">
+          <p>設定改成「歌曲封面」後，背景換成封面<span class="id">liveart-cover</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="liveart-icons">
+        <div class="item-top">
+          <p>9 個按鍵顯示隊伍卡片的頭像，不是空圓圈<span class="id">liveart-icons</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="liveart-ring">
+        <div class="item-top">
+          <p>按鍵外框顏色對應卡片屬性（粉／綠／藍）<span class="id">liveart-ring</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="liveart-skill">
+        <div class="item-top">
+          <p>技能發動時角色立繪出現，疊在背景上<span class="id">liveart-skill</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="liveart-chip">
+        <div class="item-top">
+          <p>技能提示出現在角落，持續到效果結束<span class="id">liveart-chip</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="liveart-chip-tap">
+        <div class="item-top">
+          <p>技能提示不會擋住點擊，底下的按鍵仍然按得到<span class="id">liveart-chip-tap</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="liveart-skillart-off">
+        <div class="item-top">
+          <p>設定關掉「技能演出」後，立繪不再出現<span class="id">liveart-skillart-off</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="yt">
+    <h2><span class="caret">▾</span>YouTube 懸浮視窗<span class="n" data-gn="yt">0/6</span></h2>
+    <div class="items">
+      <div class="item" data-id="yt-dock">
+        <div class="item-top">
+          <p>手機直立時，YouTube 小視窗固定在右上角<span class="id">yt-dock</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="yt-dock-land">
+        <div class="item-top">
+          <p>手機打橫時，小視窗在角落，沒有蓋住按鍵<span class="id">yt-dock-land</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="yt-arc">
+        <div class="item-top">
+          <p>打橫時按鍵的弧形位置和沒有 YouTube 時差不多<span class="id">yt-arc</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="yt-pause">
+        <div class="item-top">
+          <p>YouTube 播放時，暫停鍵仍然點得到<span class="id">yt-pause</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="yt-tap">
+        <div class="item-top">
+          <p>9 個按鍵都點得到，沒有被小視窗吃掉觸控<span class="id">yt-tap</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="yt-sync">
+        <div class="item-top">
+          <p>YouTube 歌曲的音符與影片聲音同步<span class="id">yt-sync</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="gacha">
+    <h2><span class="caret">▾</span>抽卡<span class="n" data-gn="gacha">0/7</span></h2>
+    <div class="items">
+      <div class="item" data-id="gacha-single">
+        <div class="item-top">
+          <p>單抽扣 25 星晶，抽到的卡進入收藏<span class="id">gacha-single</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="gacha-ten">
+        <div class="item-top">
+          <p>十連扣 250 星晶，保底至少一張 SR 以上<span class="id">gacha-ten</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="gacha-free">
+        <div class="item-top">
+          <p>免費抽卡次數優先被使用，不扣星晶<span class="id">gacha-free</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="gacha-anim">
+        <div class="item-top">
+          <p>抽卡演出正常，稀有度特效正確<span class="id">gacha-anim</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="gacha-dup">
+        <div class="item-top">
+          <p>抽到重複卡會保留，可以用來覺醒或技能升級<span class="id">gacha-dup</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="gacha-poor">
+        <div class="item-top">
+          <p>星晶不足時無法抽卡，有清楚提示<span class="id">gacha-poor</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="gacha-history">
+        <div class="item-top">
+          <p>抽卡紀錄查得到，機率表看得到<span class="id">gacha-history</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="cards">
+    <h2><span class="caret">▾</span>卡片與養成<span class="n" data-gn="cards">0/8</span></h2>
+    <div class="items">
+      <div class="item" data-id="cards-list">
+        <div class="item-top">
+          <p>卡片收藏顯示全部已擁有卡片，篩選排序正常<span class="id">cards-list</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="cards-art">
+        <div class="item-top">
+          <p>每張卡的插圖與卡名正確，沒有張冠李戴<span class="id">cards-art</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="cards-name">
+        <div class="item-top">
+          <p>6 張新 R 卡的卡名正確（地圖上的下一站／紫傘下的放學路等）<span class="id">cards-name</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="cards-detail">
+        <div class="item-top">
+          <p>點卡片能看詳細資料、技能說明、大圖<span class="id">cards-detail</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="cards-level">
+        <div class="item-top">
+          <p>卡片經驗值累積後會升級，數值跟著提升<span class="id">cards-level</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="cards-awaken">
+        <div class="item-top">
+          <p>用重複卡覺醒後，等級上限 +10、數值提升<span class="id">cards-awaken</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="cards-skill">
+        <div class="item-top">
+          <p>再用重複卡可以提升技能等級，最高 Lv.8<span class="id">cards-skill</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="cards-fav">
+        <div class="item-top">
+          <p>可以把卡片加入我的最愛，最愛的卡不能當素材<span class="id">cards-fav</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="team">
+    <h2><span class="caret">▾</span>隊伍編成<span class="n" data-gn="team">0/7</span></h2>
+    <div class="items">
+      <div class="item" data-id="team-edit">
+        <div class="item-top">
+          <p>可以把卡片放進 9 個位置，可以更換與移除<span class="id">team-edit</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="team-dup">
+        <div class="item-top">
+          <p>同一張卡不能放進同一隊兩次，重複的會標示不可選<span class="id">team-dup</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="team-auto">
+        <div class="item-top">
+          <p>自動編成不會放入重複卡片<span class="id">team-auto</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="team-leader">
+        <div class="item-top">
+          <p>可以設定隊長，隊長技能加成有反映在戰力<span class="id">team-leader</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="team-power">
+        <div class="item-top">
+          <p>切換歌曲屬性時，戰力數字跟著變動<span class="id">team-power</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="team-multi">
+        <div class="item-top">
+          <p>可以建立多組隊伍並切換，最多 5 組<span class="id">team-multi</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="team-live">
+        <div class="item-top">
+          <p>LIVE 開始前的面板顯示目前隊伍<span class="id">team-live</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="creator">
+    <h2><span class="caret">▾</span>自創角色與卡片編輯器<span class="n" data-gn="creator">0/4</span></h2>
+    <div class="items">
+      <div class="item" data-id="creator-make">
+        <div class="item-top">
+          <p>可以建立自創角色，外觀選項都有作用<span class="id">creator-make</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="creator-card">
+        <div class="item-top">
+          <p>自創角色的卡片能放進隊伍<span class="id">creator-card</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="editor-open">
+        <div class="item-top">
+          <p>卡片編輯器開得起來，可以調整卡面<span class="id">editor-open</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="editor-save">
+        <div class="item-top">
+          <p>編輯後能儲存，重新整理後設定還在<span class="id">editor-save</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="profile">
+    <h2><span class="caret">▾</span>成就與紀錄<span class="n" data-gn="profile">0/5</span></h2>
+    <div class="items">
+      <div class="item" data-id="ach-list">
+        <div class="item-top">
+          <p>成就清單顯示進度，已達成的可以領取<span class="id">ach-list</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="ach-reward">
+        <div class="item-top">
+          <p>領取成就後星晶增加，不能重複領取<span class="id">ach-reward</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="profile-stats">
+        <div class="item-top">
+          <p>玩家資料頁的遊玩次數、等級等數字正確<span class="id">profile-stats</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="profile-records">
+        <div class="item-top">
+          <p>成績紀錄查得到過去的遊玩結果<span class="id">profile-records</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="profile-avatar">
+        <div class="item-top">
+          <p>可以更換頭像與名稱，重新整理後保留<span class="id">profile-avatar</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="settings">
+    <h2><span class="caret">▾</span>設定<span class="n" data-gn="settings">0/7</span></h2>
+    <div class="items">
+      <div class="item" data-id="set-calib">
+        <div class="item-top">
+          <p>延遲校正跑得完，校正後判定有改善<span class="id">set-calib</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="set-hitsound">
+        <div class="item-top">
+          <p>打擊音效三種模式（按下時／跟著譜面／關閉）都有差別<span class="id">set-hitsound</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="set-offset">
+        <div class="item-top">
+          <p>單曲譜面偏移調整後，該曲判定跟著改變<span class="id">set-offset</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="set-keylayout">
+        <div class="item-top">
+          <p>鍵盤配置切換後，電腦版按鍵對應正確<span class="id">set-keylayout</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="set-judgefx">
+        <div class="item-top">
+          <p>判定特效開關有作用<span class="id">set-judgefx</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="set-vibrate">
+        <div class="item-top">
+          <p>觸控震動開關有作用（支援的裝置）<span class="id">set-vibrate</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="set-persist">
+        <div class="item-top">
+          <p>所有設定重新整理後都保留<span class="id">set-persist</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="device">
+    <h2><span class="caret">▾</span>裝置與版面<span class="n" data-gn="device">0/7</span></h2>
+    <div class="items">
+      <div class="item" data-id="dev-phone-land">
+        <div class="item-top">
+          <p>手機打橫：版面完整，沒有被切掉或重疊<span class="id">dev-phone-land</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="dev-phone-port">
+        <div class="item-top">
+          <p>手機直立：版面完整，底部頁籤不擋內容<span class="id">dev-phone-port</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="dev-rotate">
+        <div class="item-top">
+          <p>遊玩中轉向不會當掉或錯位<span class="id">dev-rotate</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="dev-desktop">
+        <div class="item-top">
+          <p>電腦版版面正常<span class="id">dev-desktop</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="dev-tablet">
+        <div class="item-top">
+          <p>平板版面正常（有的話）<span class="id">dev-tablet</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="dev-perf">
+        <div class="item-top">
+          <p>遊玩時不卡頓、不掉幀<span class="id">dev-perf</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="dev-sleep">
+        <div class="item-top">
+          <p>切到其他 App 再回來，遊戲沒有崩潰<span class="id">dev-sleep</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <section data-g="sync">
+    <h2><span class="caret">▾</span>雲端同步<span class="n" data-gn="sync">0/3</span></h2>
+    <div class="items">
+      <div class="item" data-id="sync-cloud">
+        <div class="item-top">
+          <p>換一台裝置登入，卡片與星晶一致<span class="id">sync-cloud</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="sync-offline">
+        <div class="item-top">
+          <p>離線時仍能遊玩本機歌曲<span class="id">sync-offline</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+      <div class="item" data-id="sync-conflict">
+        <div class="item-top">
+          <p>兩台裝置輪流操作後資料沒有錯亂<span class="id">sync-conflict</span></p>
+          <div class="seg">
+            <button data-v="ok" title="通過">○</button>
+            <button data-v="ng" title="有問題">✕</button>
+            <button data-v="na" title="不適用／沒測">—</button>
+          </div>
+        </div>
+        <div class="note"><textarea placeholder="發生什麼事？怎麼重現？（截圖請另外傳）"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="env">
+    <h2>其他問題與想法</h2>
+    <textarea id="freeNotes" placeholder="清單沒列到的問題、想加的功能、任何覺得怪的地方" style="min-height:110px"></textarea>
+  </div>
+  <p class="hint">勾選會自動存在這台裝置的瀏覽器裡，關掉再打開不會不見。<br>
+  測完按「匯出回報」會整理成一份報告，複製後貼給 Claude（或下載 .md 傳回去）就能直接修。</p>
+</div>
+
+<footer><div class="foot-in">
+  <button class="btn btn-main" id="export">匯出回報</button>
+  <button class="btn btn-sub" id="copy">快速複製</button>
+  <button class="btn btn-sub" id="reset">清除</button>
+</div></footer>
+<div class="out" id="out">
+  <div class="out-box">
+    <h3>測試回報</h3>
+    <p class="out-hint">按「複製」後貼給 Claude，就能直接對應到要修的地方。</p>
+    <textarea id="outText" readonly spellcheck="false"></textarea>
+    <div class="out-btns">
+      <button class="btn btn-main" id="outCopy">複製</button>
+      <a class="btn btn-sub" id="outDl" download>下載 .md</a>
+      <button class="btn btn-sub" id="outClose">關閉</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOTAL = 89;
+const KEY = 'mir-manual-test-v1';
+const GROUP_TITLE = {"start":"啟動與帳號","music":"音樂匯入","live":"LIVE 遊玩","liveart":"LIVE 畫面與演出","yt":"YouTube 懸浮視窗","gacha":"抽卡","cards":"卡片與養成","team":"隊伍編成","creator":"自創角色與卡片編輯器","profile":"成就與紀錄","settings":"設定","device":"裝置與版面","sync":"雲端同步"};
+const $ = s => document.querySelector(s);
+// When this page is published as a Claude artifact, a plain download link does nothing; the host
+// provides a save() instead. Opened as a local .html file it is the other way round. Support both.
+let hostSave = null;
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('downloads').then(d => { hostSave = d || null; }).catch(() => { hostSave = null; });
+}
+const items = [...document.querySelectorAll('.item')];
+let state = {};
+
+function load() {
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { state = {}; }
+  for (const k of ['envDevice','envOs','envBrowser','envUrl','freeNotes']) if (state[k]) $('#'+k).value = state[k];
+  for (const it of items) {
+    const s = state[it.dataset.id];
+    if (!s) continue;
+    setVerdict(it, s.v, true);
+    if (s.note) it.querySelector('textarea').value = s.note;
+  }
+  render();
+}
+function save() {
+  state.envDevice = $('#envDevice').value; state.envOs = $('#envOs').value;
+  state.envBrowser = $('#envBrowser').value; state.envUrl = $('#envUrl').value;
+  state.freeNotes = $('#freeNotes').value;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+}
+function setVerdict(it, v, quiet) {
+  it.classList.remove('ok','ng','na');
+  if (v) it.classList.add(v);
+  it.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  const id = it.dataset.id;
+  state[id] = v ? { v, note: (state[id] && state[id].note) || '' } : undefined;
+  if (!v) delete state[id];
+  if (!quiet) { save(); render(); }
+}
+function render() {
+  let ok = 0, ng = 0, done = 0;
+  const perGroup = {};
+  for (const it of items) {
+    const g = it.closest('section').dataset.g;
+    perGroup[g] = perGroup[g] || { done: 0, n: 0 };
+    perGroup[g].n++;
+    const v = state[it.dataset.id] && state[it.dataset.id].v;
+    if (v) { done++; perGroup[g].done++; }
+    if (v === 'ok') ok++;
+    if (v === 'ng') ng++;
+  }
+  $('#barOk').style.width = (ok / TOTAL * 100) + '%';
+  $('#barNg').style.width = (ng / TOTAL * 100) + '%';
+  $('#count').textContent = done + ' / ' + TOTAL + (ng ? '（' + ng + ' 個問題）' : '');
+  for (const [g, c] of Object.entries(perGroup)) {
+    const el = document.querySelector('[data-gn="' + g + '"]');
+    if (el) el.textContent = c.done + '/' + c.n;
+  }
+  applyFilter();
+}
+let filter = 'all';
+function applyFilter() {
+  for (const it of items) {
+    const v = (state[it.dataset.id] || {}).v;
+    const show = filter === 'all' || (filter === 'todo' && !v) || (filter === 'ng' && v === 'ng') || (filter === 'ok' && v === 'ok');
+    it.classList.toggle('hide', !show);
+  }
+  for (const s of document.querySelectorAll('section')) {
+    s.classList.toggle('hide', ![...s.querySelectorAll('.item')].some(i => !i.classList.contains('hide')));
+  }
+}
+function report() {
+  const L = [];
+  const stamp = new Date().toLocaleString('zh-TW', { hour12: false });
+  L.push('# MY IDOL RHYTHM 測試回報', '');
+  L.push('測試時間：' + stamp);
+  const env = [['裝置', 'envDevice'], ['系統', 'envOs'], ['瀏覽器', 'envBrowser'], ['版本', 'envUrl']]
+    .map(([k, id]) => $('#' + id).value.trim() ? k + '：' + $('#' + id).value.trim() : null).filter(Boolean);
+  if (env.length) L.push(...env);
+  let ok = 0, ng = [], na = [], todo = [];
+  for (const it of items) {
+    const id = it.dataset.id, s = state[id] || {};
+    const text = it.querySelector('p').childNodes[0].textContent.trim();
+    const group = GROUP_TITLE[it.closest('section').dataset.g];
+    if (s.v === 'ok') ok++;
+    else if (s.v === 'ng') ng.push({ id, text, group, note: (it.querySelector('textarea').value || '').trim() });
+    else if (s.v === 'na') na.push({ id, text, group });
+    else todo.push({ id, text, group });
+  }
+  L.push('', '結果：通過 ' + ok + '、有問題 ' + ng.length + '、不適用 ' + na.length + '、未測 ' + todo.length + '（共 ' + TOTAL + '）');
+  L.push('');
+  if (ng.length) {
+    L.push('## 有問題（' + ng.length + '）', '');
+    let g = '';
+    for (const x of ng) {
+      if (x.group !== g) { g = x.group; L.push('### ' + g); }
+      L.push('- **' + x.text + '**  `' + x.id + '`');
+      L.push('  - ' + (x.note || '（沒有補充說明）'));
+    }
+    L.push('');
+  } else {
+    L.push('## 有問題', '', '（沒有）', '');
+  }
+  const free = $('#freeNotes').value.trim();
+  if (free) L.push('## 其他問題與想法', '', free, '');
+  if (na.length) { L.push('## 不適用（' + na.length + '）', '', ...na.map(x => '- ' + x.text + '  `' + x.id + '`'), ''); }
+  if (todo.length) { L.push('## 未測（' + todo.length + '）', '', ...todo.map(x => '- ' + x.text + '  `' + x.id + '`'), ''); }
+  L.push('## 通過（' + ok + '）', '');
+  for (const it of items) if ((state[it.dataset.id] || {}).v === 'ok') L.push('- ' + it.querySelector('p').childNodes[0].textContent.trim() + '  `' + it.dataset.id + '`');
+  return L.join('\n');
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1900);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.seg button');
+  if (b) {
+    const it = b.closest('.item'), cur = (state[it.dataset.id] || {}).v;
+    setVerdict(it, cur === b.dataset.v ? null : b.dataset.v);
+    return;
+  }
+  const h = e.target.closest('section > h2');
+  if (h) h.parentElement.classList.toggle('closed');
+  const f = e.target.closest('.filters button');
+  if (f) {
+    filter = f.dataset.f;
+    document.querySelectorAll('.filters button').forEach(x => x.classList.toggle('on', x === f));
+    applyFilter();
+  }
+});
+document.addEventListener('input', e => {
+  if (e.target.matches('.note textarea')) {
+    const it = e.target.closest('.item'), id = it.dataset.id;
+    state[id] = state[id] || { v: 'ng' };
+    state[id].note = e.target.value;
+    save();
+  } else if (e.target.matches('.env input, .env textarea')) save();
+});
+$('#export').addEventListener('click', () => {
+  const text = report();
+  $('#outText').value = text;
+  $('#out').classList.add('on');
+  $('#outText').focus();
+  // a download only works when the page is opened as a local file; in a hosted viewer it is ignored,
+  // so the panel above is the reliable way out
+  const a = $('#outDl');
+  try {
+    if (a._url) URL.revokeObjectURL(a._url);
+    a._url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
+    a.href = a._url;
+    a.download = 'mir-test-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '').replace(/(\d{8})(\d{4})/, '$1-$2') + '.md';
+  } catch {}
+});
+$('#outDl').addEventListener('click', async e => {
+  if (!hostSave) return;                       // local file: let the browser follow the blob link
+  e.preventDefault();
+  try {
+    await hostSave.save({ filename: $('#outDl').download, data: $('#outText').value });
+    toast('已下載');
+  } catch { toast('下載被取消，可以改用複製'); }
+});
+$('#outClose').addEventListener('click', () => $('#out').classList.remove('on'));
+$('#out').addEventListener('click', e => { if (e.target.id === 'out') $('#out').classList.remove('on'); });
+$('#outCopy').addEventListener('click', async () => {
+  const ta = $('#outText');
+  try { await navigator.clipboard.writeText(ta.value); toast('已複製，貼給 Claude 就行'); }
+  catch { ta.select(); try { document.execCommand('copy'); toast('已複製'); } catch { toast('請長按選取後複製'); } }
+});
+$('#copy').addEventListener('click', async () => {
+  const text = report();
+  try { await navigator.clipboard.writeText(text); toast('已複製，貼給 Claude 就行'); }
+  catch {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('已複製'); } catch { toast('複製失敗，請用匯出'); }
+    ta.remove();
+  }
+});
+$('#reset').addEventListener('click', () => {
+  if (!confirm('清除所有勾選和筆記？')) return;
+  state = {}; try { localStorage.removeItem(KEY); } catch {}
+  for (const it of items) { setVerdict(it, null, true); it.querySelector('textarea').value = ''; }
+  for (const id of ['envDevice','envOs','envBrowser','envUrl','freeNotes']) $('#' + id).value = '';
+  render(); toast('已清除');
+});
+load();
+</script>
+</body>
+</html>

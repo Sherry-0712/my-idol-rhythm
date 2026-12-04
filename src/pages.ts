@@ -77,7 +77,7 @@ function pageHome() {
   ];
   view().innerHTML = `
   <section class="hero">
-    <div class="hero-art">${bgUrl('home_keyvisual') ? `<img class="kv" src="${bgUrl('home_keyvisual')}" alt="MY IDOL RHYTHM 主視覺">` : STAGE_SVG}</div>
+    <div class="hero-art${bgUrl('home_keyvisual') ? ' kv-art' : ''}">${bgUrl('home_keyvisual') ? `<img class="kv" src="${bgUrl('home_keyvisual')}" alt="MY IDOL RHYTHM 主視覺">` : STAGE_SVG}</div>
     <div class="hero-c">
       <p class="kicker">${icon('star')} 今日的舞台</p>
       <h1>${songs.length ? '舞台準備完成' : '先匯入第一首歌吧'}</h1>

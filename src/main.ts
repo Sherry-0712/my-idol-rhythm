@@ -3,7 +3,7 @@
   renderShell();
   await Local.init();
   await loadLocalState();
-  applyHomeBackdrop();
+  applyHomeBackdrop(); applyKeyVisualRatio();
   await loadDesignsLocal();
   await Ach.loadLocal();
   Player.init();
