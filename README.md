@@ -103,6 +103,6 @@ vercel.json     Vercel 部署設定
 | `bg_live_pure_wide` / `bg_live_pure_tall` | Pure 歌曲的 LIVE 背景 | 16:9 / 9:16 |
 | `bg_live_cool_wide` / `bg_live_cool_tall` | Cool 歌曲的 LIVE 背景 | 16:9 / 9:16 |
 | `bg_home_wide` / `bg_home_tall` | 主畫面與選單頁背景（會加一層淡白色，讓文字好讀） | 16:9 / 9:16 |
-| `home_keyvisual` | 首頁上方大圖 | 16:9 |
+| `home_keyvisual（主視覺，首頁依圖片原比例顯示，不會被裁切）` | 首頁上方大圖 | 16:9 |
 
 只有其中一種比例時，兩種螢幕都會用那一張。玩家可以在「設定 → LIVE 背景」改回用歌曲封面，「背景亮度」兩種都適用。
