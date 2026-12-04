@@ -13,6 +13,7 @@
 | 抽卡、卡片收藏、星晶獎勵 | ❌ 需要後端 | ✅（登入後） |
 | 卡片編輯器（設計、匯出 PNG） | ✅ | ✅（套用到卡片需登入） |
 | 隊伍、卡片養成、自創角色、技能連動 | ❌ 需要後端 | ✅（登入後） |
+| 背景圖（LIVE 依歌曲屬性、主畫面、主視覺） | ✅ | ✅ |
 | 成就、成績紀錄 | ✅（無星晶獎勵的成就） | ✅（星晶獎勵由伺服器確認） |
 
 兩個版本的存檔是分開的。
@@ -91,3 +92,17 @@ build.mjs       打包成單一 dist/index.html（讀取 SUPABASE_URL / SUPABASE
 supabase/       schema.sql（資料表、RLS、抽卡與獎勵函式、Storage）與 seed.sql（卡片資料）
 vercel.json     Vercel 部署設定
 ```
+
+## 背景圖
+
+把背景圖存成 webp 放進 `data/bg/`，執行 `node gen-data.mjs` 再 `node build.mjs` 就會生效；沒有放的檔案會自動用原本的畫面。
+
+| 檔名 | 用途 | 比例 |
+|---|---|---|
+| `bg_live_smile_wide` / `bg_live_smile_tall` | Smile 歌曲的 LIVE 背景（電腦／手機） | 16:9 / 9:16 |
+| `bg_live_pure_wide` / `bg_live_pure_tall` | Pure 歌曲的 LIVE 背景 | 16:9 / 9:16 |
+| `bg_live_cool_wide` / `bg_live_cool_tall` | Cool 歌曲的 LIVE 背景 | 16:9 / 9:16 |
+| `bg_home_wide` / `bg_home_tall` | 主畫面與選單頁背景（會加一層淡白色，讓文字好讀） | 16:9 / 9:16 |
+| `home_keyvisual` | 首頁上方大圖 | 16:9 |
+
+只有其中一種比例時，兩種螢幕都會用那一張。玩家可以在「設定 → LIVE 背景」改回用歌曲封面，「背景亮度」兩種都適用。

@@ -218,3 +218,21 @@ function skillText(sk: any): string {
   return `${trig}有 ${Math.round(sk.chance * 100)}% 機率：${eff}`;
 }
 function leaderText(ld: any): string { return ld ? `${ATTR_LABEL[ld.attribute]} 屬性 +${ld.percent}%` : '無隊長技能'; }
+
+// ===== background art (img/bg) =====
+const BG: Record<string, string> = (CARD_DATA as any).backgrounds || {};
+/** URL of a background image, or '' when that file was not shipped */
+function bgUrl(name: string): string { return BG[name] ? `img/bg/${name}.webp?v=${BG[name]}` : ''; }
+/** LIVE stage background for an attribute, preferring the orientation of the screen */
+function liveBgUrl(attr: string, wide: boolean): string {
+  const a = ['smile', 'pure', 'cool'].includes(attr) ? attr : 'smile', o = wide ? ['wide', 'tall'] : ['tall', 'wide'];
+  return bgUrl(`bg_live_${a}_${o[0]}`) || bgUrl(`bg_live_${a}_${o[1]}`);
+}
+/** home page backdrop: sets CSS variables once, so the art shows behind every menu page */
+function applyHomeBackdrop() {
+  const w = bgUrl('bg_home_wide') || bgUrl('bg_home_tall'), t = bgUrl('bg_home_tall') || w;
+  if (!w) return;
+  const r = document.documentElement.style;
+  r.setProperty('--bg-wide', `url("${w}")`); r.setProperty('--bg-tall', `url("${t}")`);
+  document.body.classList.add('has-bg');
+}

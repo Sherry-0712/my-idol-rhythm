@@ -73,11 +73,11 @@ function pageHome() {
   const recent = [...songs].sort((a, b) => b.createdAt - a.createdAt).slice(0, 4);
   const phases = [
     [1, '基礎架構・音樂匯入・本機/雲端存檔', 'done'], [2, '9 鍵音遊核心・判定・結算', 'done'], [3, 'YouTube 歌曲（獨立部署版）', 'done'],
-    [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'done'], [7, '自創角色・隊伍・技能・養成', 'done'], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・成績紀錄・效能・完善', 'done'],
+    [4, '自動音訊分析與四難度譜面', 'done'], [5, '角色・抽卡・卡片收藏', 'done'], [6, '卡片編輯器', 'done'], [7, '自創角色・隊伍・技能・養成', 'done'], [8, 'Supabase 帳號與雲端（帳號、資料庫、同步已提前完成）', 'done'], [9, '成就・成績紀錄・效能・完善', 'done'], [10, '隊伍編成規則・LIVE 隊伍頭像・背景圖系統', 'done'],
   ];
   view().innerHTML = `
   <section class="hero">
-    <div class="hero-art">${STAGE_SVG}</div>
+    <div class="hero-art">${bgUrl('home_keyvisual') ? `<img class="kv" src="${bgUrl('home_keyvisual')}" alt="MY IDOL RHYTHM 主視覺">` : STAGE_SVG}</div>
     <div class="hero-c">
       <p class="kicker">${icon('star')} 今日的舞台</p>
       <h1>${songs.length ? '舞台準備完成' : '先匯入第一首歌吧'}</h1>
@@ -494,11 +494,14 @@ async function pagePrefs() {
     <div class="row cal-row"><button class="btn ghost sm" data-cal>${icon('music')}節拍校準（自動測量判定偏移）</button></div>
     <div class="fld"><span>打擊音效</span><div class="seg wide">${[['tap', '按下時'], ['guide', '跟著譜面'], ['off', '關閉']].map(([k, l]) => `<button data-hs="${k}" class="${(s.hitSound || 'tap') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
       <small class="hint">「按下時」：點擊的瞬間發聲，會受裝置音訊延遲影響（藍牙耳機特別明顯）。「跟著譜面」：每個音符準時發出節拍聲，和音樂完全同步，可用來確認譜面有沒有對到拍子（YouTube 歌曲不支援）。</small></div>
+    <div class="fld"><span>LIVE 背景</span><div class="seg wide">${[['stage', '舞台背景'], ['cover', '歌曲封面']].map(([k, l]) => `<button data-lbg="${k}" class="${(s.liveBg || 'stage') === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <small class="hint">舞台背景會依歌曲屬性（Smile／Pure／Cool）切換；還沒有舞台圖時會自動使用歌曲封面。</small></div>
     ${rng('bgDim', '背景亮度', 0, 1, 0.05, v => Math.round((1 - v) * 100) + '%')}
     ${rng('keySize', '按鍵大小', 0.8, 1.3, 0.05, v => Math.round(v * 100) + '%')}
     <div class="fld"><span>音符樣式</span><div class="seg wide">${[['candy', '糖果'], ['star', '星星'], ['simple', '簡約']].map(([k, l]) => `<button data-style="${k}" class="${s.noteStyle === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <div class="fld"><span>鍵盤配置</span><div class="seg wide">${[['row', 'A S D F G H J K L'], ['osu', 'ASDF 空白 JKL;']].map(([k, l]) => `<button data-kl="${k}" class="${s.keyLayout === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
     <label class="sw"><span>判定特效</span><input type="checkbox" data-b="judgeFx" ${s.judgeFx ? 'checked' : ''}><i></i></label>
+    <label class="sw"><span>技能演出（角色立繪）</span><input type="checkbox" data-b="skillArt" ${s.skillArt !== false ? 'checked' : ''}><i></i></label>
     <label class="sw"><span>觸控震動${'vibrate' in navigator ? '' : '（此裝置不支援）'}</span><input type="checkbox" data-b="vibrate" ${s.vibrate ? 'checked' : ''} ${'vibrate' in navigator ? '' : 'disabled'}><i></i></label>
   </section>
   <section class="panel">
@@ -524,6 +527,7 @@ async function pagePrefs() {
   v.querySelectorAll<HTMLElement>('[data-speed]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteSpeed: Number(b.dataset.speed) }); v.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', x === b)); }));
   v.querySelectorAll<HTMLElement>('[data-style]').forEach(b => b.addEventListener('click', () => { saveSettings({ noteStyle: b.dataset.style as any }); v.querySelectorAll('[data-style]').forEach(x => x.classList.toggle('on', x === b)); }));
   v.querySelectorAll<HTMLElement>('[data-hs]').forEach(b => b.addEventListener('click', () => { saveSettings({ hitSound: b.dataset.hs as any }); v.querySelectorAll('[data-hs]').forEach(x => x.classList.toggle('on', x === b)); }));
+  v.querySelectorAll<HTMLElement>('[data-lbg]').forEach(b => b.addEventListener('click', () => { saveSettings({ liveBg: b.dataset.lbg as any }); v.querySelectorAll('[data-lbg]').forEach(x => x.classList.toggle('on', x === b)); }));
   v.querySelector('[data-cal]')?.addEventListener('click', () => openCalibration(() => { if (currentRoute() === 'prefs') renderRoute(true); }));
   v.querySelectorAll<HTMLElement>('[data-kl]').forEach(b => b.addEventListener('click', () => { saveSettings({ keyLayout: b.dataset.kl as any }); v.querySelectorAll('[data-kl]').forEach(x => x.classList.toggle('on', x === b)); }));
   v.querySelectorAll<HTMLInputElement>('[data-b]').forEach(c => c.addEventListener('change', () => {

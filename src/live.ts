@@ -98,6 +98,7 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   // team cards on the 9 lane buttons (slot n → lane n, leader in the middle), pre-cut into round icons
   const ATTR_RING: Record<string, string> = { smile: '#ff6fae', pure: '#3fcf8e', cool: '#5b9bff' };
   const laneIcon: (HTMLCanvasElement | null)[] = new Array(9).fill(null), laneSrc: string[] = new Array(9).fill('');
+  const laneArt: (HTMLImageElement | null)[] = new Array(9).fill(null);   // uncut picture, for the skill cut-in
   const laneRing: (string | null)[] = new Array(9).fill(null);
   const cutIcon = (im: HTMLImageElement, focusY: number) => {
     const S = 192, c = document.createElement('canvas'); c.width = c.height = S;
@@ -116,7 +117,7 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     else if (d.image) u = CardImgData.get(d.image) || '';
     else { u = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardSvg(d, true)); fy = 0.36; }
     if (!u || u === laneSrc[l]) return; laneSrc[l] = u;
-    const im = new Image(); im.onload = () => { if (laneSrc[l] === u) laneIcon[l] = cutIcon(im, fy); }; im.src = u;
+    const im = new Image(); im.onload = () => { if (laneSrc[l] === u) { laneIcon[l] = cutIcon(im, fy); laneArt[l] = im; } }; im.src = u;
   });
   if (tctx) {
     loadLaneIcons();
@@ -126,6 +127,16 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   }
   let coverImg: HTMLImageElement | null = null;
   coverSrc(song).then(u => { if (u) { const im = new Image(); im.onload = () => coverImg = im; im.src = u; } });
+  // stage background by the song's attribute (wide or tall art to match the screen); the cover is the fallback
+  const stageAttr = song.attribute || 'smile';
+  const stageImg: Record<string, HTMLImageElement | null> = {};
+  const stageFor = (wide: boolean): HTMLImageElement | null => {
+    if (State.settings.liveBg === 'cover') return null;
+    const u = liveBgUrl(stageAttr, wide); if (!u) return null;
+    if (!(u in stageImg)) { stageImg[u] = null; const im = new Image(); im.onload = () => stageImg[u] = im; im.src = u; }
+    return stageImg[u];
+  };
+  stageFor(innerWidth >= innerHeight);
   const fine = matchMedia('(pointer:fine)').matches;
   const KEYMAP = keyMap(), KEYLABEL = keyLayout().labels;
   // ---- backend: Web Audio (uploaded file) or official YouTube player ----
@@ -146,7 +157,12 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   const loadPos = (): { x: number; y: number } | null => { try { const v = JSON.parse(localStorage.getItem(posKey()) || 'null'); return v && isFinite(v.x) && isFinite(v.y) ? v : null; } catch { return null; } };
   const savePos = (v: { x: number; y: number } | null) => { try { v ? localStorage.setItem(posKey(), JSON.stringify(v)) : localStorage.removeItem(posKey()); } catch { } };
   // the game (arc, HUD, pause button, menus) lives inside `region`, which never overlaps the video or its handle
+  let cutIn: { img: HTMLCanvasElement; at: number; attr: string } | null = null;
+  const chips: { el: HTMLElement; until: number; dur: number; born: number }[] = [];
+  const chipBox = document.createElement('div'); chipBox.className = 'skill-chips'; root.appendChild(chipBox);
   let region = { x: 0, y: 0, w: 0, h: 0 };
+  // where menus, the pause button and skill chips go (the docked phone video sits in the top-right corner)
+  let ovRect: { x: number; y: number; w: number; h: number } | null = null, pausePos: { x: number; y: number } | null = null;
   const placeVideo = (vx: number, vy: number) => {
     Object.assign(ytBox.style, { left: vx + 'px', top: vy + 'px', width: vidW + 'px', height: vidH + 'px' });
     const hw = 168, hy = vy >= 46 ? vy - 44 : vy + vidH + 4;
@@ -158,8 +174,9 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   };
   const applyRegion = () => {
     if (!isYt) { Object.assign(ov.style, { left: '', top: '', width: '', height: '', right: '', bottom: '' }); return; }
-    Object.assign(ov.style, { left: region.x + 'px', top: region.y + 'px', width: region.w + 'px', height: region.h + 'px', right: 'auto', bottom: 'auto' });
-    Object.assign((root.querySelector('.live-pause') as HTMLElement).style, { left: (region.x + region.w - 60) + 'px', top: (region.y + 10) + 'px', right: 'auto' });
+    const o = ovRect || region, pp = pausePos || { x: region.x + region.w - 60, y: region.y + 10 };
+    Object.assign(ov.style, { left: o.x + 'px', top: o.y + 'px', width: o.w + 'px', height: o.h + 'px', right: 'auto', bottom: 'auto' });
+    Object.assign((root.querySelector('.live-pause') as HTMLElement).style, { left: pp.x + 'px', top: pp.y + 'px', right: 'auto' });
   };
 
   // ---- clock: the audio output is the master clock ----
@@ -181,8 +198,8 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     for (let l = 0, j = 0; l < 9; l++) { const target = arc[S] * l / 8; while (j < S && arc[j] < target) j++; pts.push(P[j]); }
   };
   /** fit the 9-key arc (plus a HUD band on top) inside a rectangle; returns null when it would be too cramped */
-  const arcIn = (rg: { x: number; y: number; w: number; h: number }, ks: number) => {
-    const hudH = 96, ax = rg.x, aw = rg.w;
+  const arcIn = (rg: { x: number; y: number; w: number; h: number }, ks: number, hudH = 96) => {
+    const ax = rg.x, aw = rg.w;
     let b: number, rx: number, ry: number, cyy: number;
     if (rg.h - hudH > aw * 1.1) {                        // tall region (phone portrait)
       const ay = rg.y + hudH, ah = rg.h - hudH;
@@ -206,17 +223,54 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const ks = State.settings.keySize;
     const portrait = H > W * 1.1;
-    region = { x: 0, y: 0, w: W, h: H };
-    let fit = null as ReturnType<typeof arcIn>;
+    region = { x: 0, y: 0, w: W, h: H }; ovRect = null; pausePos = null;
+    let fit = null as ReturnType<typeof arcIn>, docked = false;
     if (isYt) {
       // YouTube policy: the player stays ≥ 200×200-equivalent, unobscured, with its own controls
       const free = loadPos();
       if (free) { vidH = 200; vidW = Math.min(356, W); placeVideo(clamp(free.x * W - vidW / 2, 0, W - vidW), clamp(free.y * H - vidH / 2, 0, H - vidH)); }
-      else if (portrait) { vidW = W < 380 ? W : Math.min(W - 16, 640); vidH = Math.max(200, vidW * 9 / 16); placeVideo((W - vidW) / 2, 48); }
+      else if (portrait) {
+        // phone portrait: the player docks in the top-right corner at YouTube's minimum size (200×200),
+        // so the 9-key arc keeps the same size and place as for uploaded songs
+        docked = true; vidW = vidH = 200; placeVideo(W - vidW - 8, 8);
+      }
       else if (H >= 560) { vidH = clamp(H * 0.27, 200, 300); vidW = vidH * 16 / 9; placeVideo((W - vidW) / 2, 6); }
-      else { vidH = 200; vidW = Math.min(356, W * 0.45); vidH = Math.max(200, vidW * 9 / 16); placeVideo(8, Math.max(0, (H - vidH) / 2)); }  // short landscape (phone): video on the left
+      else {
+        // phone landscape: keep the arc exactly as for uploaded songs and tuck a 200×200 player into the
+        // corner that needs the smallest sideways nudge of the arc (usually a bottom corner)
+        const base = arcIn(region, ks);
+        vidW = vidH = 200;
+        let best: { vx: number; vy: number; dx: number } | null = null;   // dx: how far the near edge of the arc moves in
+        if (base) {
+          const hud = { l: 14, t: 10, r: 14 + Math.max(110, Math.min(W * 0.5, 320)), b: 104 }, pz = { l: W - 62, t: 8, r: W - 10, b: 60 };
+          const hit = (a: { l: number; t: number; r: number; b: number }, b: { l: number; t: number; r: number; b: number }) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+          for (const [vx, vy, dir] of [[8, H - 208, 1], [W - 208, H - 208, -1], [8, (H - 200) / 2, 1], [W - 208, (H - 200) / 2, -1]] as [number, number, number][]) {
+            placeVideo(vx, vy); const ob = obstacle();
+            if (hit(ob, hud) || hit(ob, pz)) continue;
+            // pull in only the arc's edge next to the video (the far-side keys stay where they were)
+            for (let dx = 0; dx <= base.R * 0.7; dx += 4) {
+              ({ br, Ry, cy } = base); R = base.R - dx / 2; cx = base.cx + dir * dx / 2; placeLanes();
+              if (pts.every(([x, y]) => !hit({ l: x - br - 4, t: y - br - 4, r: x + br + 4, b: y + br + 4 }, ob))) { if (!best || dx < best.dx) best = { vx, vy, dx: dx * dir }; break; }
+            }
+          }
+        }
+        if (best && base) { placeVideo(best.vx, best.vy); fit = { ...base, cx: base.cx + best.dx / 2, R: base.R - Math.abs(best.dx) / 2 }; docked = true; const ob = obstacle(); ovRect = best.vx < W / 2 ? { x: ob.r, y: 0, w: W - ob.r, h: H } : { x: 0, y: 0, w: ob.l, h: H }; }
+        else { vidW = Math.min(356, W * 0.45); vidH = Math.max(200, vidW * 9 / 16); placeVideo(8, Math.max(0, (H - vidH) / 2)); }   // fallback: video on the left, arc beside it
+      }
       const shortLandscape = !portrait && H < 560;
       const o = obstacle();
+      if (docked && portrait) {
+        const full = arcIn(region, ks);
+        if (full) {
+          // keep the key size; on short phones move the arc down (and flatten it a little) until it clears the video
+          const f = { ...full }, need = o.b + f.br + 6 - f.cy;
+          if (need > 0) { f.cy += need; f.Ry = Math.min(f.Ry, H - 12 - f.br - f.cy); }
+          if (f.Ry >= f.br * 2.5) fit = f;
+        }
+        if (!fit) { const below = { x: 0, y: o.b, w: W, h: H - o.b }, fb = arcIn(below, ks, 8); if (fb) { region = below; fit = fb; } }
+        ovRect = { x: 0, y: o.b, w: W, h: H - o.b };
+        pausePos = { x: 14, y: 8 + 96 };
+      }
       const cands = [
         { x: 0, y: o.b, w: W, h: H - o.b },          // below the video
         { x: 0, y: 0, w: W, h: o.t },                // above
@@ -224,7 +278,7 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
         { x: 0, y: 0, w: o.l, h: H },                // left
       ].filter(c => c.w > 120 && c.h > 160);
       let best = -1;
-      for (const c of (free || shortLandscape ? cands : cands.slice(0, 1))) {
+      for (const c of (docked ? [] : free || shortLandscape ? cands : cands.slice(0, 1))) {
         const f = arcIn(c, ks);
         if (!f) continue;
         const score = f.br * 1000 + Math.min(f.R, f.Ry) + c.w * c.h / 1e6;
@@ -235,6 +289,8 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     if (!fit) fit = arcIn(region, ks) || { br: 24, R: W / 2 - 40, Ry: H * 0.4, cx: W / 2, cy: H * 0.3 };
     ({ br, R, Ry, cx, cy } = fit);
     hudX = region.x + 14; hudY = region.y + 10; hudW = Math.max(110, Math.min(region.w * 0.5, 320));
+    if (docked && portrait) { hudX = 14; hudY = 10; hudW = clamp(W - vidW - 8 - 14 - 46, 100, 320); }   // HUD in the column left of the video
+    placeChips(docked && portrait);
     placeLanes();
     applyRegion();
   };
@@ -296,15 +352,60 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
     else if (s.sk.type === 'judgement') { const d = s.sk.duration * p; judgeBoostUntil = Math.max(judgeBoostUntil, t + d); line = `判定強化 ${d.toFixed(1)}s`; }
     else if (s.sk.type === 'combo') { const d = s.sk.duration * p; comboBoostUntil = Math.max(comboBoostUntil, t + d); comboBoostVal = s.sk.value; line = `分數 +${Math.round(s.sk.value * 100)}% ${d.toFixed(1)}s`; }
     s.fired++; fireCount.set(s.slot, s.fired);
-    skillPop(s, line);
+    skillPop(s, line, t, s.sk.type === 'judgement' || s.sk.type === 'combo' ? s.sk.duration * p : 0);
   }
-  let popN = 0;
-  function skillPop(s: LiveSkill, line: string) {
-    const el = document.createElement('div'); el.className = 'skill-pop';
-    el.style.setProperty('--i', String(popN++ % 3));
-    el.innerHTML = `<img src="${cardFace(s.def.id)}" alt=""><div><b></b><small></small></div>`;
+  function skillPop(s: LiveSkill, line: string, t: number, dur: number) {
+    if (State.settings.skillArt !== false && laneArt[s.slot]) cutIn = { img: softEdges(laneArt[s.slot]!), at: performance.now(), attr: s.def.attribute };
+    // a chip in the corner; never takes a tap (pointer-events: none) and stays until the effect ends
+    const el = document.createElement('div'); el.className = 'skill-chip a-' + (s.def.attribute || 'smile');
+    const icon = laneIcon[s.slot];
+    el.innerHTML = `<i class="face"></i><div><b></b><small></small></div>${dur > 0 ? '<span class="bar"><span></span></span>' : ''}`;
+    if (icon) { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d')!.drawImage(icon, 0, 0, 64, 64); el.querySelector('.face')!.appendChild(c); }
     el.querySelector('b')!.textContent = s.sk.name; el.querySelector('small')!.textContent = line;
-    root.appendChild(el); setTimeout(() => el.remove(), 1500);
+    chipBox.prepend(el);
+    while (chipBox.children.length > 4) chipBox.lastElementChild!.remove();
+    chips.push({ el, until: dur > 0 ? t + dur : -1, dur, born: performance.now() });
+  }
+  function placeChips(docked: boolean) {
+    // top strip right of the HUD when there is room (desktop), otherwise a column under the HUD (phones)
+    const strip = W - (hudX + hudW) - 90;
+    if (!docked && strip >= 240) Object.assign(chipBox.style, { left: (hudX + hudW + 24) + 'px', top: (hudY) + 'px', width: Math.min(strip, 520) + 'px' }), chipBox.classList.add('row');
+    else Object.assign(chipBox.style, { left: hudX + 'px', top: (hudY + 92 + (docked ? 56 : 0)) + 'px', width: Math.min(220, W - hudX - 12) + 'px' }), chipBox.classList.remove('row');
+  }
+  function tickChips(t: number, now: number) {
+    for (let i = chips.length - 1; i >= 0; i--) {
+      const c = chips[i];
+      const left = c.until > 0 ? c.until - t : 2.2 - (now - c.born) / 1000;
+      if (c.until > 0) (c.el.querySelector('.bar > span') as HTMLElement).style.width = clamp(left / c.dur, 0, 1) * 100 + '%';
+      if (left <= 0 || !c.el.isConnected) { c.el.classList.add('out'); const el = c.el; setTimeout(() => el.remove(), 300); chips.splice(i, 1); }
+    }
+  }
+  // the picture with feathered edges, so the cut-in melts into the stage (cached per picture)
+  const softCache = new Map<HTMLImageElement, HTMLCanvasElement>();
+  function softEdges(im: HTMLImageElement): HTMLCanvasElement {
+    let c = softCache.get(im); if (c) return c;
+    c = document.createElement('canvas'); const w = c.width = 480, h = c.height = Math.round(480 * im.height / im.width);
+    const x = c.getContext('2d')!; x.drawImage(im, 0, 0, w, h);
+    x.globalCompositeOperation = 'destination-in';
+    const v = x.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.22, '#000'); v.addColorStop(0.8, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = v; x.fillRect(0, 0, w, h);
+    const hz = x.createLinearGradient(0, 0, w, 0); hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(0.32, '#000'); hz.addColorStop(0.68, '#000'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = hz; x.fillRect(0, 0, w, h);
+    softCache.set(im, c); return c;
+  }
+  function drawCutIn(now: number) {
+    if (!cutIn) return;
+    const k = (now - cutIn.at) / 1000, D = 1.8;
+    if (k > D) { cutIn = null; return; }
+    const a = k < 0.18 ? k / 0.18 : k > D - 0.5 ? (D - k) / 0.5 : 1;
+    const im = cutIn.img, h = H * (W > H ? 1.0 : 0.86), w = h * im.width / im.height;
+    const x = (W > H ? W * 0.5 : cx) - w / 2 + (1 - Math.min(1, k / 0.35)) * 40, y = H - h + h * 0.06;
+    g.save();
+    const glow = g.createRadialGradient(x + w / 2, y + h * 0.45, 0, x + w / 2, y + h * 0.45, h * 0.6);
+    glow.addColorStop(0, ({ smile: '#ff6fae', pure: '#3fcf8e', cool: '#5b9bff' } as any)[cutIn.attr] + '55'); glow.addColorStop(1, '#00000000');
+    g.globalAlpha = a; g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.globalAlpha = a * 0.55; g.drawImage(im, x, y, w, h);
+    g.restore();
   }
   const press = (lane: number, t: number, feedback = true) => {
     let best = -1, bestAbs = 9;
@@ -565,14 +666,18 @@ function startLive(song: Song, diff: Difficulty, opts: LiveOpts = {}) {
   function draw(t: number, now: number) {
     // background
     g.fillStyle = '#251a45'; g.fillRect(0, 0, W, H);
-    if (coverImg) {
-      const s = Math.max(W / coverImg.width, H / coverImg.height);
-      g.globalAlpha = 0.55; g.drawImage(coverImg, (W - coverImg.width * s) / 2, (H - coverImg.height * s) / 2, coverImg.width * s, coverImg.height * s); g.globalAlpha = 1;
+    const stage = stageFor(W >= H), bgImg = stage || coverImg;
+    if (bgImg) {
+      const s = Math.max(W / bgImg.width, H / bgImg.height);
+      g.globalAlpha = stage ? 1 : 0.55; g.drawImage(bgImg, (W - bgImg.width * s) / 2, (H - bgImg.height * s) / 2, bgImg.width * s, bgImg.height * s); g.globalAlpha = 1;
     }
-    const bgr = g.createLinearGradient(0, 0, 0, H); bgr.addColorStop(0, '#3a2470cc'); bgr.addColorStop(1, '#ff6fae44');
+    const bgr = g.createLinearGradient(0, 0, 0, H);
+    if (stage) { bgr.addColorStop(0, '#2a1b4a66'); bgr.addColorStop(1, '#2a1b4a22'); }   // stage art: light tint only, the dim slider does the rest
+    else { bgr.addColorStop(0, '#3a2470cc'); bgr.addColorStop(1, '#ff6fae44'); }
     g.fillStyle = bgr; g.fillRect(0, 0, W, H);
     g.fillStyle = `rgba(20,12,40,${State.settings.bgDim})`; g.fillRect(0, 0, W, H);
 
+    drawCutIn(now); tickChips(t, now);
     // spawn point & guide lines
     g.strokeStyle = '#ffffff1f'; g.lineWidth = 2;
     for (let l = 0; l < 9; l++) { const [x, y] = lanePos(l, 1 - br / Math.min(R, Ry)); g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); }

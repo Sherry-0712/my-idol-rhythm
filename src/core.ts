@@ -56,10 +56,12 @@ interface Settings {
   keySize: number;
   noteStyle: 'candy' | 'star' | 'simple';
   judgeFx: boolean;
+  skillArt?: boolean;                   // show the idol behind the stage when her skill fires (default on)
   vibrate: boolean;
   keyLayout: 'row' | 'osu';
   activeTeam?: string | null;   // PHASE 7: team used in LIVE
-  hitSound?: 'tap' | 'guide' | 'off';   // tap: sound when you press · guide: a tick on every note, mixed in time with the music
+  hitSound?: 'tap' | 'guide' | 'off';
+  liveBg?: 'stage' | 'cover';           // LIVE background: stage art for the song's attribute, or the song cover   // tap: sound when you press · guide: a tick on every note, mixed in time with the music
   updatedAt: number;
 }
 

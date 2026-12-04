@@ -3,6 +3,7 @@
   renderShell();
   await Local.init();
   await loadLocalState();
+  applyHomeBackdrop();
   await loadDesignsLocal();
   await Ach.loadLocal();
   Player.init();
